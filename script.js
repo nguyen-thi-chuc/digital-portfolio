@@ -1,7 +1,7 @@
 /* =========================================================================
    DIGITAL PORTFOLIO — JAVASCRIPT THUẦN CHO EDITORIAL SCRAPBOOK PORTFOLIO
    Chức năng:
-   1. Tải ảnh đại diện (Google Drive thumbnail + fallback tự động sang lh3 / local).
+   1. Ảnh đại diện lưu cục bộ tại ./assets/images/avatar.jpg (tải thẳng không cần Google Drive).
    2. Nền lưới chấm sổ tay tương tác rõ nét + họa tiết parallax trôi theo chuột & cuộn.
    3. Hiệu ứng hạt lấp lánh & sao 4 cánh pastel theo con trỏ chuột mặc định (không vòng tròn, không vệt kéo).
    4. Hero Collage: Parallax 3D, bấm lá thư mở nắp -> rút giấy giữa màn hình -> phóng to full viewport -> chuyển 01 / Giới thiệu -> fade-out.
@@ -77,53 +77,26 @@
   let isEnvelopeAnimating = false;
 
   /* -----------------------------------------------------------------------
-     1. TẢI ẢNH ĐẠI DIỆN GOOGLE DRIVE KÈM FALLBACK TỰ ĐỘNG (NAVBAR & POLAROID)
+     1. ẢNH ĐẠI DIỆN CỤC BỘ (NAVBAR & POLAROID — CHỈ HIỆN FALLBACK NẾU LỖI TẢI)
      ----------------------------------------------------------------------- */
   function initAvatarImages() {
-    const avatarImgs = Array.from(document.querySelectorAll('img[data-avatar-src]'));
+    const avatarImgs = Array.from(document.querySelectorAll('.brand-avatar-img, .avatar-img'));
     avatarImgs.forEach(function (img) {
-      const driveId = img.getAttribute('data-avatar-src');
       const container = img.closest('.avatar-frame, .brand-mark');
-      if (!driveId || !container) return;
+      if (!container) return;
 
-      const fallbacks = [
-        'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1000',
-        'https://lh3.googleusercontent.com/d/' + driveId + '=w1000',
-        'assets/images/avatar.jpg'
-      ];
-      let attempt = 0;
-
-      function markLoaded() {
-        container.classList.add('has-avatar-loaded');
-        container.classList.remove('is-avatar-error');
-      }
-
-      function handleError() {
-        attempt += 1;
-        if (attempt < fallbacks.length) {
-          img.src = fallbacks[attempt];
-        } else {
-          container.classList.remove('has-avatar-loaded');
-          container.classList.add('is-avatar-error');
-        }
-      }
+      img.addEventListener('error', function () {
+        container.classList.add('is-avatar-error');
+      });
 
       img.addEventListener('load', function () {
         if (img.naturalWidth > 0) {
-          markLoaded();
-        } else {
-          handleError();
+          container.classList.remove('is-avatar-error');
         }
       });
 
-      img.addEventListener('error', handleError);
-
-      if (img.complete) {
-        if (img.naturalWidth > 0) {
-          markLoaded();
-        } else {
-          handleError();
-        }
+      if (img.complete && img.naturalWidth === 0) {
+        container.classList.add('is-avatar-error');
       }
     });
   }

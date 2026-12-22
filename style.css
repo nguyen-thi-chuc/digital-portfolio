@@ -542,22 +542,15 @@ code {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: center 22%;
   border-radius: 50%;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.brand-mark-fallback {
-  transition: opacity 0.2s ease;
-}
-
-.brand-mark.has-avatar-loaded .brand-avatar-img {
+  z-index: 2;
   opacity: 1;
 }
 
-.brand-mark.has-avatar-loaded .brand-mark-fallback {
-  opacity: 0;
+.brand-mark-fallback {
+  position: relative;
+  z-index: 1;
 }
 
 .brand-mark.is-avatar-error .brand-avatar-img {
@@ -1599,16 +1592,8 @@ code {
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  opacity: 0;
-  transition: opacity 0.32s ease;
-}
-
-.avatar-frame.has-avatar-loaded .avatar-img {
+  z-index: 2;
   opacity: 1;
-}
-
-.avatar-frame.has-avatar-loaded .avatar-placeholder {
-  display: none;
 }
 
 .avatar-frame.is-avatar-error .avatar-img {
@@ -1616,6 +1601,8 @@ code {
 }
 
 .avatar-placeholder {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: flex;
