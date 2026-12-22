@@ -16,6 +16,9 @@
 
   const header = document.getElementById('siteHeader');
   const scrollProgressBar = document.getElementById('scrollProgressBar');
+  const scrollProgressStar = document.getElementById('scrollProgressStar');
+  const polaroidWaxSeal = document.getElementById('polaroidWaxSeal');
+  const highlightMarks = Array.from(document.querySelectorAll('.hl'));
   const navToggle = document.getElementById('navToggle');
   const mainNav = document.getElementById('mainNav');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
@@ -539,6 +542,11 @@
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
     scrollProgressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+
+    if (scrollProgressStar) {
+      scrollProgressStar.style.left = (ratio * 100).toFixed(3) + '%';
+      scrollProgressStar.classList.toggle('is-active', ratio > 0.005);
+    }
   }
 
   function handleScroll() {
@@ -796,43 +804,106 @@
       item.style.removeProperty('--reveal-delay');
       item.classList.add('is-revealed', 'reveal-done');
     });
+    highlightMarks.forEach(function (mark) {
+      mark.style.removeProperty('--hl-delay');
+      mark.classList.add('is-highlighted');
+    });
+    if (polaroidWaxSeal) {
+      polaroidWaxSeal.classList.add('is-stamped', 'stamp-done');
+    }
   }
 
-  if (!prefersReducedMotion && 'IntersectionObserver' in window && revealItems.length > 0) {
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('js-reveal-ready');
 
-    const revealObserver = new IntersectionObserver(
-      function (entries) {
-        const visibleBatch = entries
-          .filter(function (entry) {
-            return entry.isIntersecting;
-          })
-          .sort(function (a, b) {
-            return revealItems.indexOf(a.target) - revealItems.indexOf(b.target);
+    if (revealItems.length > 0) {
+      const revealObserver = new IntersectionObserver(
+        function (entries) {
+          const visibleBatch = entries
+            .filter(function (entry) {
+              return entry.isIntersecting;
+            })
+            .sort(function (a, b) {
+              return revealItems.indexOf(a.target) - revealItems.indexOf(b.target);
+            });
+
+          visibleBatch.forEach(function (entry, batchIdx) {
+            const el = entry.target;
+            const delay = Math.min(batchIdx * 85, 480);
+            el.style.setProperty('--reveal-delay', delay + 'ms');
+            el.classList.add('is-revealed');
+            revealObserver.unobserve(el);
+
+            window.setTimeout(function () {
+              el.classList.add('reveal-done');
+              el.style.removeProperty('--reveal-delay');
+            }, delay + 680);
           });
+        },
+        {
+          threshold: 0.08,
+          rootMargin: '0px 0px -24px 0px'
+        }
+      );
 
-        visibleBatch.forEach(function (entry, batchIdx) {
-          const el = entry.target;
-          const delay = Math.min(batchIdx * 85, 480);
-          el.style.setProperty('--reveal-delay', delay + 'ms');
-          el.classList.add('is-revealed');
-          revealObserver.unobserve(el);
+      revealItems.forEach(function (item) {
+        revealObserver.observe(item);
+      });
+    }
 
-          window.setTimeout(function () {
-            el.classList.add('reveal-done');
-            el.style.removeProperty('--reveal-delay');
-          }, delay + 680);
-        });
-      },
-      {
-        threshold: 0.08,
-        rootMargin: '0px 0px -24px 0px'
-      }
-    );
+    // Bút nhớ dòng (Highlighter) tự tô mượt từ trái sang phải khi cuộn tới
+    if (highlightMarks.length > 0) {
+      const hlObserver = new IntersectionObserver(
+        function (entries) {
+          const batch = entries
+            .filter(function (entry) {
+              return entry.isIntersecting;
+            })
+            .sort(function (a, b) {
+              return highlightMarks.indexOf(a.target) - highlightMarks.indexOf(b.target);
+            });
 
-    revealItems.forEach(function (item) {
-      revealObserver.observe(item);
-    });
+          batch.forEach(function (entry, idx) {
+            const mark = entry.target;
+            mark.style.setProperty('--hl-delay', Math.min(idx * 170, 520) + 'ms');
+            mark.classList.add('is-highlighted');
+            hlObserver.unobserve(mark);
+          });
+        },
+        {
+          threshold: 0.2,
+          rootMargin: '0px 0px -30px 0px'
+        }
+      );
+
+      highlightMarks.forEach(function (mark) {
+        hlObserver.observe(mark);
+      });
+    }
+
+    // Hiệu ứng con dấu sáp rơi xuống "đóng cộp" đàn hồi khi cuộn tới khung Polaroid
+    if (polaroidWaxSeal) {
+      const stampObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              window.setTimeout(function () {
+                polaroidWaxSeal.classList.add('is-stamped');
+                window.setTimeout(function () {
+                  polaroidWaxSeal.classList.add('stamp-done');
+                }, 760);
+              }, 180);
+              stampObserver.unobserve(polaroidWaxSeal);
+            }
+          });
+        },
+        {
+          threshold: 0.35
+        }
+      );
+
+      stampObserver.observe(polaroidWaxSeal);
+    }
   }
 
   /* -----------------------------------------------------------------------

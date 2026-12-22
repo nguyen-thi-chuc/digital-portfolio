@@ -301,16 +301,17 @@ code {
   overflow-x: clip;
 }
 
-/* Thanh tiến độ cuộn trang siêu mảnh chuyển sắc Vàng → Hồng → Lavender */
+/* Thanh tiến độ đọc sát mép dưới Navbar kèm ngôi sao 4 cánh phát sáng trượt theo */
 .scroll-progress {
-  position: fixed;
-  top: 0;
+  position: absolute;
   left: 0;
   right: 0;
+  bottom: -2px;
   height: 3.5px;
-  z-index: 250;
+  z-index: 125;
   background: rgba(37, 32, 56, 0.06);
   pointer-events: none;
+  overflow: visible;
 }
 
 .scroll-progress-bar {
@@ -320,6 +321,162 @@ code {
   transform: scaleX(0);
   transform-origin: left center;
   will-change: transform;
+}
+
+.scroll-progress-star {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) scale(0.75);
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 210, 115, 0.95)) drop-shadow(0 0 12px rgba(191, 174, 227, 0.72));
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-bounce);
+  will-change: left, transform;
+}
+
+.scroll-progress-star.is-active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.scroll-progress-star svg {
+  display: block;
+  animation: progressStarPulse 2.8s ease-in-out infinite;
+}
+
+/* =========================================================================
+   1C. BÚT NHỚ DÒNG (HIGHLIGHTER), DẤU BƯU ĐIỆN (POSTMARK) & ĐƯỜNG PHÂN CÁCH ẤN PHẨM
+   ========================================================================= */
+.hl {
+  --hl-color: rgba(254, 230, 134, 0.62);
+  color: inherit;
+  font-weight: 700;
+  background-color: transparent;
+  background-image: linear-gradient(transparent 24%, var(--hl-color) 24%, var(--hl-color) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 100% 100%;
+  padding: 0 3px;
+  margin: 0 -2px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hl-lavender {
+  --hl-color: rgba(191, 174, 227, 0.44);
+}
+
+.hl-butter {
+  --hl-color: rgba(254, 230, 134, 0.66);
+}
+
+.hl-pink {
+  --hl-color: rgba(254, 197, 230, 0.56);
+}
+
+.js-reveal-ready .hl {
+  background-size: 0% 100%;
+  transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--hl-delay, 0ms);
+}
+
+.js-reveal-ready .hl.is-highlighted {
+  background-size: 100% 100%;
+}
+
+/* Dấu bưu điện (Postmark) mờ nét mảnh ở góc phải trang */
+.postmark-stamp {
+  position: absolute;
+  top: 26px;
+  right: max(18px, calc((100% - var(--container-max)) / 2 - 10px));
+  width: 210px;
+  color: #6B5E94;
+  opacity: 0.22;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  transform: rotate(-7deg);
+}
+
+.postmark-reflection {
+  top: 28px;
+  transform: rotate(6deg);
+}
+
+.postmark-stamp svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.postmark-ring-text {
+  font-family: var(--font-sub);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  fill: currentColor;
+}
+
+.postmark-center-text {
+  font-family: var(--font-sub);
+  font-size: 7.4px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  fill: currentColor;
+}
+
+/* Đường phân cách giữa các mục (01 -> 02 -> 03) kiểu ấn phẩm in */
+.editorial-divider {
+  position: relative;
+  z-index: 2;
+  padding: 2px 0;
+  background: transparent;
+}
+
+.editorial-divider-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.editorial-divider-line {
+  flex: 1;
+  height: 0;
+  border-top: 1px dashed rgba(37, 32, 56, 0.22);
+}
+
+.editorial-divider-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid rgba(222, 181, 215, 0.55);
+  box-shadow: 0 4px 12px rgba(37, 32, 56, 0.05);
+}
+
+.divider-star-sm {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.divider-star-lg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.divider-mail-icon {
+  width: 24px;
+  height: 17px;
+  display: block;
 }
 
 /* Nhãn mục & tiêu đề đầu mỗi phần */
@@ -893,33 +1050,83 @@ code {
 .washi-tape {
   position: absolute;
   top: -10px;
-  width: 62px;
-  height: 18px;
+  width: 68px;
+  height: 20px;
   border-radius: 2px;
-  opacity: 0.86;
+  opacity: 0.78;
   z-index: 8;
   pointer-events: none;
-  box-shadow: 0 2px 6px rgba(37, 32, 56, 0.1);
+  box-shadow: 0 2px 7px rgba(37, 32, 56, 0.11);
+  border-left: 1px dashed rgba(255, 255, 255, 0.65);
+  border-right: 1px dashed rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(2px);
 }
 
 .washi-left {
-  right: 12px;
-  transform: rotate(14deg);
+  right: 10px;
+  transform: rotate(15deg);
   background: repeating-linear-gradient(
     -45deg,
-    rgba(191, 174, 227, 0.82) 0 6px,
-    rgba(254, 230, 134, 0.86) 6px 12px
+    rgba(191, 174, 227, 0.76) 0 6px,
+    rgba(254, 230, 134, 0.78) 6px 12px
   );
 }
 
 .washi-right {
-  left: 12px;
-  transform: rotate(-14deg);
+  left: 10px;
+  transform: rotate(-15deg);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 1.5px, transparent 1.9px) 0 0 / 10px 10px,
+    rgba(254, 197, 230, 0.78);
+}
+
+.washi-dots {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1.6px, transparent 2px) 0 0 / 10px 10px,
+    rgba(191, 174, 227, 0.7);
+}
+
+.washi-stripes {
   background: repeating-linear-gradient(
-    45deg,
-    rgba(254, 197, 230, 0.86) 0 6px,
-    rgba(164, 236, 218, 0.82) 6px 12px
+    -45deg,
+    rgba(254, 197, 230, 0.74) 0 6px,
+    rgba(254, 230, 134, 0.76) 6px 12px
   );
+}
+
+/* Băng dính giấy dán góc khung ảnh Polaroid phần Giới thiệu */
+.washi-avatar-tr {
+  top: -8px;
+  right: -14px;
+  width: 78px;
+  height: 22px;
+  transform: rotate(28deg);
+}
+
+.washi-avatar-bl {
+  top: auto;
+  bottom: 14px;
+  left: -18px;
+  width: 68px;
+  height: 20px;
+  transform: rotate(32deg);
+}
+
+/* Băng dính giấy dán góc trên khung Tổng kết */
+.washi-sheet-tl {
+  top: -10px;
+  left: 26px;
+  width: 88px;
+  height: 22px;
+  transform: rotate(-11deg);
+}
+
+.washi-sheet-tr {
+  top: -10px;
+  right: 26px;
+  width: 88px;
+  height: 22px;
+  transform: rotate(10deg);
 }
 
 .polaroid-left {
@@ -1205,18 +1412,21 @@ code {
   display: block;
 }
 
-/* Con dấu tròn vàng mật ở nắp thư (nảy nhẹ khi hover) */
+/* Con dấu sáp vàng mật ánh kim ở nắp thư (nảy nhẹ + vệt sáng kim loại lướt qua khi hover) */
 .envelope-mini-seal {
   position: absolute;
   left: 50%;
   bottom: 56px;
   transform: translateX(-50%);
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #FFF2C8 0%, var(--honey) 58%, #E9B44C 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 5px 12px rgba(37, 32, 56, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+  background: radial-gradient(circle at 30% 26%, #FFF8DE 0%, var(--butter) 28%, var(--honey) 64%, #D99B34 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 6px 14px rgba(37, 32, 56, 0.2),
+    inset 0 2px 5px rgba(255, 255, 255, 0.72),
+    inset 0 -3px 6px rgba(154, 102, 22, 0.32);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 0.96rem;
@@ -1224,10 +1434,35 @@ code {
   color: var(--ink);
   display: grid;
   place-items: center;
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-bounce), box-shadow 0.35s ease;
+}
+
+.envelope-mini-seal::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.92) 48%,
+    rgba(255, 240, 178, 0.65) 55%,
+    transparent 74%
+  );
+  transform: translateX(-135%) skewX(-18deg);
+  pointer-events: none;
 }
 
 .collage-center:hover .envelope-mini-seal {
   animation: sealBounce 0.75s var(--ease-bounce);
+  box-shadow:
+    0 10px 22px rgba(217, 155, 52, 0.44),
+    inset 0 2px 6px rgba(255, 255, 255, 0.82);
+}
+
+.collage-center:hover .envelope-mini-seal::after {
+  animation: metallicSweep 0.85s var(--ease-smooth) forwards;
 }
 
 .hero-gratitude {
@@ -1662,6 +1897,16 @@ code {
   color: var(--ink-muted);
 }
 
+.intro-bio-compact {
+  margin-bottom: 22px;
+}
+
+.intro-bio-compact .tag-groups {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 .wax-seal {
   position: absolute;
   right: -24px;
@@ -1670,16 +1915,68 @@ code {
   height: 96px;
   border-radius: 50%;
   padding: 5px;
-  background: radial-gradient(circle at 28% 24%, #FFF5D2 0%, var(--butter) 34%, var(--honey) 72%, #E2A93F 100%);
+  background: radial-gradient(circle at 28% 24%, #FFF9E2 0%, var(--butter) 32%, var(--honey) 68%, #D69732 100%);
   box-shadow:
     0 14px 26px rgba(37, 32, 56, 0.2),
     0 3px 6px rgba(37, 32, 56, 0.12),
-    inset 0 3px 6px rgba(255, 255, 255, 0.7),
-    inset 0 -4px 8px rgba(150, 105, 30, 0.32);
+    inset 0 3px 6px rgba(255, 255, 255, 0.78),
+    inset 0 -4px 8px rgba(150, 105, 30, 0.34);
   transform: rotate(-11deg);
   display: grid;
   place-items: center;
   z-index: 6;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.38s var(--ease-bounce), box-shadow 0.38s ease;
+}
+
+/* Hiệu ứng "đóng dấu cộp" đàn hồi khi cuộn tới ảnh đại diện Polaroid */
+.js-reveal-ready .wax-seal:not(.is-stamped) {
+  opacity: 0;
+  transform: translateY(-28px) scale(1.34) rotate(-22deg);
+}
+
+.js-reveal-ready .wax-seal.is-stamped {
+  animation: waxStampPress 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.js-reveal-ready .wax-seal.stamp-done {
+  animation: none;
+  opacity: 1;
+  transform: rotate(-11deg);
+}
+
+/* Vệt sáng vàng kim (metallic shimmer) lướt chéo qua con dấu sáp khi rê chuột */
+.wax-seal::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.92) 48%,
+    rgba(255, 244, 196, 0.65) 56%,
+    transparent 74%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.wax-seal:hover,
+.avatar-polaroid:hover .wax-seal {
+  transform: rotate(-7deg) translateY(-3px) scale(1.07);
+  box-shadow:
+    0 18px 34px rgba(214, 151, 50, 0.42),
+    0 5px 12px rgba(37, 32, 56, 0.16),
+    inset 0 3px 8px rgba(255, 255, 255, 0.88),
+    inset 0 -4px 8px rgba(150, 105, 30, 0.34);
+}
+
+.wax-seal:hover::after,
+.avatar-polaroid:hover .wax-seal::after {
+  animation: metallicSweep 0.88s var(--ease-smooth) forwards;
 }
 
 .wax-seal-inner {
@@ -2570,10 +2867,11 @@ code {
 }
 
 .reflection-sheet {
+  position: relative;
   background: var(--white);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  padding: 12px 44px;
+  padding: 16px 44px;
   box-shadow: var(--shadow-editorial);
 }
 
@@ -2674,6 +2972,51 @@ code {
 
 .split-challenge {
   background: rgba(254, 197, 230, 0.3);
+}
+
+/* 2 khối Thách thức & Cách vượt qua tách dòng rõ ràng */
+.challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.challenge-block {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px dashed rgba(37, 32, 56, 0.18);
+}
+
+.challenge-heading {
+  font-family: var(--font-sub);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(37, 32, 56, 0.1);
+}
+
+.challenge-line,
+.solution-line {
+  font-size: 0.88rem;
+  line-height: 1.62;
+  margin: 0;
+  color: var(--ink);
+}
+
+.challenge-line {
+  margin-bottom: 7px;
+}
+
+.challenge-line strong {
+  color: #8E3F6D;
+}
+
+.solution-line strong {
+  color: #54418C;
 }
 
 /* =========================================================================
@@ -3247,6 +3590,42 @@ code {
   100% { transform: translate3d(8vw, -6vh, 0) scale(1.09); }
 }
 
+@keyframes progressStarPulse {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(22deg) scale(1.16); }
+}
+
+@keyframes metallicSweep {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  100% { transform: translateX(150%) skewX(-18deg); }
+}
+
+@keyframes waxStampPress {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.36) rotate(-22deg);
+    box-shadow: 0 28px 42px rgba(37, 32, 56, 0.28);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(3px) scale(0.9) rotate(-9deg);
+    box-shadow: 0 4px 10px rgba(37, 32, 56, 0.22), 0 0 0 8px rgba(255, 210, 115, 0.36);
+  }
+  66% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06) rotate(-13deg);
+    box-shadow: 0 16px 28px rgba(37, 32, 56, 0.2), 0 0 0 14px rgba(255, 210, 115, 0);
+  }
+  84% {
+    opacity: 1;
+    transform: translateY(1px) scale(0.98) rotate(-10.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-11deg);
+  }
+}
+
 /* Scroll Reveal: mượt mà & không xung đột với :hover */
 .js-reveal-ready .reveal-item {
   transition:
@@ -3290,9 +3669,16 @@ code {
     display: none !important;
   }
 
-  .js-reveal-ready .reveal-item {
+  .js-reveal-ready .reveal-item,
+  .js-reveal-ready .wax-seal {
     opacity: 1 !important;
     transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .js-reveal-ready .hl {
+    background-size: 100% 100% !important;
     transition: none !important;
   }
 }
@@ -3510,8 +3896,27 @@ code {
     width: min(100% - 28px, var(--container-max));
   }
 
-  .floating-doodles {
+  .floating-doodles,
+  .postmark-stamp {
     display: none;
+  }
+
+  .washi-sheet-tl,
+  .washi-sheet-tr {
+    width: 64px;
+    height: 18px;
+  }
+
+  .washi-avatar-tr {
+    right: -6px;
+    width: 64px;
+    height: 18px;
+  }
+
+  .washi-avatar-bl {
+    left: -8px;
+    width: 56px;
+    height: 17px;
   }
 
   .section {
@@ -3820,6 +4225,9 @@ code {
   .site-header,
   .section-hero,
   .paperclip-svg,
+  .washi-tape,
+  .postmark-stamp,
+  .editorial-divider,
   .wax-seal,
   .card-open-btn,
   .file-item-actions,
@@ -3843,6 +4251,11 @@ code {
   .float-wrap {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .hl,
+  .js-reveal-ready .hl {
+    background-size: 100% 100% !important;
   }
 
   .container {

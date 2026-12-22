@@ -65,11 +65,6 @@
     </div>
   </div>
 
-  <!-- Thanh tiến độ cuộn trang siêu mảnh ở mép trên cùng (ẩn khi in PDF) -->
-  <div class="scroll-progress" aria-hidden="true">
-    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
-  </div>
-
   <a class="skip-link" href="#gioi-thieu">Chuyển tới nội dung chính</a>
 
   <!-- =====================================================================
@@ -138,6 +133,17 @@
           <span></span>
         </button>
       </div>
+    </div>
+
+    <!-- Thanh tiến độ đọc sát mép dưới thanh điều hướng kèm ngôi sao 4 cánh phát sáng trượt theo (ẩn khi in PDF) -->
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+      <span class="scroll-progress-star" id="scrollProgressStar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+          <path d="M12 1.5 C13.2 8.2 15.8 10.8 22.5 12 C15.8 13.2 13.2 15.8 12 22.5 C10.8 15.8 8.2 13.2 1.5 12 C8.2 10.8 10.8 8.2 12 1.5 Z" fill="#FFD273" stroke="#7E6BB5" stroke-width="1.2" stroke-linejoin="round" />
+          <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" />
+        </svg>
+      </span>
     </div>
   </header>
 
@@ -402,6 +408,27 @@
            + con dấu sáp nổi 3D màu vàng #FFD273 / #FEE686 dập chữ VNU-USSH · 2026
          =================================================================== -->
     <section id="gioi-thieu" class="section section-about">
+      <!-- Dấu bưu điện mờ trang trí góc phải phần Giới thiệu (ẩn khi in PDF) -->
+      <div class="postmark-stamp postmark-about" aria-hidden="true">
+        <svg viewBox="0 0 230 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="postmarkRingAbout" d="M 58,58 m -40,0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" />
+          </defs>
+          <circle cx="58" cy="58" r="50" stroke="currentColor" stroke-width="1.35" stroke-dasharray="4 2.5" />
+          <circle cx="58" cy="58" r="32" stroke="currentColor" stroke-width="1.15" />
+          <text class="postmark-ring-text">
+            <textPath href="#postmarkRingAbout" startOffset="2%">VNU-USSH · K70 QLTT.B · 2026 ·</textPath>
+          </text>
+          <line x1="30" y1="50" x2="86" y2="50" stroke="currentColor" stroke-width="0.95" />
+          <line x1="30" y1="66" x2="86" y2="66" stroke="currentColor" stroke-width="0.95" />
+          <text x="58" y="61.5" text-anchor="middle" class="postmark-center-text">HÀ NỘI · VN</text>
+          <path d="M114 33 Q128 24 142 33 T170 33 T198 33 T224 33" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M114 49 Q128 40 142 49 T170 49 T198 49 T224 49" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M114 65 Q128 56 142 65 T170 65 T198 65 T224 65" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M114 81 Q128 72 142 81 T170 81 T198 81 T224 81" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+        </svg>
+      </div>
+
       <div class="container">
         <!-- Dải tiêu đề nhỏ chỉ hiện khi in / xuất PDF -->
         <div class="print-banner" aria-hidden="true">
@@ -434,13 +461,8 @@
               </div>
             </dl>
 
-            <!-- === [CẦN SỬA: Giới thiệu học thuật ngắn gọn về bản thân] === -->
-            <div class="intro-bio">
-              <p>
-                Sinh viên lớp <strong>K70 QLTT.B</strong>, ngành <strong>Quản lý thông tin</strong> — Trường Đại học Khoa học Xã hội và Nhân văn, Đại học Quốc gia Hà Nội. Định hướng tập trung vào tổ chức, thẩm định và khai thác nguồn tin học thuật, ứng dụng công nghệ số và trí tuệ nhân tạo có trách nhiệm trong học tập và nghiên cứu.
-              </p>
-
-              <!-- === [CẦN SỬA: 2 nhóm thẻ có nhãn rõ ràng — thêm/bớt thẻ <li> tùy ý] === -->
+            <!-- 2 nhóm thẻ có nhãn rõ ràng: Lĩnh vực quan tâm & Sở thích cá nhân -->
+            <div class="intro-bio intro-bio-compact">
               <div class="tag-groups">
                 <div class="tag-group tag-group-interest">
                   <span class="tag-group-label" id="tagLabelInterest">LĨNH VỰC QUAN TÂM</span>
@@ -453,7 +475,7 @@
                   <span class="tag-group-label" id="tagLabelHobby">SỞ THÍCH CÁ NHÂN</span>
                   <ul class="hobby-tags" aria-labelledby="tagLabelHobby">
                     <li class="tag-butter">Đọc sách</li>
-                    <li class="tag-pink">Âm nhạc</li>
+                    <li class="tag-pink">Nghe nhạc</li>
                   </ul>
                 </div>
               </div>
@@ -466,9 +488,8 @@
                   <span class="goal-index">01</span>
                   <h3>MỤC TIÊU HỌC TẬP &amp; ĐỊNH HƯỚNG</h3>
                 </div>
-                <!-- === [CẦN SỬA: Đoạn mục tiêu học tập & định hướng nghề nghiệp cá nhân] === -->
                 <p>
-                  Xây dựng nền tảng chuyên môn vững chắc về <strong>quản trị thông tin, phân loại tri thức và khai thác dữ liệu số</strong>; rèn luyện tư duy phản biện cùng năng lực ứng dụng trí tuệ nhân tạo chuẩn mực đạo đức học thuật, hướng tới vai trò chuyên viên Quản lý thông tin hiện đại.
+                  Em mong muốn không ngừng tìm hiểu, khám phá và làm chủ các <mark class="hl hl-lavender">ứng dụng công nghệ số cùng trí tuệ nhân tạo</mark> để phục vụ hiệu quả cho học tập và chuyên ngành <mark class="hl hl-butter">Quản lý thông tin</mark>, đồng thời luôn sử dụng AI một cách <mark class="hl hl-pink">chủ động, chọn lọc và có trách nhiệm</mark>.
                 </p>
               </article>
 
@@ -477,7 +498,6 @@
                   <span class="goal-index goal-index-pink">02</span>
                   <h3>MỤC TIÊU CỦA PORTFOLIO</h3>
                 </div>
-                <!-- === [CẦN SỬA: Bổ sung mục tiêu riêng cho Portfolio nếu cần] === -->
                 <ul class="bullet-list">
                   <li>Thể hiện hệ thống năng lực công nghệ số bậc đại học thông qua 6 bài thực hành chuẩn hóa.</li>
                   <li>Lưu trữ tập trung, khoa học các sản phẩm học tập cá nhân nhằm thuận tiện tra cứu, chia sẻ trực tuyến và xuất bản PDF nộp bài.</li>
@@ -496,6 +516,10 @@
               </svg>
 
               <figure class="avatar-polaroid">
+                <!-- Băng dính giấy (Washi Tape) bán trong suốt dán góc khung ảnh Polaroid -->
+                <span class="washi-tape washi-dots washi-avatar-tr" aria-hidden="true"></span>
+                <span class="washi-tape washi-stripes washi-avatar-bl" aria-hidden="true"></span>
+
                 <div class="avatar-frame">
                   <!-- Ảnh đại diện lưu cục bộ tại assets/images/avatar.jpg (tải nhanh trên mọi thiết bị) -->
                   <img
@@ -520,8 +544,8 @@
                   <span class="polaroid-caption-meta">K70 QLTT.B · MSV 25031436</span>
                 </figcaption>
 
-                <!-- Con dấu sáp tròn nổi 3D màu vàng #FFD273 / #FEE686 dập chữ VNU-USSH · 2026 -->
-                <div class="wax-seal" aria-hidden="true">
+                <!-- Con dấu sáp tròn nổi 3D màu vàng #FFD273 / #FEE686 dập chữ VNU-USSH · 2026 (có hiệu ứng đóng dấu & ánh kim) -->
+                <div class="wax-seal" id="polaroidWaxSeal" aria-hidden="true">
                   <div class="wax-seal-inner">
                     <svg class="wax-seal-svg" viewBox="0 0 110 110" width="94" height="94">
                       <defs>
@@ -545,6 +569,25 @@
         </div>
       </div>
     </section>
+
+    <!-- Đường phân cách kiểu ấn phẩm in giữa 01 / Giới thiệu và 02 / Dự án -->
+    <div class="editorial-divider" aria-hidden="true">
+      <div class="container editorial-divider-inner">
+        <span class="editorial-divider-line"></span>
+        <span class="editorial-divider-ornament">
+          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.2" />
+          </svg>
+          <svg class="divider-star divider-star-lg" viewBox="0 0 24 24" fill="none">
+            <path d="M12 1.5 C13.4 8.2 15.8 10.6 22.5 12 C15.8 13.4 13.4 15.8 12 22.5 C10.6 15.8 8.2 13.4 1.5 12 C8.2 10.6 10.6 8.2 12 1.5 Z" fill="#FFD273" stroke="#252038" stroke-width="1.2" />
+          </svg>
+          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.2" />
+          </svg>
+        </span>
+        <span class="editorial-divider-line"></span>
+      </div>
+    </div>
 
     <!-- ===================================================================
          PHẦN 3: DỰ ÁN HỌC TẬP — 6 BÀI TẬP THÀNH PHẦN (NỀN TÍM SƯƠNG #F7F4FC)
@@ -1044,12 +1087,54 @@
       </div>
     </section>
 
+    <!-- Đường phân cách kiểu ấn phẩm in giữa 02 / Dự án và 03 / Tổng kết -->
+    <div class="editorial-divider" aria-hidden="true">
+      <div class="container editorial-divider-inner">
+        <span class="editorial-divider-line"></span>
+        <span class="editorial-divider-ornament">
+          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.2" />
+          </svg>
+          <svg class="divider-mail-icon" viewBox="0 0 28 20" fill="none">
+            <rect x="1.5" y="1.5" width="25" height="17" rx="3" fill="#FFFDF9" stroke="#252038" stroke-width="1.3" />
+            <path d="M2.5 3 L14 11.5 L25.5 3" stroke="#7E6BB5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="14" cy="11.5" r="2.2" fill="#FFD273" stroke="#252038" stroke-width="0.9" />
+          </svg>
+          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.2" />
+          </svg>
+        </span>
+        <span class="editorial-divider-line"></span>
+      </div>
+    </div>
+
     <!-- ===================================================================
          PHẦN 4: TỔNG KẾT (NỀN KEM BƠ #FFFDF8 PHỐI THẺ TRẮNG #FFFFFF)
          - Bố cục 3 hàng ngang tối giản ngăn cách bởi đường kẻ mảnh:
            Cột trái: Số thứ tự & tiêu đề viết hoa | Cột phải: Nội dung tổng kết
          =================================================================== -->
     <section id="tong-ket" class="section section-reflection">
+      <!-- Dấu bưu điện mờ trang trí góc phải phần Tổng kết (ẩn khi in PDF) -->
+      <div class="postmark-stamp postmark-reflection" aria-hidden="true">
+        <svg viewBox="0 0 230 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="postmarkRingReflection" d="M 58,58 m -40,0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" />
+          </defs>
+          <circle cx="58" cy="58" r="50" stroke="currentColor" stroke-width="1.35" stroke-dasharray="4 2.5" />
+          <circle cx="58" cy="58" r="32" stroke="currentColor" stroke-width="1.15" />
+          <text class="postmark-ring-text">
+            <textPath href="#postmarkRingReflection" startOffset="2%">VNU-USSH · K70 QLTT.B · 2026 ·</textPath>
+          </text>
+          <line x1="30" y1="50" x2="86" y2="50" stroke="currentColor" stroke-width="0.95" />
+          <line x1="30" y1="66" x2="86" y2="66" stroke="currentColor" stroke-width="0.95" />
+          <text x="58" y="61.5" text-anchor="middle" class="postmark-center-text">PORTFOLIO</text>
+          <path d="M114 33 Q128 24 142 33 T170 33 T198 33 T224 33" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M114 49 Q128 40 142 49 T170 49 T198 49 T224 49" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M114 65 Q128 56 142 65 T170 65 T198 65 T224 65" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M114 81 Q128 72 142 81 T170 81 T198 81 T224 81" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+        </svg>
+      </div>
+
       <div class="container">
         <div class="section-header">
           <div class="section-eyebrow">03 / TỔNG KẾT</div>
@@ -1062,6 +1147,10 @@
         </div>
 
         <div class="reflection-sheet">
+          <!-- Băng dính giấy (Washi Tape) pastel dán góc trên hộp Tổng kết -->
+          <span class="washi-tape washi-dots washi-sheet-tl" aria-hidden="true"></span>
+          <span class="washi-tape washi-stripes washi-sheet-tr" aria-hidden="true"></span>
+
           <!-- Hàng 1: 01. TRẢI NGHIỆM CÁ NHÂN -->
           <article class="reflection-row reveal-item">
             <div class="reflection-row-head">
@@ -1070,16 +1159,16 @@
             </div>
             <div class="reflection-row-body">
               <p>
-                Hành trình hoàn thiện 6 bài thực hành và xây dựng Digital Portfolio đã giúp em chuyển từ việc sử dụng công cụ số theo thói quen sang làm việc có hệ thống và tư duy khoa học hơn. Từ cách sắp xếp cây thư mục chuẩn mực ở Bài 1, lọc tài liệu học thuật bằng toán tử nâng cao ở Bài 2, tinh chỉnh câu lệnh Prompt ở Bài 3, cho tới phối hợp nhóm trực tuyến, sáng tạo nội dung đa phương tiện bằng AI và xây dựng bộ nguyên tắc sử dụng AI có trách nhiệm ở 3 bài cuối — mỗi sản phẩm đều là một bước tiến rõ rệt trong năng lực số của bản thân.
+                Hành trình hoàn thiện 6 bài thực hành và xây dựng Digital Portfolio đã giúp em chuyển từ việc sử dụng công cụ số theo thói quen sang <mark class="hl hl-lavender">làm việc có hệ thống và tư duy khoa học hơn</mark>. Từ cách sắp xếp cây thư mục chuẩn mực, lọc tài liệu học thuật bằng toán tử nâng cao, tinh chỉnh câu lệnh Prompt, cho tới phối hợp nhóm trực tuyến, sáng tạo nội dung đa phương tiện bằng AI và xây dựng bộ nguyên tắc sử dụng AI có trách nhiệm, mỗi sản phẩm đều là <mark class="hl hl-butter">một bước tiến rõ rệt trong năng lực số của bản thân</mark>.
               </p>
             </div>
           </article>
 
-          <!-- Hàng 2: 02. KIẾN THỨC & KỸ NĂNG CỐT LÕI -->
+          <!-- Hàng 2: 02. KIẾN THỨC VÀ KỸ NĂNG QUAN TRỌNG ĐÃ HỌC ĐƯỢC -->
           <article class="reflection-row reveal-item">
             <div class="reflection-row-head">
               <span class="reflection-index">02.</span>
-              <h3>KIẾN THỨC &amp; KỸ NĂNG CỐT LÕI</h3>
+              <h3>KIẾN THỨC VÀ KỸ NĂNG QUAN TRỌNG ĐÃ HỌC ĐƯỢC</h3>
             </div>
             <div class="reflection-row-body">
               <p>
@@ -1096,28 +1185,36 @@
             </div>
           </article>
 
-          <!-- Hàng 3: 03. ĐIỂM TÂM ĐẮC & THÁCH THỨC -->
+          <!-- Hàng 3: 03. ĐIỂM TÂM ĐẮC VÀ THÁCH THỨC GẶP PHẢI -->
           <article class="reflection-row reveal-item">
             <div class="reflection-row-head">
               <span class="reflection-index">03.</span>
-              <h3>ĐIỂM TÂM ĐẮC &amp; THÁCH THỨC</h3>
+              <h3>ĐIỂM TÂM ĐẮC VÀ THÁCH THỨC GẶP PHẢI</h3>
             </div>
             <div class="reflection-row-body">
               <div class="reflection-split">
                 <div class="split-box split-highlight interactive-card card-glow-honey reveal-item">
                   <h4>ĐIỂM TÂM ĐẮC NHẤT</h4>
                   <ul class="bullet-list">
-                    <li>Làm chủ quy trình viết và cải tiến Prompt (Bài 3) kết hợp biên tập thủ công để tạo sản phẩm truyền thông/học tập chất lượng thay vì phụ thuộc hoàn toàn vào AI (Bài 5).</li>
-                    <li>Xây dựng được thói quen chuẩn hóa cây thư mục, đặt tên tệp khoa học (Bài 1) và đánh giá độ tin cậy nguồn học thuật trước khi trích dẫn (Bài 2).</li>
-                    <li>Tự tổng hợp toàn bộ 6 bài thực hành thành một Digital Portfolio trực quan, có tính cá nhân hóa cao và dễ dàng tra cứu.</li>
+                    <li>Tự tay định hình được một không gian lưu trữ học tập mang đậm dấu ấn cá nhân với <mark class="hl hl-butter">phong cách sổ tay – thư tay pastel</mark> chỉn chu, sáng tạo và đồng nhất về thẩm mỹ.</li>
+                    <li>Trực quan hóa toàn bộ 6 bài thực hành dưới dạng tệp PDF có thể <mark class="hl hl-pink">xem trực tiếp ngay trên mọi thiết bị</mark> (máy tính, iPad, điện thoại) và xuất bản thành công thành trang web hoàn chỉnh trên GitHub Pages.</li>
+                    <li>Kết hợp tư duy thiết kế cá nhân với công cụ AI hỗ trợ lập trình để tạo nên các <mark class="hl hl-lavender">hiệu ứng tương tác mượt mà</mark>, giúp hồ sơ sinh động và dễ tra cứu hơn hẳn văn bản thông thường.</li>
                   </ul>
                 </div>
                 <div class="split-box split-challenge interactive-card card-glow-pink reveal-item">
                   <h4>THÁCH THỨC &amp; CÁCH VƯỢT QUA</h4>
-                  <ul class="bullet-list">
-                    <li><em>Thách thức:</em> Khó khăn khi chọn lọc nguồn tin học thuật giữa lượng dữ liệu khổng lồ và kiểm chứng tính chính xác của thông tin do AI tạo ra. <em>Cách vượt qua:</em> Áp dụng bộ tiêu chí thẩm định nguồn tin (Bài 2) và đối chiếu chéo với tài liệu gốc theo nguyên tắc liêm chính học thuật (Bài 6).</li>
-                    <li><em>Thách thức:</em> Đồng bộ tiến độ và phân chia đầu việc khi làm dự án nhóm trên môi trường trực tuyến. <em>Cách vượt qua:</em> Thiết lập bảng quản lý nhiệm vụ rõ ràng, quy ước đặt tên tệp thống nhất và đồng biên tập theo từng mốc thời gian cụ thể (Bài 4).</li>
-                  </ul>
+                  <div class="challenge-list">
+                    <div class="challenge-block">
+                      <p class="challenge-heading">Thách thức 1 &mdash; Hiển thị đa thiết bị &amp; xem PDF trực tiếp</p>
+                      <p class="challenge-line"><strong>Thách thức:</strong> Tối ưu giao diện, ảnh đại diện và tính năng xem trực tiếp file PDF sao cho hiển thị mượt mà, không lỗi ảnh hay vỡ bố cục trên cả máy tính, iPad lẫn điện thoại.</p>
+                      <p class="solution-line"><strong>Cách vượt qua:</strong> Kiểm thử trên nhiều kích thước màn hình, lưu trữ ảnh cục bộ, tích hợp trình xem PDF.js và tinh chỉnh bố cục responsive chi tiết cho từng thiết bị.</p>
+                    </div>
+                    <div class="challenge-block">
+                      <p class="challenge-heading">Thách thức 2 &mdash; Cân bằng thẩm mỹ tương tác &amp; xuất bản web</p>
+                      <p class="challenge-line"><strong>Thách thức:</strong> Cân bằng giữa các hiệu ứng chuyển động sáng tạo với sự thoáng mắt, trang nhã của một hồ sơ học thuật, đồng thời đưa toàn bộ trang web lên mạng ổn định.</p>
+                      <p class="solution-line"><strong>Cách vượt qua:</strong> Chọn lọc hiệu ứng nhẹ nhàng đồng bộ phong cách sổ tay, tự động ẩn hiệu ứng khi in PDF, chuẩn hóa đường dẫn tương đối và triển khai web hoàn chỉnh qua GitHub Pages.</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
