@@ -1,0 +1,6 @@
+/*
+  Content-Security-Policy: frame-ancestors *
+  Referrer-Policy: no-referrer-when-downgrade
+
+/assets/assignments/*
+  Cache-Control: public, max-age=86400

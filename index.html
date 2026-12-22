@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Digital Portfolio môn Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo - Nguyễn Thị Chúc (MSV: 25031436 - Lớp K70 QLTT.B, VNU-USSH)." />
+  <title>Digital Portfolio - Nguyễn Thị Chúc</title>
+
+  <!-- Hệ thống phông chữ Việt hóa từ Google Fonts (Editorial Scrapbook):
+       - Playfair Display: Tiêu đề tạp chí lớn (in hoa thẳng đứng & in nghiêng thanh lịch)
+       - Plus Jakarta Sans: Nhãn mục, menu, tiêu đề thẻ & nút bấm (in hoa giãn chữ tinh tế)
+       - Quicksand: Nội dung văn bản chi tiết trong các khung (dễ đọc, mềm mại) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body id="top">
+  <!-- Nền toàn trang 3 lớp: Aurora màu nước + Lưới chấm tương tác + Họa tiết parallax (ẩn khi in PDF) -->
+  <div class="page-backdrop" aria-hidden="true">
+    <div class="watercolor-layer">
+      <span class="wc-blob wc-lavender"></span>
+      <span class="wc-blob wc-butter"></span>
+      <span class="wc-blob wc-pink"></span>
+      <span class="wc-blob wc-mint"></span>
+    </div>
+    <canvas class="dot-grid-canvas" id="dotGridCanvas"></canvas>
+    <div class="floating-doodles" id="floatingDoodles">
+      <!-- Ngôi sao 4 cánh rỗng góc trên trái -->
+      <svg class="bg-doodle doodle-1" data-parallax="18" viewBox="0 0 64 64" fill="none">
+        <path d="M32 6 C34 23 41 30 58 32 C41 34 34 41 32 58 C30 41 23 34 6 32 C23 30 30 23 32 6 Z" fill="#FEE686" fill-opacity="0.45" stroke="#8C74CC" stroke-width="1.6" />
+      </svg>
+      <!-- Vòng tròn nét đứt + chấm quỹ đạo bên phải trên -->
+      <svg class="bg-doodle doodle-2" data-parallax="24" viewBox="0 0 92 92" fill="none">
+        <circle cx="46" cy="46" r="36" stroke="#BFAEE3" stroke-width="1.8" stroke-dasharray="6 6" />
+        <circle cx="46" cy="10" r="5" fill="#FEC5E6" stroke="#252038" stroke-width="1.2" />
+        <circle cx="80" cy="58" r="3.5" fill="#FFD273" />
+      </svg>
+      <!-- Ký hiệu công nghệ số </> lề trái giữa -->
+      <svg class="bg-doodle doodle-3" data-parallax="14" viewBox="0 0 72 48" fill="none">
+        <path d="M22 12 L8 24 L22 36" stroke="#8C74CC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M50 12 L64 24 L50 36" stroke="#8C74CC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="40" y1="9" x2="32" y2="39" stroke="#E884B8" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+      <!-- Chùm sao AI lấp lánh bên phải giữa -->
+      <svg class="bg-doodle doodle-4" data-parallax="26" viewBox="0 0 72 72" fill="none">
+        <path d="M28 8 C29.5 21 35 26.5 48 28 C35 29.5 29.5 35 28 48 C26.5 35 21 29.5 8 28 C21 26.5 26.5 21 28 8 Z" fill="#FEC5E6" fill-opacity="0.55" stroke="#252038" stroke-width="1.3" />
+        <path d="M54 42 C54.8 48 58 51.2 64 52 C58 52.8 54.8 56 54 62 C53.2 56 50 52.8 44 52 C50 51.2 53.2 48 54 42 Z" fill="#A4ECDA" stroke="#252038" stroke-width="1.2" />
+      </svg>
+      <!-- Vòng quỹ đạo nhỏ & thẻ đánh dấu lề trái dưới -->
+      <svg class="bg-doodle doodle-5" data-parallax="20" viewBox="0 0 80 80" fill="none">
+        <rect x="16" y="16" width="44" height="44" rx="12" transform="rotate(14 38 38)" stroke="#DEB5D7" stroke-width="1.8" stroke-dasharray="5 5" />
+        <circle cx="40" cy="40" r="6" fill="#A4ECDA" fill-opacity="0.7" />
+      </svg>
+      <!-- Nút mạng lưới AI mảnh lề phải dưới -->
+      <svg class="bg-doodle doodle-6" data-parallax="16" viewBox="0 0 84 64" fill="none">
+        <line x1="16" y1="42" x2="42" y2="18" stroke="#BFAEE3" stroke-width="1.6" stroke-dasharray="4 4" />
+        <line x1="42" y1="18" x2="68" y2="38" stroke="#BFAEE3" stroke-width="1.6" stroke-dasharray="4 4" />
+        <line x1="16" y1="42" x2="68" y2="38" stroke="#FEC5E6" stroke-width="1.4" />
+        <circle cx="16" cy="42" r="5" fill="#FEE686" stroke="#252038" stroke-width="1.3" />
+        <circle cx="42" cy="18" r="6" fill="#BFAEE3" stroke="#252038" stroke-width="1.3" />
+        <circle cx="68" cy="38" r="5" fill="#FEC5E6" stroke="#252038" stroke-width="1.3" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Thanh tiến độ cuộn trang siêu mảnh ở mép trên cùng (ẩn khi in PDF) -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <a class="skip-link" href="#gioi-thieu">Chuyển tới nội dung chính</a>
+
+  <!-- =====================================================================
+       THANH ĐIỀU HƯỚNG TỐI GIẢN TRÊN CÙNG (NỀN KEM TRONG SUỐT · CHỮ TÍM THAN #252038)
+       ===================================================================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-container">
+      <a href="#top" class="brand" aria-label="Về đầu trang Digital Portfolio">
+        <span class="brand-mark">
+          <img
+            src="https://drive.google.com/thumbnail?id=1fSTl2lSi938q3c2ENQwxse-YHZGu8eSH&amp;sz=w1000"
+            data-avatar-src="1fSTl2lSi938q3c2ENQwxse-YHZGu8eSH"
+            alt="Ảnh đại diện Nguyễn Thị Chúc"
+            class="brand-avatar-img"
+            referrerpolicy="no-referrer"
+          />
+          <span class="brand-mark-fallback" aria-hidden="true">C</span>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-name">NGUYỄN THỊ CHÚC</strong>
+          <small>PORTFOLIO · K70 QLTT.B</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Điều hướng chính">
+        <ul class="nav-list">
+          <li><a href="#gioi-thieu" class="nav-link active" data-section="gioi-thieu">GIỚI THIỆU</a></li>
+          <li>
+            <a href="#du-an" class="nav-link" data-section="du-an">
+              DỰ ÁN <span class="nav-count">6</span>
+            </a>
+          </li>
+          <li><a href="#tong-ket" class="nav-link" data-section="tong-ket">TỔNG KẾT</a></li>
+        </ul>
+
+        <!-- Nút Xuất PDF trong menu di động -->
+        <button type="button" class="btn btn-honey nav-print-mobile js-print-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          XUẤT PDF / IN BÀI
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-honey btn-sm js-print-btn" title="Xuất toàn bộ nội dung Portfolio sang file PDF khổ A4">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>XUẤT PDF</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-expanded="false"
+          aria-controls="mainNav"
+          aria-label="Mở menu điều hướng"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         PHẦN 1: HERO SECTION (NỀN SÁNG CHUYỂN SẮC #FFFDF9 → #F5F2FC)
+         - Quầng sáng mờ dịu của #BFAEE3, #FEC5E6 và #FEE686 ở hậu cảnh
+         - Cụm thị giác trung tâm TƯƠNG TÁC: Phong bì thư (#FEC5E6 & #DEB5D7)
+           + 2 khung Polaroid nghiêng nhẹ:
+             · Bồng bềnh lệch pha khi đứng yên (floatSlow)
+             · Parallax 3D theo chuột (data-depth = độ sâu từng lớp)
+             · Hover: Polaroid xoay thẳng & phóng to, thiệp trượt lên khỏi phong bì
+             · Bấm: cuộn mượt tới phần ghi trong data-scroll-target
+         =================================================================== -->
+    <section id="hero" class="section section-hero">
+      <div class="container hero-shell">
+        <div class="hero-masthead">
+          <div class="masthead-bar" aria-hidden="true">
+            <span>VNU-USSH · ĐHQGHN</span>
+            <span class="masthead-rule"></span>
+            <span>ẤN PHẨM HỌC TẬP · 2026</span>
+          </div>
+
+          <h1 class="hero-title">
+            DIGITAL <span class="serif-italic">PORTFOLIO</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            NHẬP MÔN CÔNG NGHỆ SỐ &amp; ỨNG DỤNG TRÍ TUỆ NHÂN TẠO · VNU-USSH
+          </p>
+        </div>
+
+        <!-- Cụm thị giác trung tâm: Envelope & Polaroid Collage (tương tác) -->
+        <div class="hero-collage" id="heroCollage">
+          <!-- Sticker trang trí pastel: Ngôi sao 4 cánh & Trái tim -->
+          <svg class="collage-sticker sticker-star-tl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 3 C25.5 16 32 22.5 45 24 C32 25.5 25.5 32 24 45 C22.5 32 16 25.5 3 24 C16 22.5 22.5 16 24 3 Z" fill="#FEE686" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+          <svg class="collage-sticker sticker-heart-tr" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <path d="M22 37 C22 37 6 26.8 6 15.5 C6 10.2 10.1 6.5 14.9 6.5 C18 6.5 20.6 8.2 22 10.8 C23.4 8.2 26 6.5 29.1 6.5 C33.9 6.5 38 10.2 38 15.5 C38 26.8 22 37 22 37 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+          <svg class="collage-sticker sticker-star-br" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 4 C21.2 13.5 26.5 18.8 36 20 C26.5 21.2 21.2 26.5 20 36 C18.8 26.5 13.5 21.2 4 20 C13.5 18.8 18.8 13.5 20 4 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+          <svg class="collage-sticker sticker-heart-bl" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+            <path d="M19 32 C19 32 5 23.2 5 13.5 C5 9 8.5 6 12.6 6 C15.3 6 17.7 7.5 19 9.7 C20.3 7.5 22.7 6 25.4 6 C29.5 6 33 9 33 13.5 C33 23.2 19 32 19 32 Z" fill="#FFD273" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+
+          <!-- POLAROID TRÁI: 06 Dự án thực hành — bấm để chuyển tới phần 02 / DỰ ÁN -->
+          <div
+            class="collage-item collage-left"
+            data-depth="20"
+            data-scroll-target="#du-an"
+            role="link"
+            tabindex="0"
+            aria-label="Polaroid 06 Dự án thực hành — chuyển tới phần 02 Dự án"
+            title="Bấm để xem 06 Dự án thực hành"
+          >
+            <div class="float-wrap float-a">
+              <figure class="mini-polaroid polaroid-left">
+                <span class="washi-tape washi-left" aria-hidden="true"></span>
+                <svg class="paperclip-svg paperclip-mini" viewBox="0 0 36 74" fill="none" aria-hidden="true">
+                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
+                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <div class="mini-polaroid-photo">
+                  <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="pLeftBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#F1ECFC" />
+                        <stop offset="55%" stop-color="#FFF5FA" />
+                        <stop offset="100%" stop-color="#FFF4D4" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="200" height="200" fill="url(#pLeftBg)" />
+                    <!-- Vòng trang trí nền & chấm sổ tay -->
+                    <circle cx="164" cy="36" r="34" fill="#FEE686" opacity="0.72" />
+                    <circle cx="30" cy="166" r="30" fill="#BFAEE3" opacity="0.45" />
+                    <circle cx="32" cy="32" r="2.2" fill="#252038" opacity="0.18" />
+                    <circle cx="48" cy="32" r="2.2" fill="#252038" opacity="0.18" />
+                    <circle cx="32" cy="48" r="2.2" fill="#252038" opacity="0.18" />
+
+                    <!-- Thư mục pastel lớp sau -->
+                    <path d="M22 68 C22 62 27 58 33 58 H74 L84 68 H144 C150 68 154 72 154 78 V146 C154 152 150 156 144 156 H32 C26 156 22 152 22 146 V68 Z" fill="#BFAEE3" stroke="#252038" stroke-width="2.2" stroke-linejoin="round" />
+
+                    <!-- Tệp PDF trắng xếp lớp giữa -->
+                    <rect x="44" y="42" width="84" height="100" rx="8" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
+                    <rect x="54" y="54" width="32" height="13" rx="4" fill="#FEC5E6" stroke="#252038" stroke-width="1.3" />
+                    <text x="70" y="63.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#252038">PDF</text>
+                    <line x1="54" y1="78" x2="116" y2="78" stroke="#252038" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+                    <line x1="54" y1="89" x2="108" y2="89" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.38" />
+                    <line x1="54" y1="100" x2="96" y2="100" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.38" />
+
+                    <!-- Màn hình / bảng biểu mini phía trước -->
+                    <rect x="74" y="96" width="102" height="72" rx="10" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
+                    <rect x="74" y="96" width="102" height="18" rx="10" fill="#FEC5E6" />
+                    <line x1="74" y1="114" x2="176" y2="114" stroke="#252038" stroke-width="1.8" />
+                    <circle cx="86" cy="105" r="2.6" fill="#FFFFFF" stroke="#252038" stroke-width="1.1" />
+                    <circle cx="96" cy="105" r="2.6" fill="#FEE686" stroke="#252038" stroke-width="1.1" />
+                    <circle cx="106" cy="105" r="2.6" fill="#A4ECDA" stroke="#252038" stroke-width="1.1" />
+                    <!-- Các ô bảng biểu pastel bên trong -->
+                    <rect x="85" y="123" width="36" height="16" rx="4" fill="#EFEAFA" stroke="#BFAEE3" stroke-width="1.2" />
+                    <rect x="127" y="123" width="38" height="16" rx="4" fill="#FFF3CA" stroke="#FFD273" stroke-width="1.2" />
+                    <rect x="85" y="144" width="80" height="14" rx="4" fill="#E3FAF3" stroke="#A4ECDA" stroke-width="1.2" />
+
+                    <!-- Huy hiệu tròn số 06 nổi bật -->
+                    <circle cx="152" cy="48" r="23" fill="#FFD273" stroke="#252038" stroke-width="2.2" />
+                    <circle cx="152" cy="48" r="17" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 2.5" />
+                    <text x="152" y="54" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="18" font-weight="800" fill="#252038">06</text>
+
+                    <!-- Ngôi sao AI sparkle -->
+                    <path d="M36 116 L39.5 125 L48.5 128.5 L39.5 132 L36 141 L32.5 132 L23.5 128.5 L32.5 125 Z" fill="#FEE686" stroke="#252038" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M168 82 L170 86.5 L174.5 88.5 L170 90.5 L168 95 L166 90.5 L161.5 88.5 L166 86.5 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.2" />
+                  </svg>
+                  <span class="polaroid-hover-pill" aria-hidden="true">Khám phá 6 bài &rarr;</span>
+                </div>
+                <figcaption class="mini-polaroid-caption">06 Dự án thực hành</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- LÁ THƯ Ở GIỮA: bấm sẽ mở nắp & rút thiệp lên rồi chuyển tới 01 / GIỚI THIỆU -->
+          <div
+            class="collage-item collage-center"
+            data-depth="10"
+            data-scroll-target="#gioi-thieu"
+            data-envelope-trigger="true"
+            role="link"
+            tabindex="0"
+            aria-label="Lá thư hồ sơ sinh viên Nguyễn Thị Chúc — bấm để mở thư và xem phần Giới thiệu"
+            title="Bấm để mở thư và xem phần Giới thiệu"
+          >
+            <div class="float-wrap float-b">
+              <div class="envelope-stage" id="heroEnvelopeStage">
+                <div class="envelope-flap" aria-hidden="true"></div>
+                <div class="envelope-back" aria-hidden="true"></div>
+
+                <!-- Tấm thiệp trắng ghi thông tin sinh viên -->
+                <div class="envelope-card">
+                  <div class="envelope-card-inner">
+                    <p class="card-kicker">Hồ sơ học tập · VNU-USSH</p>
+                    <h2 class="card-student-name">NGUYỄN THỊ CHÚC</h2>
+                    <div class="card-divider" aria-hidden="true"></div>
+                    <p class="card-msv">MSV: <span>25031436</span></p>
+                    <p class="card-class">LỚP K70 QLTT.B · QUẢN LÝ THÔNG TIN</p>
+                    <span class="card-year">2026</span>
+                  </div>
+                </div>
+
+                <!-- Túi trước phong bì: cánh bên #DEB5D7, nếp gấp trước #FEC5E6 -->
+                <div class="envelope-pocket" aria-hidden="true">
+                  <svg class="envelope-pocket-svg" viewBox="0 0 420 210" preserveAspectRatio="none" fill="none">
+                    <polygon points="0,0 210,118 0,210" fill="#DEB5D7" />
+                    <polygon points="420,0 210,118 420,210" fill="#DEB5D7" />
+                    <polygon points="0,210 210,96 420,210" fill="#FEC5E6" />
+                    <polyline points="0,0 210,118 420,0" stroke="rgba(37,32,56,0.12)" stroke-width="1.5" />
+                    <polyline points="0,210 210,96 420,210" stroke="rgba(37,32,56,0.14)" stroke-width="1.5" />
+                  </svg>
+                  <span class="envelope-mini-seal">C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POLAROID PHẢI: Tổng kết học phần — bấm để chuyển tới phần 03 / TỔNG KẾT -->
+          <div
+            class="collage-item collage-right"
+            data-depth="26"
+            data-scroll-target="#tong-ket"
+            role="link"
+            tabindex="0"
+            aria-label="Polaroid Tổng kết học phần — chuyển tới phần 03 Tổng kết"
+            title="Bấm để xem Tổng kết học phần"
+          >
+            <div class="float-wrap float-c">
+              <figure class="mini-polaroid polaroid-right">
+                <span class="washi-tape washi-right" aria-hidden="true"></span>
+                <svg class="paperclip-svg paperclip-mini" viewBox="0 0 36 74" fill="none" aria-hidden="true">
+                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
+                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <div class="mini-polaroid-photo">
+                  <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="pRightBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFF6D8" />
+                        <stop offset="52%" stop-color="#FFF1F8" />
+                        <stop offset="100%" stop-color="#E7FBF4" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="200" height="200" fill="url(#pRightBg)" />
+                    <!-- Quầng tròn mềm phía sau -->
+                    <circle cx="44" cy="48" r="30" fill="#FEC5E6" opacity="0.65" />
+                    <circle cx="164" cy="158" r="32" fill="#A4ECDA" opacity="0.65" />
+
+                    <!-- Bóng đèn ý tưởng rực rỡ góc trên trái -->
+                    <g transform="translate(24, 18)">
+                      <line x1="22" y1="2" x2="22" y2="8" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
+                      <line x1="5" y1="11" x2="9" y2="15" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
+                      <line x1="39" y1="11" x2="35" y2="15" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
+                      <path d="M22 12 C14 12 9 17.5 9 24.5 C9 29.2 12 32.8 15 36.2 V41 H29 V36.2 C32 32.8 35 29.2 35 24.5 C35 17.5 30 12 22 12 Z" fill="#FEE686" stroke="#252038" stroke-width="2" stroke-linejoin="round" />
+                      <rect x="16" y="41" width="12" height="5" rx="2" fill="#BFAEE3" stroke="#252038" stroke-width="1.6" />
+                      <path d="M18 24 Q22 20 26 24" stroke="#252038" stroke-width="1.6" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Cuốn sổ tay tổng kết mở ra ở giữa -->
+                    <rect x="20" y="96" width="160" height="84" rx="10" fill="#DEB5D7" stroke="#252038" stroke-width="2.2" />
+                    <!-- Trang trái sổ tay -->
+                    <path d="M28 88 H98 V170 H28 C25 170 24 168 24 165 V92 C24 89 25 88 28 88 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
+                    <!-- Trang phải sổ tay -->
+                    <path d="M102 88 H172 C175 88 176 89 176 92 V165 C176 168 175 170 172 170 H102 V88 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
+                    <!-- Dải ruy-băng đánh dấu trang -->
+                    <path d="M95 88 H105 V124 L100 118 L95 124 V88 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.4" />
+
+                    <!-- Nội dung trang trái: ghi chú tổng kết -->
+                    <rect x="35" y="102" width="46" height="8" rx="4" fill="#BFAEE3" />
+                    <line x1="35" y1="120" x2="84" y2="120" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.5" />
+                    <line x1="35" y1="132" x2="80" y2="132" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.4" />
+                    <line x1="35" y1="144" x2="72" y2="144" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.4" />
+                    <circle cx="43" cy="157" r="4" fill="#FFD273" />
+                    <circle cx="56" cy="157" r="4" fill="#FEC5E6" />
+                    <circle cx="69" cy="157" r="4" fill="#A4ECDA" />
+
+                    <!-- Nội dung trang phải: biểu đồ tiến bộ đi lên -->
+                    <rect x="114" y="144" width="11" height="16" rx="3" fill="#BFAEE3" stroke="#252038" stroke-width="1.4" />
+                    <rect x="131" y="132" width="11" height="28" rx="3" fill="#FEC5E6" stroke="#252038" stroke-width="1.4" />
+                    <rect x="148" y="116" width="11" height="44" rx="3" fill="#A4ECDA" stroke="#252038" stroke-width="1.4" />
+                    <polyline points="116,134 134,121 154,104" stroke="#252038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="146,104 154,104 154,112" stroke="#252038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <!-- Cúp / Huy hiệu ngôi sao thành tựu nổi góc trên phải -->
+                    <circle cx="148" cy="48" r="24" fill="#FFD273" stroke="#252038" stroke-width="2.2" />
+                    <path d="M148 32 L152.5 42 L163 43.3 L155.2 50.6 L157.2 61 L148 55.8 L138.8 61 L140.8 50.6 L133 43.3 L143.5 42 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.7" stroke-linejoin="round" />
+                    <path d="M102 36 L104.5 42 L110.5 44.5 L104.5 47 L102 53 L99.5 47 L93.5 44.5 L99.5 42 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.3" />
+                  </svg>
+                  <span class="polaroid-hover-pill" aria-hidden="true">Xem tổng kết &rarr;</span>
+                </div>
+                <figcaption class="mini-polaroid-caption">Tổng kết học phần</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <p class="hero-gratitude">Em xin chân thành cảm ơn sự hướng dẫn và giảng dạy của các thầy cô giảng viên!</p>
+
+        <div class="hero-cta-wrap">
+          <a href="#du-an" class="btn btn-hero-cta btn-explore">
+            <span>KHÁM PHÁ 6 BÀI DỰ ÁN</span>
+            <svg class="icon icon-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="5 12 12 19 19 12"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PHẦN 2: GIỚI THIỆU / HỒ SƠ SINH VIÊN (NỀN SÁNG #FCFBFE)
+         - Bố cục 2 cột bất đối xứng phân tách bởi đường kẻ mảnh kiểu tạp chí
+         - Cột phải: Ảnh đại diện dáng Polaroid trắng nghiêng nhẹ + kẹp giấy bạc
+           + con dấu sáp nổi 3D màu vàng #FFD273 / #FEE686 dập chữ VNU-USSH · 2026
+         =================================================================== -->
+    <section id="gioi-thieu" class="section section-about">
+      <div class="container">
+        <!-- Dải tiêu đề nhỏ chỉ hiện khi in / xuất PDF -->
+        <div class="print-banner" aria-hidden="true">
+          <span>DIGITAL PORTFOLIO · NHẬP MÔN CÔNG NGHỆ SỐ &amp; ỨNG DỤNG TRÍ TUỆ NHÂN TẠO</span>
+          <span>VNU-USSH · K70 QLTT.B · 2026</span>
+        </div>
+
+        <div class="about-editorial-grid">
+          <!-- CỘT TRÁI: HỒ SƠ SINH VIÊN + GIỚI THIỆU + 2 KHUNG MỤC TIÊU -->
+          <div class="about-left">
+            <div class="section-eyebrow">01 / GIỚI THIỆU</div>
+
+            <h2 class="section-title about-title">
+              HỒ SƠ SINH VIÊN: <span class="serif-italic">NGUYỄN THỊ CHÚC</span>
+            </h2>
+
+            <!-- Thông tin học thuật phân hàng mảnh -->
+            <dl class="student-meta">
+              <div class="meta-item">
+                <dt>MÃ SINH VIÊN</dt>
+                <dd><span class="mono-pill">25031436</span></dd>
+              </div>
+              <div class="meta-item">
+                <dt>LỚP &amp; NGÀNH HỌC</dt>
+                <dd>K70 QLTT.B · Ngành Quản lý thông tin</dd>
+              </div>
+              <div class="meta-item meta-item-wide">
+                <dt>ĐƠN VỊ ĐÀO TẠO</dt>
+                <dd>Trường Đại học Khoa học Xã hội và Nhân văn — Đại học Quốc gia Hà Nội</dd>
+              </div>
+            </dl>
+
+            <!-- === [CẦN SỬA: Giới thiệu học thuật ngắn gọn về bản thân] === -->
+            <div class="intro-bio">
+              <p>
+                Sinh viên lớp <strong>K70 QLTT.B</strong>, ngành <strong>Quản lý thông tin</strong> — Trường Đại học Khoa học Xã hội và Nhân văn, Đại học Quốc gia Hà Nội. Định hướng tập trung vào tổ chức, thẩm định và khai thác nguồn tin học thuật, ứng dụng công nghệ số và trí tuệ nhân tạo có trách nhiệm trong học tập và nghiên cứu.
+              </p>
+
+              <!-- === [CẦN SỬA: 2 nhóm thẻ có nhãn rõ ràng — thêm/bớt thẻ <li> tùy ý] === -->
+              <div class="tag-groups">
+                <div class="tag-group tag-group-interest">
+                  <span class="tag-group-label" id="tagLabelInterest">LĨNH VỰC QUAN TÂM</span>
+                  <ul class="hobby-tags" aria-labelledby="tagLabelInterest">
+                    <li class="tag-lavender">Công nghệ</li>
+                    <li class="tag-orchid">Trí tuệ nhân tạo</li>
+                  </ul>
+                </div>
+                <div class="tag-group tag-group-hobby">
+                  <span class="tag-group-label" id="tagLabelHobby">SỞ THÍCH CÁ NHÂN</span>
+                  <ul class="hobby-tags" aria-labelledby="tagLabelHobby">
+                    <li class="tag-butter">Đọc sách</li>
+                    <li class="tag-pink">Âm nhạc</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2 khung thông tin nền trắng #FFFFFF -->
+            <div class="goals-grid">
+              <article class="goal-card interactive-card card-glow-lavender reveal-item">
+                <div class="goal-head">
+                  <span class="goal-index">01</span>
+                  <h3>MỤC TIÊU HỌC TẬP &amp; ĐỊNH HƯỚNG</h3>
+                </div>
+                <!-- === [CẦN SỬA: Đoạn mục tiêu học tập & định hướng nghề nghiệp cá nhân] === -->
+                <p>
+                  Xây dựng nền tảng chuyên môn vững chắc về <strong>quản trị thông tin, phân loại tri thức và khai thác dữ liệu số</strong>; rèn luyện tư duy phản biện cùng năng lực ứng dụng trí tuệ nhân tạo chuẩn mực đạo đức học thuật, hướng tới vai trò chuyên viên Quản lý thông tin hiện đại.
+                </p>
+              </article>
+
+              <article class="goal-card interactive-card card-glow-pink reveal-item">
+                <div class="goal-head">
+                  <span class="goal-index goal-index-pink">02</span>
+                  <h3>MỤC TIÊU CỦA PORTFOLIO</h3>
+                </div>
+                <!-- === [CẦN SỬA: Bổ sung mục tiêu riêng cho Portfolio nếu cần] === -->
+                <ul class="bullet-list">
+                  <li>Thể hiện hệ thống năng lực công nghệ số bậc đại học thông qua 6 bài thực hành chuẩn hóa.</li>
+                  <li>Lưu trữ tập trung, khoa học các sản phẩm học tập cá nhân nhằm thuận tiện tra cứu, chia sẻ trực tuyến và xuất bản PDF nộp bài.</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+
+          <!-- CỘT PHẢI: KHUNG ẢNH ĐẠI DIỆN POLAROID TRẮNG + KẸP GIẤY KIM LOẠI + CON DẤU SÁP 3D -->
+          <div class="about-right">
+            <div class="polaroid-stage">
+              <!-- Kẹp giấy kim loại (SVG) gắn trên mép khung ảnh -->
+              <svg class="paperclip-svg paperclip-avatar" viewBox="0 0 42 86" fill="none" aria-hidden="true">
+                <path d="M14 28 V61 C14 71 28 71 28 61 V17 C28 7 10 7 10 17 V57 C10 63.5 20 63.5 20 57 V26" stroke="#8E8AA3" stroke-width="5" stroke-linecap="round" />
+                <path d="M14 28 V61 C14 71 28 71 28 61 V17 C28 7 10 7 10 17 V57 C10 63.5 20 63.5 20 57 V26" stroke="#F8FAFF" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+
+              <figure class="avatar-polaroid">
+                <div class="avatar-frame">
+                  <!-- Ảnh đại diện Google Drive kèm tự động fallback sang lh3 hoặc assets/images/avatar.jpg -->
+                  <img
+                    src="https://drive.google.com/thumbnail?id=1fSTl2lSi938q3c2ENQwxse-YHZGu8eSH&amp;sz=w1000"
+                    data-avatar-src="1fSTl2lSi938q3c2ENQwxse-YHZGu8eSH"
+                    alt="Ảnh chân dung sinh viên Nguyễn Thị Chúc"
+                    class="avatar-img"
+                    referrerpolicy="no-referrer"
+                  />
+
+                  <div class="avatar-placeholder">
+                    <svg class="placeholder-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                      <circle cx="32" cy="24" r="11" stroke="currentColor" stroke-width="2.2" />
+                      <path d="M14 52c2.5-9.5 10-14 18-14s15.5 4.5 18 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                    </svg>
+                    <span class="placeholder-title">KHUNG ẢNH ĐẠI DIỆN</span>
+                    <span class="placeholder-hint"><code>assets/images/avatar.jpg</code></span>
+                  </div>
+                </div>
+
+                <figcaption class="polaroid-caption">
+                  <span class="polaroid-caption-name">Nguyễn Thị Chúc</span>
+                  <span class="polaroid-caption-meta">K70 QLTT.B · MSV 25031436</span>
+                </figcaption>
+
+                <!-- Con dấu sáp tròn nổi 3D màu vàng #FFD273 / #FEE686 dập chữ VNU-USSH · 2026 -->
+                <div class="wax-seal" aria-hidden="true">
+                  <div class="wax-seal-inner">
+                    <svg class="wax-seal-svg" viewBox="0 0 110 110" width="94" height="94">
+                      <defs>
+                        <path id="waxCircleTop" d="M 55,55 m -35,0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0" />
+                      </defs>
+                      <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(37,32,56,0.22)" stroke-width="1.3" stroke-dasharray="3 2.5" />
+                      <circle cx="55" cy="55" r="24" fill="none" stroke="rgba(37,32,56,0.18)" stroke-width="1.2" />
+                      <text class="wax-seal-ring-text">
+                        <textPath href="#waxCircleTop" startOffset="4%">
+                          VNU-USSH · 2026 · VNU-USSH · 2026 ·
+                        </textPath>
+                      </text>
+                      <text x="55" y="52" text-anchor="middle" class="wax-seal-center-top">VNU-USSH</text>
+                      <text x="55" y="65" text-anchor="middle" class="wax-seal-center-year">2026</text>
+                    </svg>
+                  </div>
+                </div>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PHẦN 3: DỰ ÁN HỌC TẬP — 6 BÀI TẬP THÀNH PHẦN (NỀN TÍM SƯƠNG #F7F4FC)
+         - Lưới gallery 3 cột x 2 hàng, thẻ trắng #FFFFFF viền mảnh #DEB5D7
+         - Bấm mở cửa sổ chi tiết (Modal) gồm 3 khung trống để tự điền sau
+         =================================================================== -->
+    <section id="du-an" class="section section-projects">
+      <div class="container">
+        <div class="section-header section-header-center">
+          <div class="section-eyebrow">02 / DỰ ÁN HỌC TẬP</div>
+          <h2 class="section-title">
+            6 BÀI TẬP <span class="serif-italic">THÀNH PHẦN</span>
+          </h2>
+          <p class="section-desc">
+            Tổng hợp 6 học phần thực hành về quản lý tệp tin, tìm kiếm học thuật, kỹ thuật viết Prompt, hợp tác số và ứng dụng AI có trách nhiệm.
+          </p>
+          <p class="section-desc-hint screen-only-hint">
+            Nhấn nút <strong>MỞ BÀI 1 &ndash; MỞ BÀI 6</strong> để mở cửa sổ chi tiết 3 phần của từng bài.
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          <!-- ======================== BÀI 1 (MỤC 1.4) ======================== -->
+          <article class="project-card interactive-card card-accent-lavender card-glow-lavender reveal-item" data-project-index="0">
+            <div class="project-card-summary">
+              <div class="project-card-top">
+                <span class="project-code">BÀI 1</span>
+                <span class="project-section-tag">MỤC 1.4</span>
+              </div>
+              <div class="project-card-rule" aria-hidden="true"></div>
+              <h3 class="project-title">THAO TÁC CƠ BẢN VỚI TỆP TIN VÀ THƯ MỤC</h3>
+              <p class="project-excerpt">
+                Cấu trúc thư mục tối ưu, quy tắc đặt tên tệp khoa học và ảnh chụp minh họa thực tế.
+              </p>
+              <div class="card-file-meta">
+                <span class="file-type-chip chip-pdf">PDF</span>
+                <span class="card-file-name">BAI1.pdf · 2.92 MB</span>
+              </div>
+              <button type="button" class="card-open-btn" data-open-modal="0">
+                <span>MỞ BÀI 1</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- CHI TIẾT BÀI 1 -->
+            <div class="project-details">
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">1</span> MỤC TIÊU BÀI TẬP</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Rèn luyện thành thạo các kỹ năng tạo, đổi tên, sao chép, di chuyển, xóa và khôi phục tệp tin, thư mục trên hệ điều hành Windows.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">2</span> TÓM TẮT QUÁ TRÌNH THỰC HIỆN</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Em đã thực hành đầy đủ 12 bước trên Windows File Explorer (ổ D:): tạo thư mục <code>ThucHanh_NguyenThiChuc</code>, tạo và đổi tên tệp <code>GhiChu.txt</code> thành <code>GhiChuQuanTrong.txt</code>, tạo thư mục con <code>TaiLieu</code>, sao chép và di chuyển tệp <code>DiChuyen.txt</code>, thử nghiệm xóa vào Thùng rác, xóa vĩnh viễn (<code>Shift + Delete</code>) và khôi phục tệp từ Recycle Bin, kèm ảnh chụp minh chứng từng bước.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">3</span> KHU VỰC ĐÍNH KÈM SẢN PHẨM (BAI1.PDF)</h4>
+                <div class="empty-slot empty-slot-media">
+                  <div class="assignment-file-list">
+                    <div class="assignment-file-item">
+                      <div class="file-item-info">
+                        <span class="file-type-chip chip-pdf">PDF</span>
+                        <div class="file-item-text">
+                          <strong class="file-item-name">BAI1.pdf</strong>
+                          <span class="file-item-sub">Tài liệu PDF · 2.92 MB · <code>assets/assignments/BAI1/BAI1.pdf</code></span>
+                        </div>
+                      </div>
+                      <div class="file-item-actions">
+                        <button type="button" class="attach-btn attach-preview-primary" data-focus-preview="true">
+                          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          Xem trực tiếp
+                        </button>
+                        <a href="assets/assignments/BAI1/BAI1.pdf" target="_blank" rel="noopener" class="attach-btn attach-open">Mở tab mới</a>
+                        <a href="assets/assignments/BAI1/BAI1.pdf" download="BAI1.pdf" class="attach-btn attach-download">Tải xuống PDF</a>
+                      </div>
+                    </div>
+
+                    <div class="inline-pdf-preview">
+                      <div class="inline-preview-bar">
+                        <span class="inline-preview-title">Trình xem trực tiếp: BAI1.pdf</span>
+                        <button type="button" class="inline-preview-close" data-toggle-preview="true">Thu gọn</button>
+                      </div>
+                      <iframe class="inline-preview-frame" data-pdf-src="assets/assignments/BAI1/BAI1.pdf" title="Xem trực tiếp BAI1.pdf" loading="lazy"></iframe>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ======================== BÀI 2 (MỤC 2.4) ======================== -->
+          <article class="project-card interactive-card card-accent-pink card-glow-pink reveal-item" data-project-index="1">
+            <div class="project-card-summary">
+              <div class="project-card-top">
+                <span class="project-code">BÀI 2</span>
+                <span class="project-section-tag">MỤC 2.4</span>
+              </div>
+              <div class="project-card-rule" aria-hidden="true"></div>
+              <h3 class="project-title">TÌM KIẾM VÀ ĐÁNH GIÁ THÔNG TIN HỌC THUẬT</h3>
+              <p class="project-excerpt">
+                Kết quả tìm kiếm toán tử nâng cao và bảng đánh giá độ tin cậy của các nguồn thông tin học thuật.
+              </p>
+              <div class="card-file-meta">
+                <span class="file-type-chip chip-pdf">PDF</span>
+                <span class="card-file-name">BAI2.pdf · 104.7 KB</span>
+              </div>
+              <button type="button" class="card-open-btn" data-open-modal="1">
+                <span>MỞ BÀI 2</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- CHI TIẾT BÀI 2 -->
+            <div class="project-details">
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">1</span> MỤC TIÊU BÀI TẬP</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Thành thạo tìm kiếm tài liệu học thuật bằng từ khóa và toán tử nâng cao, đánh giá độ tin cậy nguồn tin và trích dẫn chuẩn Harvard.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">2</span> TÓM TẮT QUÁ TRÌNH THỰC HIỆN</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Chọn chủ đề ứng dụng phương pháp ghi chú mạng lưới Zettelkasten cho sinh viên ngành Quản lý thông tin, khai thác tài liệu giai đoạn 2020–2026 trên Google Scholar, ACM Digital Library, ASEE, SSRN và ResearchGate. Em đã tổng hợp, chấm điểm xếp hạng độ tin cậy 11 nguồn tin tiêu biểu (7.5–9.5/10), phân tích ưu – nhược điểm theo 3 nhóm tin cậy và lập danh mục tài liệu tham khảo chuẩn Harvard.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">3</span> KHU VỰC ĐÍNH KÈM SẢN PHẨM (BAI2.PDF)</h4>
+                <div class="empty-slot empty-slot-media">
+                  <div class="assignment-file-list">
+                    <div class="assignment-file-item">
+                      <div class="file-item-info">
+                        <span class="file-type-chip chip-pdf">PDF</span>
+                        <div class="file-item-text">
+                          <strong class="file-item-name">BAI2.pdf</strong>
+                          <span class="file-item-sub">Tài liệu PDF · 104.7 KB · <code>assets/assignments/BAI2/BAI2.pdf</code></span>
+                        </div>
+                      </div>
+                      <div class="file-item-actions">
+                        <button type="button" class="attach-btn attach-preview-primary" data-focus-preview="true">
+                          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          Xem trực tiếp
+                        </button>
+                        <a href="assets/assignments/BAI2/BAI2.pdf" target="_blank" rel="noopener" class="attach-btn attach-open">Mở tab mới</a>
+                        <a href="assets/assignments/BAI2/BAI2.pdf" download="BAI2.pdf" class="attach-btn attach-download">Tải xuống PDF</a>
+                      </div>
+                    </div>
+
+                    <div class="inline-pdf-preview">
+                      <div class="inline-preview-bar">
+                        <span class="inline-preview-title">Trình xem trực tiếp: BAI2.pdf</span>
+                        <button type="button" class="inline-preview-close" data-toggle-preview="true">Thu gọn</button>
+                      </div>
+                      <iframe class="inline-preview-frame" data-pdf-src="assets/assignments/BAI2/BAI2.pdf" title="Xem trực tiếp BAI2.pdf" loading="lazy"></iframe>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ======================== BÀI 3 (MỤC 3.4) ======================== -->
+          <article class="project-card interactive-card card-accent-honey card-glow-honey reveal-item" data-project-index="2">
+            <div class="project-card-summary">
+              <div class="project-card-top">
+                <span class="project-code">BÀI 3</span>
+                <span class="project-section-tag">MỤC 3.4</span>
+              </div>
+              <div class="project-card-rule" aria-hidden="true"></div>
+              <h3 class="project-title">VIẾT PROMPT HIỆU QUẢ CHO CÁC TÁC VỤ HỌC TẬP</h3>
+              <p class="project-excerpt">
+                Phân tích, so sánh Prompt ban đầu với Prompt cải tiến và đánh giá chất lượng kết quả AI.
+              </p>
+              <div class="card-file-meta">
+                <span class="file-type-chip chip-pdf">PDF</span>
+                <span class="card-file-name">BAI3.pdf · 364.2 KB</span>
+              </div>
+              <button type="button" class="card-open-btn" data-open-modal="2">
+                <span>MỞ BÀI 3</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- CHI TIẾT BÀI 3 -->
+            <div class="project-details">
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">1</span> MỤC TIÊU BÀI TẬP</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Thực hành xây dựng, tinh chỉnh Prompt qua nhiều cấp độ và đúc kết bộ nguyên tắc viết Prompt hiệu quả cho học tập đại học.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">2</span> TÓM TẮT QUÁ TRÌNH THỰC HIỆN</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Thực nghiệm 3 tác vụ trên ChatGPT qua 3 phiên bản (Cơ bản &rarr; Cải tiến &rarr; Nâng cao): tóm tắt bài báo <em>The AI Zettelkasten</em> dạng bảng dưới 350 từ, giải thích khái niệm LLM bằng phép ẩn dụ Few-shot, và thiết kế đề ôn tập môn Chủ nghĩa xã hội khoa học có phương án nhiễu kèm đáp án phân tích. Từ đó, em lý giải hiệu quả của Role Prompting, Chain-of-Thought, Few-shot, Output Constraints và tổng hợp 5 nguyên tắc viết Prompt cốt lõi.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">3</span> KHU VỰC ĐÍNH KÈM SẢN PHẨM (BAI3.PDF)</h4>
+                <div class="empty-slot empty-slot-media">
+                  <div class="assignment-file-list">
+                    <div class="assignment-file-item">
+                      <div class="file-item-info">
+                        <span class="file-type-chip chip-pdf">PDF</span>
+                        <div class="file-item-text">
+                          <strong class="file-item-name">BAI3.pdf</strong>
+                          <span class="file-item-sub">Tài liệu PDF · 364.2 KB · <code>assets/assignments/BAI3/BAI3.pdf</code></span>
+                        </div>
+                      </div>
+                      <div class="file-item-actions">
+                        <button type="button" class="attach-btn attach-preview-primary" data-focus-preview="true">
+                          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          Xem trực tiếp
+                        </button>
+                        <a href="assets/assignments/BAI3/BAI3.pdf" target="_blank" rel="noopener" class="attach-btn attach-open">Mở tab mới</a>
+                        <a href="assets/assignments/BAI3/BAI3.pdf" download="BAI3.pdf" class="attach-btn attach-download">Tải xuống PDF</a>
+                      </div>
+                    </div>
+
+                    <div class="inline-pdf-preview">
+                      <div class="inline-preview-bar">
+                        <span class="inline-preview-title">Trình xem trực tiếp: BAI3.pdf</span>
+                        <button type="button" class="inline-preview-close" data-toggle-preview="true">Thu gọn</button>
+                      </div>
+                      <iframe class="inline-preview-frame" data-pdf-src="assets/assignments/BAI3/BAI3.pdf" title="Xem trực tiếp BAI3.pdf" loading="lazy"></iframe>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ======================== BÀI 4 (MỤC 4.4) ======================== -->
+          <article class="project-card interactive-card card-accent-lavender card-glow-lavender reveal-item" data-project-index="3">
+            <div class="project-card-summary">
+              <div class="project-card-top">
+                <span class="project-code">BÀI 4</span>
+                <span class="project-section-tag">MỤC 4.4</span>
+              </div>
+              <div class="project-card-rule" aria-hidden="true"></div>
+              <h3 class="project-title">SỬ DỤNG CÔNG CỤ HỢP TÁC TRỰC TUYẾN CHO DỰ ÁN NHÓM</h3>
+              <p class="project-excerpt">
+                Minh chứng nền tảng quản lý dự án nhóm, quy trình phân công nhiệm vụ và đồng biên tập trực tuyến.
+              </p>
+              <div class="card-file-meta">
+                <span class="file-type-chip chip-pdf">PDF</span>
+                <span class="card-file-name">BAI4.pdf · 455.2 KB</span>
+              </div>
+              <button type="button" class="card-open-btn" data-open-modal="3">
+                <span>MỞ BÀI 4</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- CHI TIẾT BÀI 4 -->
+            <div class="project-details">
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">1</span> MỤC TIÊU BÀI TẬP</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Vận dụng đồng bộ các công cụ hợp tác trực tuyến để soạn thảo, họp nhóm và tổ chức lưu trữ tài liệu khoa học cho dự án nhóm.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">2</span> TÓM TẮT QUÁ TRÌNH THỰC HIỆN</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Với chủ đề <em>&ldquo;Thiết lập và quản lý một dự án nhỏ trên Trello&rdquo;</em>, em phối hợp bộ 3 công cụ Google Workspace: soạn đề cương 5 mục và tổng hợp phản hồi qua Nhận xét (Comments) trên Google Docs; chủ trì họp nhóm, chia sẻ slide Canva trên Google Meet; tổ chức cây thư mục 4 cấp chuẩn hóa kèm phân quyền bảo mật trên Google Drive, đồng thời phân tích thách thức và giải pháp tối ưu hiệu suất làm việc nhóm.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">3</span> KHU VỰC ĐÍNH KÈM SẢN PHẨM (BAI4.PDF)</h4>
+                <div class="empty-slot empty-slot-media">
+                  <div class="assignment-file-list">
+                    <div class="assignment-file-item">
+                      <div class="file-item-info">
+                        <span class="file-type-chip chip-pdf">PDF</span>
+                        <div class="file-item-text">
+                          <strong class="file-item-name">BAI4.pdf</strong>
+                          <span class="file-item-sub">Tài liệu PDF · 455.2 KB · <code>assets/assignments/BAI4/BAI4.pdf</code></span>
+                        </div>
+                      </div>
+                      <div class="file-item-actions">
+                        <button type="button" class="attach-btn attach-preview-primary" data-focus-preview="true">
+                          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          Xem trực tiếp
+                        </button>
+                        <a href="assets/assignments/BAI4/BAI4.pdf" target="_blank" rel="noopener" class="attach-btn attach-open">Mở tab mới</a>
+                        <a href="assets/assignments/BAI4/BAI4.pdf" download="BAI4.pdf" class="attach-btn attach-download">Tải xuống PDF</a>
+                      </div>
+                    </div>
+
+                    <div class="inline-pdf-preview">
+                      <div class="inline-preview-bar">
+                        <span class="inline-preview-title">Trình xem trực tiếp: BAI4.pdf</span>
+                        <button type="button" class="inline-preview-close" data-toggle-preview="true">Thu gọn</button>
+                      </div>
+                      <iframe class="inline-preview-frame" data-pdf-src="assets/assignments/BAI4/BAI4.pdf" title="Xem trực tiếp BAI4.pdf" loading="lazy"></iframe>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ======================== BÀI 5 (MỤC 5.4) ======================== -->
+          <article class="project-card interactive-card card-accent-pink card-glow-pink reveal-item" data-project-index="4">
+            <div class="project-card-summary">
+              <div class="project-card-top">
+                <span class="project-code">BÀI 5</span>
+                <span class="project-section-tag">MỤC 5.4</span>
+              </div>
+              <div class="project-card-rule" aria-hidden="true"></div>
+              <h3 class="project-title">SỬ DỤNG AI TẠO SINH ĐỂ HỖ TRỢ SÁNG TẠO NỘI DUNG</h3>
+              <p class="project-excerpt">
+                Trưng bày sản phẩm số đa phương tiện (hình ảnh, video hoặc bài viết) kết hợp AI tạo sinh và biên tập cá nhân.
+              </p>
+              <div class="card-file-meta">
+                <span class="file-type-chip chip-pdf">PDF</span>
+                <span class="card-file-name">BAI5.pdf · 13.34 MB</span>
+              </div>
+              <button type="button" class="card-open-btn" data-open-modal="4">
+                <span>MỞ BÀI 5</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- CHI TIẾT BÀI 5 -->
+            <div class="project-details">
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">1</span> MỤC TIÊU BÀI TẬP</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Kết hợp linh hoạt nhiều công cụ AI tạo sinh với tư duy biên tập cá nhân (&gt;50% đóng góp) để tạo sản phẩm thuyết trình số hoàn chỉnh.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">2</span> TÓM TẮT QUÁ TRÌNH THỰC HIỆN</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Em thực hiện bộ slide <em>&ldquo;Phát triển kỹ năng mềm cho sinh viên khối ngành KHXH&amp;NV trong kỷ nguyên số&rdquo;</em> bằng cách dùng ChatGPT lập dàn ý 10 slide, Google Gemini tạo bộ ảnh vector đồng bộ và Canva AI dựng khung ban đầu. Sau đó, em trực tiếp biên tập lại khoảng 60% nội dung và bố cục (sửa lỗi font tiếng Việt, bổ sung ví dụ ngành học, tích hợp ảnh Gemini), so sánh 3 công cụ AI và phân tích vấn đề đạo đức sáng tạo số.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">3</span> KHU VỰC ĐÍNH KÈM SẢN PHẨM (BAI5.PDF)</h4>
+                <div class="empty-slot empty-slot-media">
+                  <div class="assignment-file-list">
+                    <div class="assignment-file-item">
+                      <div class="file-item-info">
+                        <span class="file-type-chip chip-pdf">PDF</span>
+                        <div class="file-item-text">
+                          <strong class="file-item-name">BAI5.pdf</strong>
+                          <span class="file-item-sub">Tài liệu &amp; Sản phẩm PDF · 13.34 MB · <code>assets/assignments/BAI5/BAI5.pdf</code></span>
+                        </div>
+                      </div>
+                      <div class="file-item-actions">
+                        <button type="button" class="attach-btn attach-preview-primary" data-focus-preview="true">
+                          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          Xem trực tiếp
+                        </button>
+                        <a href="assets/assignments/BAI5/BAI5.pdf" target="_blank" rel="noopener" class="attach-btn attach-open">Mở tab mới</a>
+                        <a href="assets/assignments/BAI5/BAI5.pdf" download="BAI5.pdf" class="attach-btn attach-download">Tải xuống PDF</a>
+                      </div>
+                    </div>
+
+                    <div class="inline-pdf-preview">
+                      <div class="inline-preview-bar">
+                        <span class="inline-preview-title">Trình xem trực tiếp: BAI5.pdf</span>
+                        <button type="button" class="inline-preview-close" data-toggle-preview="true">Thu gọn</button>
+                      </div>
+                      <iframe class="inline-preview-frame" data-pdf-src="assets/assignments/BAI5/BAI5.pdf" title="Xem trực tiếp BAI5.pdf" loading="lazy"></iframe>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ======================== BÀI 6 (MỤC 6.4) ======================== -->
+          <article class="project-card interactive-card card-accent-honey card-glow-honey reveal-item" data-project-index="5">
+            <div class="project-card-summary">
+              <div class="project-card-top">
+                <span class="project-code">BÀI 6</span>
+                <span class="project-section-tag">MỤC 6.4</span>
+              </div>
+              <div class="project-card-rule" aria-hidden="true"></div>
+              <h3 class="project-title">SỬ DỤNG AI CÓ TRÁCH NHIỆM TRONG HỌC TẬP VÀ NGHIÊN CỨU</h3>
+              <p class="project-excerpt">
+                Trình bày bộ nguyên tắc cá nhân về minh bạch, kiểm chứng thông tin, bảo mật và liêm chính học thuật khi sử dụng AI.
+              </p>
+              <div class="card-file-meta">
+                <span class="file-type-chip chip-pdf">PDF</span>
+                <span class="card-file-name">BAI6.pdf · 287.9 KB</span>
+              </div>
+              <button type="button" class="card-open-btn" data-open-modal="5">
+                <span>MỞ BÀI 6</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- CHI TIẾT BÀI 6 -->
+            <div class="project-details">
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">1</span> MỤC TIÊU BÀI TẬP</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Nghiên cứu chính sách AI ở bậc đại học, thực hành khai báo minh bạch khi dùng AI và xây dựng bộ nguyên tắc sử dụng AI có trách nhiệm.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">2</span> TÓM TẮT QUÁ TRÌNH THỰC HIỆN</h4>
+                <div class="detail-slot">
+                  <p class="detail-text">Tìm hiểu chính sách AI của ĐHQGHN, Trường ĐH KHXH&amp;NV và Thông tư 49/2026/TT-BGDĐT; thực hành ghi nhật ký 3 Prompt kèm tuyên bố minh bạch sử dụng ChatGPT cho bài luận về ứng dụng AI tại thư viện đại học Việt Nam. Cuối cùng, em phân tích 3 vấn đề đạo đức cốt lõi (gian lận học thuật, bản quyền/ảo giác trích dẫn, tác động kỹ năng) và xây dựng 6 nguyên tắc cá nhân kèm Infographic minh họa.</p>
+                </div>
+              </div>
+
+              <div class="empty-box">
+                <h4 class="detail-heading"><span class="step-num">3</span> KHU VỰC ĐÍNH KÈM SẢN PHẨM (BAI6.PDF)</h4>
+                <div class="empty-slot empty-slot-media">
+                  <div class="assignment-file-list">
+                    <div class="assignment-file-item">
+                      <div class="file-item-info">
+                        <span class="file-type-chip chip-pdf">PDF</span>
+                        <div class="file-item-text">
+                          <strong class="file-item-name">BAI6.pdf</strong>
+                          <span class="file-item-sub">Tài liệu PDF · 287.9 KB · <code>assets/assignments/BAI6/BAI6.pdf</code></span>
+                        </div>
+                      </div>
+                      <div class="file-item-actions">
+                        <button type="button" class="attach-btn attach-preview-primary" data-focus-preview="true">
+                          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          Xem trực tiếp
+                        </button>
+                        <a href="assets/assignments/BAI6/BAI6.pdf" target="_blank" rel="noopener" class="attach-btn attach-open">Mở tab mới</a>
+                        <a href="assets/assignments/BAI6/BAI6.pdf" download="BAI6.pdf" class="attach-btn attach-download">Tải xuống PDF</a>
+                      </div>
+                    </div>
+
+                    <div class="inline-pdf-preview">
+                      <div class="inline-preview-bar">
+                        <span class="inline-preview-title">Trình xem trực tiếp: BAI6.pdf</span>
+                        <button type="button" class="inline-preview-close" data-toggle-preview="true">Thu gọn</button>
+                      </div>
+                      <iframe class="inline-preview-frame" data-pdf-src="assets/assignments/BAI6/BAI6.pdf" title="Xem trực tiếp BAI6.pdf" loading="lazy"></iframe>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PHẦN 4: TỔNG KẾT (NỀN KEM BƠ #FFFDF8 PHỐI THẺ TRẮNG #FFFFFF)
+         - Bố cục 3 hàng ngang tối giản ngăn cách bởi đường kẻ mảnh:
+           Cột trái: Số thứ tự & tiêu đề viết hoa | Cột phải: Nội dung tổng kết
+         =================================================================== -->
+    <section id="tong-ket" class="section section-reflection">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">03 / TỔNG KẾT</div>
+          <h2 class="section-title">
+            TỔNG KẾT <span class="serif-italic">QUÁ TRÌNH HỌC TẬP</span>
+          </h2>
+          <p class="section-desc">
+            Đánh giá trải nghiệm thực hiện, hệ thống kiến thức – kỹ năng tích lũy và những bài học quan trọng sau học phần Nhập môn Công nghệ số &amp; Ứng dụng Trí tuệ nhân tạo.
+          </p>
+        </div>
+
+        <div class="reflection-sheet">
+          <!-- Hàng 1: 01. TRẢI NGHIỆM CÁ NHÂN -->
+          <article class="reflection-row reveal-item">
+            <div class="reflection-row-head">
+              <span class="reflection-index">01.</span>
+              <h3>TRẢI NGHIỆM CÁ NHÂN</h3>
+            </div>
+            <div class="reflection-row-body">
+              <p>
+                Hành trình hoàn thiện 6 bài thực hành và xây dựng Digital Portfolio đã giúp em chuyển từ việc sử dụng công cụ số theo thói quen sang làm việc có hệ thống và tư duy khoa học hơn. Từ cách sắp xếp cây thư mục chuẩn mực ở Bài 1, lọc tài liệu học thuật bằng toán tử nâng cao ở Bài 2, tinh chỉnh câu lệnh Prompt ở Bài 3, cho tới phối hợp nhóm trực tuyến, sáng tạo nội dung đa phương tiện bằng AI và xây dựng bộ nguyên tắc sử dụng AI có trách nhiệm ở 3 bài cuối — mỗi sản phẩm đều là một bước tiến rõ rệt trong năng lực số của bản thân.
+              </p>
+            </div>
+          </article>
+
+          <!-- Hàng 2: 02. KIẾN THỨC & KỸ NĂNG CỐT LÕI -->
+          <article class="reflection-row reveal-item">
+            <div class="reflection-row-head">
+              <span class="reflection-index">02.</span>
+              <h3>KIẾN THỨC &amp; KỸ NĂNG CỐT LÕI</h3>
+            </div>
+            <div class="reflection-row-body">
+              <p>
+                Học phần trang bị hệ thống năng lực công nghệ số nền tảng thiết yếu cho sinh viên ngành Quản lý thông tin:
+              </p>
+              <div class="skills-grid">
+                <div class="skill-pill interactive-card card-glow-lavender reveal-item"><strong>TỔ CHỨC TỆP KHOA HỌC</strong><span>Chuẩn hóa cây thư mục &amp; quy tắc đặt tên tệp</span></div>
+                <div class="skill-pill interactive-card card-glow-pink reveal-item"><strong>TÌM KIẾM HỌC THUẬT</strong><span>Ứng dụng toán tử nâng cao &amp; thẩm định nguồn tin</span></div>
+                <div class="skill-pill interactive-card card-glow-honey reveal-item"><strong>KỸ THUẬT VIẾT PROMPT</strong><span>Tối ưu cấu trúc câu lệnh cho tác vụ học tập</span></div>
+                <div class="skill-pill interactive-card card-glow-lavender reveal-item"><strong>HỢP TÁC TRỰC TUYẾN</strong><span>Quản lý tiến độ &amp; đồng biên tập trong nhóm số</span></div>
+                <div class="skill-pill interactive-card card-glow-pink reveal-item"><strong>AI TẠO SINH SÁNG TẠO</strong><span>Kết hợp công cụ AI &amp; biên tập nội dung chuẩn xác</span></div>
+                <div class="skill-pill interactive-card card-glow-honey reveal-item"><strong>ĐẠO ĐỨC &amp; TRÁCH NHIỆM AI</strong><span>Minh bạch trích dẫn, kiểm chứng &amp; bảo mật dữ liệu</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Hàng 3: 03. ĐIỂM TÂM ĐẮC & THÁCH THỨC -->
+          <article class="reflection-row reveal-item">
+            <div class="reflection-row-head">
+              <span class="reflection-index">03.</span>
+              <h3>ĐIỂM TÂM ĐẮC &amp; THÁCH THỨC</h3>
+            </div>
+            <div class="reflection-row-body">
+              <div class="reflection-split">
+                <div class="split-box split-highlight interactive-card card-glow-honey reveal-item">
+                  <h4>ĐIỂM TÂM ĐẮC NHẤT</h4>
+                  <ul class="bullet-list">
+                    <li>Làm chủ quy trình viết và cải tiến Prompt (Bài 3) kết hợp biên tập thủ công để tạo sản phẩm truyền thông/học tập chất lượng thay vì phụ thuộc hoàn toàn vào AI (Bài 5).</li>
+                    <li>Xây dựng được thói quen chuẩn hóa cây thư mục, đặt tên tệp khoa học (Bài 1) và đánh giá độ tin cậy nguồn học thuật trước khi trích dẫn (Bài 2).</li>
+                    <li>Tự tổng hợp toàn bộ 6 bài thực hành thành một Digital Portfolio trực quan, có tính cá nhân hóa cao và dễ dàng tra cứu.</li>
+                  </ul>
+                </div>
+                <div class="split-box split-challenge interactive-card card-glow-pink reveal-item">
+                  <h4>THÁCH THỨC &amp; CÁCH VƯỢT QUA</h4>
+                  <ul class="bullet-list">
+                    <li><em>Thách thức:</em> Khó khăn khi chọn lọc nguồn tin học thuật giữa lượng dữ liệu khổng lồ và kiểm chứng tính chính xác của thông tin do AI tạo ra. <em>Cách vượt qua:</em> Áp dụng bộ tiêu chí thẩm định nguồn tin (Bài 2) và đối chiếu chéo với tài liệu gốc theo nguyên tắc liêm chính học thuật (Bài 6).</li>
+                    <li><em>Thách thức:</em> Đồng bộ tiến độ và phân chia đầu việc khi làm dự án nhóm trên môi trường trực tuyến. <em>Cách vượt qua:</em> Thiết lập bảng quản lý nhiệm vụ rõ ràng, quy ước đặt tên tệp thống nhất và đồng biên tập theo từng mốc thời gian cụ thể (Bài 4).</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       CHÂN TRANG (FOOTER — NỀN TÍM SƯƠNG #F5F2FC · CHỮ TÍM THAN #252038)
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-info">
+        <p class="footer-name">NGUYỄN THỊ CHÚC · MSV: 25031436 · K70 QLTT.B · VNU-USSH 2026</p>
+        <p class="footer-school">Trường Đại học Khoa học Xã hội và Nhân văn — Đại học Quốc gia Hà Nội</p>
+        <div class="footer-credit">
+          <span class="footer-credit-vi">Được thiết kế bởi Nguyễn Thị Chúc — Sinh viên ngành Quản lý thông tin</span>
+          <span class="footer-credit-en">Designed by Nguyen Thi Chuc — Information Management Student</span>
+        </div>
+      </div>
+      <div class="footer-actions print-hide">
+        <button type="button" class="btn btn-honey btn-sm js-print-btn">XUẤT PDF</button>
+        <a href="#top" class="btn btn-soft-outline btn-sm">LÊN ĐẦU TRANG &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       CỬA SỔ XEM CHI TIẾT BÀI TẬP (MODAL) — 3 KHUNG TRỐNG [1] [2] [3]
+       ===================================================================== -->
+  <div class="modal-overlay" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-dialog" role="document">
+      <div class="modal-header">
+        <div>
+          <span class="modal-badge" id="modalBadge">BÀI 1 · MỤC 1.4</span>
+          <h3 class="modal-title" id="modalTitle">TIÊU ĐỀ BÀI TẬP</h3>
+        </div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Đóng cửa sổ chi tiết">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body" id="modalBody">
+        <!-- Nội dung 3 khung trống được script.js nạp từ thẻ bài tập tương ứng -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ink-outline btn-sm" id="modalPrev">&larr; BÀI TRƯỚC</button>
+        <span class="modal-progress" id="modalProgress">BÀI 1 / 6</span>
+        <button type="button" class="btn btn-lavender btn-sm" id="modalNext">BÀI TIẾP &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LINH VẬT MÈO HOẠT HÌNH SVG TƯƠNG TÁC (ĐỒNG BỘ BẢNG MÀU VÀNG – HỒNG – LAVENDER · ẨN KHI IN PDF)
+       - Lông trắng #FFFFFF, nét viền #252038, tai & má #FEC5E6,
+         vòng cổ #BFAEE3 đính mặt vàng #FFD273.
+       - Đôi mắt tách con ngươi liếc theo chuột (mousemove) & bật nhảy khi cuộn (scroll).
+       ===================================================================== -->
+  <div class="cat-mascot" id="catMascot" aria-hidden="true">
+    <div class="cat-shadow" id="catShadow"></div>
+    <div class="cat-hopper" id="catHopper">
+      <svg class="cat-svg" viewBox="0 0 120 130" width="92" height="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Đuôi mèo vẫy phía sau thân -->
+        <g class="cat-tail" id="catTail">
+          <path
+            d="M84 96 C106 94 114 73 105 57 C100 49 91 54 94 63 C99 74 93 84 82 86 Z"
+            fill="#FFFFFF"
+            stroke="#252038"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M104 59 C106 54 102 51 98 54"
+            stroke="#FEC5E6"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+        </g>
+
+        <!-- Thân mèo trắng tinh ngồi gọn gàng -->
+        <g class="cat-body">
+          <path
+            d="M34 104 C33 82 42 70 60 70 C78 70 87 82 86 104 C86 111 80 114 72 114 L48 114 C40 114 34 111 34 104 Z"
+            fill="#FFFFFF"
+            stroke="#252038"
+            stroke-width="2.3"
+            stroke-linejoin="round"
+          />
+          <!-- Bụng ánh hồng phấn dịu -->
+          <ellipse cx="60" cy="97" rx="14" ry="12" fill="#FEC5E6" opacity="0.34" />
+
+          <!-- Vòng cổ lavender #BFAEE3 đính mặt nhỏ vàng mật #FFD273 -->
+          <path
+            d="M41 74 Q60 83 79 74 L77 81 Q60 89 43 81 Z"
+            fill="#BFAEE3"
+            stroke="#252038"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <circle cx="60" cy="84.5" r="4.9" fill="#FFD273" stroke="#252038" stroke-width="1.8" />
+          <circle cx="58.6" cy="83.2" r="1.3" fill="#FFFFFF" opacity="0.92" />
+
+          <!-- Hai chân trước nhỏ xinh -->
+          <ellipse cx="48" cy="111" rx="7.5" ry="5.2" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
+          <ellipse cx="72" cy="111" rx="7.5" ry="5.2" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
+          <line x1="48" y1="112" x2="48" y2="115" stroke="#252038" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="72" y1="112" x2="72" y2="115" stroke="#252038" stroke-width="1.5" stroke-linecap="round" />
+        </g>
+
+        <!-- Đầu mèo (nghiêng nhẹ theo vị trí chuột) -->
+        <g class="cat-head" id="catHead">
+          <!-- Tai trái: trắng #FFFFFF, lòng tai hồng phấn #FEC5E6 -->
+          <g class="cat-ear cat-ear-left">
+            <path
+              d="M32 42 L26 16 Q26 12 31 14 L50 28 Z"
+              fill="#FFFFFF"
+              stroke="#252038"
+              stroke-width="2.3"
+              stroke-linejoin="round"
+            />
+            <path d="M33 36 L30 20 L44 30 Z" fill="#FEC5E6" />
+          </g>
+
+          <!-- Tai phải: trắng #FFFFFF, lòng tai hồng phấn #FEC5E6 -->
+          <g class="cat-ear cat-ear-right">
+            <path
+              d="M88 42 L94 16 Q94 12 89 14 L70 28 Z"
+              fill="#FFFFFF"
+              stroke="#252038"
+              stroke-width="2.3"
+              stroke-linejoin="round"
+            />
+            <path d="M87 36 L90 20 L76 30 Z" fill="#FEC5E6" />
+          </g>
+
+          <!-- Khuôn mặt tròn trắng tinh -->
+          <ellipse
+            cx="60"
+            cy="51"
+            rx="32"
+            ry="26"
+            fill="#FFFFFF"
+            stroke="#252038"
+            stroke-width="2.3"
+          />
+
+          <!-- Má hồng phấn #FEC5E6 -->
+          <ellipse cx="36" cy="59" rx="5.8" ry="3.4" fill="#FEC5E6" opacity="0.88" />
+          <ellipse cx="84" cy="59" rx="5.8" ry="3.4" fill="#FEC5E6" opacity="0.88" />
+
+          <!-- Đôi mắt to tròn có con ngươi tách riêng liếc theo chuột -->
+          <g class="cat-eye-left">
+            <circle cx="46" cy="50" r="8.4" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
+            <g id="catPupilLeft">
+              <circle cx="46" cy="50" r="4.8" fill="#252038" />
+              <circle cx="44.2" cy="48.1" r="1.7" fill="#FFFFFF" />
+              <circle cx="47.8" cy="51.6" r="0.85" fill="#FFFFFF" />
+            </g>
+          </g>
+
+          <g class="cat-eye-right">
+            <circle cx="74" cy="50" r="8.4" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
+            <g id="catPupilRight">
+              <circle cx="74" cy="50" r="4.8" fill="#252038" />
+              <circle cx="72.2" cy="48.1" r="1.7" fill="#FFFFFF" />
+              <circle cx="75.8" cy="51.6" r="0.85" fill="#FFFFFF" />
+            </g>
+          </g>
+
+          <!-- Mũi hồng & nụ cười :3 -->
+          <polygon points="57,57 63,57 60,60.5" fill="#FEC5E6" stroke="#252038" stroke-width="0.9" stroke-linejoin="round" />
+          <path
+            d="M54 62.5 Q57 66 60 62.2 Q63 66 66 62.5"
+            stroke="#252038"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Ria mép thanh mảnh -->
+          <line x1="21" y1="53" x2="31" y2="55" stroke="#252038" stroke-width="1.6" stroke-linecap="round" />
+          <line x1="20" y1="60" x2="31" y2="59.5" stroke="#252038" stroke-width="1.6" stroke-linecap="round" />
+          <line x1="99" y1="53" x2="89" y2="55" stroke="#252038" stroke-width="1.6" stroke-linecap="round" />
+          <line x1="100" y1="60" x2="89" y2="59.5" stroke="#252038" stroke-width="1.6" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Hiệu ứng máy bay giấy chuyển tab (ẩn khi in PDF) -->
+  <div class="tab-transition-overlay" id="tabTransitionOverlay" aria-hidden="true">
+    <div class="tab-transition-veil"></div>
+    <div class="tab-transition-flight">
+      <svg class="tab-plane-trail-svg" viewBox="0 0 420 90" fill="none">
+        <path d="M4 62 Q120 82 230 46 T412 24" stroke="#BFAEE3" stroke-width="2.4" stroke-dasharray="8 7" stroke-linecap="round" opacity="0.85" />
+        <path d="M48 70 Q150 86 250 54 T396 34" stroke="#FEC5E6" stroke-width="1.8" stroke-dasharray="5 9" stroke-linecap="round" opacity="0.7" />
+        <circle cx="322" cy="34" r="3" fill="#FFD273" />
+        <circle cx="256" cy="49" r="2.5" fill="#FEC5E6" />
+        <circle cx="176" cy="64" r="2" fill="#BFAEE3" />
+      </svg>
+      <svg class="tab-plane-svg" viewBox="0 0 64 64" fill="none">
+        <path d="M6 31 L58 10 L36 54 L28 36 L6 31 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M58 10 L28 36 L34 44 L58 10 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M28 36 L25 48 L34 44" fill="#FEC5E6" stroke="#252038" stroke-width="1.8" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Lớp tờ giấy rút ra từ lá thư & phóng to phủ kín màn hình khi bấm phong bì (ẩn khi in PDF) -->
+  <div class="letter-zoom-overlay" id="letterZoomOverlay" aria-hidden="true">
+    <div class="letter-zoom-sheet" id="letterZoomSheet">
+      <div class="letter-zoom-inner">
+        <p class="card-kicker">Hồ sơ học tập · VNU-USSH</p>
+        <p class="letter-zoom-name">NGUYỄN THỊ CHÚC</p>
+        <div class="card-divider"></div>
+        <p class="letter-zoom-sub">01 / GIỚI THIỆU HỒ SƠ SINH VIÊN</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hiệu ứng con trỏ Hào quang & Dải sao pastel nổi bật (tắt trên cảm ứng & khi in PDF) -->
+  <canvas class="cursor-sparkle-canvas" id="cursorSparkleCanvas" aria-hidden="true"></canvas>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
+    <span class="cursor-ring-dot"></span>
+  </div>
+
+  <!-- Thông báo nhỏ (Toast) khi bấm vào liên kết giữ chỗ chưa gắn URL thật -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
