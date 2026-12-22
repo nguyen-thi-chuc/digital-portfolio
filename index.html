@@ -1348,15 +1348,14 @@
     </div>
   </div>
 
-  <!-- Hiệu ứng con trỏ Hào quang & Dải sao pastel nổi bật (tắt trên cảm ứng & khi in PDF) -->
+  <!-- Hiệu ứng hạt lấp lánh & sao 4 cánh pastel theo con trỏ chuột (tắt trên cảm ứng & khi in PDF) -->
   <canvas class="cursor-sparkle-canvas" id="cursorSparkleCanvas" aria-hidden="true"></canvas>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
-    <span class="cursor-ring-dot"></span>
-  </div>
 
   <!-- Thông báo nhỏ (Toast) khi bấm vào liên kết giữ chỗ chưa gắn URL thật -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- PDF.js (CDN) để hiển thị trực tiếp mọi trang PDF sắc nét trên cả Điện thoại, iPad & Máy tính -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="script.js"></script>
 </body>
 </html>

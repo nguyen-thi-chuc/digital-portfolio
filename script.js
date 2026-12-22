@@ -3,10 +3,10 @@
    Chức năng:
    1. Tải ảnh đại diện (Google Drive thumbnail + fallback tự động sang lh3 / local).
    2. Nền lưới chấm sổ tay tương tác rõ nét + họa tiết parallax trôi theo chuột & cuộn.
-   3. Con trỏ Hào quang & Dải sao pastel (Magic Ring + Glowing Comet Ribbon + Click Ripple Burst).
+   3. Hiệu ứng hạt lấp lánh & sao 4 cánh pastel theo con trỏ chuột mặc định (không vòng tròn, không vệt kéo).
    4. Hero Collage: Parallax 3D, bấm lá thư mở nắp -> rút giấy giữa màn hình -> phóng to full viewport -> chuyển 01 / Giới thiệu -> fade-out.
    5. Chuyển tab bằng máy bay giấy lướt ngang & hiệu ứng thẻ 3D tilt + spotlight pastel.
-   6. Modal 6 bài tập + nút "Xem trực tiếp" PDF gradient nổi bật (tự mở & cuộn tới iframe).
+   6. Modal 6 bài tập + trình xem PDF.js đa trang bằng Canvas (hỗ trợ zoom & fit màn hình trên mọi thiết bị + fallback iframe).
    7. Linh vật mèo hoạt hình SVG liếc mắt theo chuột & bật nhảy khi cuộn.
    8. Nút Xuất PDF chuẩn A4 (tắt hiệu ứng, tự đóng Modal & bung đủ nội dung).
    ========================================================================= */
@@ -55,7 +55,6 @@
   const letterZoomSheet = document.getElementById('letterZoomSheet');
   const dotGridCanvas = document.getElementById('dotGridCanvas');
   const floatingDoodles = Array.from(document.querySelectorAll('.bg-doodle'));
-  const cursorRing = document.getElementById('cursorRing');
   const cursorCanvas = document.getElementById('cursorSparkleCanvas');
 
   const prefersReducedMotion =
@@ -299,24 +298,14 @@
   }
 
   /* -----------------------------------------------------------------------
-     3. CON TRỎ HÀO QUANG & DẢI SAO PASTEL NỔI BẬT (COMET RIBBON + MAGIC RING)
+     3. HIỆU ỨNG HẠT LẤP LÁNH & SAO 4 CÁNH PASTEL THEO CHUỘT (GIỮ CON TRỎ MẶC ĐỊNH)
      ----------------------------------------------------------------------- */
-  if (!prefersReducedMotion && !isTouchDevice && cursorRing && cursorCanvas) {
+  if (!prefersReducedMotion && !isTouchDevice && cursorCanvas) {
     const ctx = cursorCanvas.getContext('2d');
-    const sparkleColors = ['#9376E6', '#F482C4', '#F8B944', '#75D6BF', '#D49BD1'];
+    const sparkleColors = ['#BFAEE3', '#9B82E6', '#FEC5E6', '#F48BC7', '#FEE686', '#FFD273', '#A4ECDA', '#76D6BE'];
     const particles = [];
-    const ribbonPoints = [];
-    const ripples = [];
-
-    const pointer = {
-      tgtX: -120,
-      tgtY: -120,
-      curX: -120,
-      curY: -120,
-      lastSparkleX: -120,
-      lastSparkleY: -120,
-      visible: false
-    };
+    let lastSparkleX = -120;
+    let lastSparkleY = -120;
     let cursorRaf = 0;
 
     function resizeCursorCanvas() {
@@ -331,150 +320,79 @@
     resizeCursorCanvas();
     window.addEventListener('resize', resizeCursorCanvas, { passive: true });
 
-    function spawnStar(x, y, burst) {
-      if (particles.length >= 84) particles.shift();
+    function spawnSparkle(x, y, burst) {
+      if (particles.length >= 90) particles.shift();
       const angle = Math.random() * Math.PI * 2;
-      const speed = burst ? 1.8 + Math.random() * 3.0 : 0.45 + Math.random() * 0.95;
+      const speed = burst ? 1.5 + Math.random() * 2.8 : 0.35 + Math.random() * 0.9;
+      const isDot = !burst && Math.random() < 0.32;
 
       particles.push({
-        x: x + (Math.random() - 0.5) * (burst ? 6 : 12),
-        y: y + (Math.random() - 0.5) * (burst ? 6 : 12),
-        vx: burst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 0.9,
-        vy: burst ? Math.sin(angle) * speed : 0.35 + Math.random() * 0.85,
-        size: burst ? 5.6 + Math.random() * 4.6 : 4.8 + Math.random() * 4.4,
+        x: x + (Math.random() - 0.5) * (burst ? 8 : 14),
+        y: y + (Math.random() - 0.5) * (burst ? 8 : 14),
+        vx: burst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 0.85,
+        vy: burst ? Math.sin(angle) * speed : 0.32 + Math.random() * 0.8,
+        size: isDot
+          ? 2.2 + Math.random() * 2.1
+          : burst
+          ? 5.0 + Math.random() * 4.4
+          : 4.4 + Math.random() * 4.2,
         rot: Math.random() * Math.PI,
-        vRot: (Math.random() - 0.5) * 0.13,
-        alpha: 0.98,
+        vRot: (Math.random() - 0.5) * 0.12,
+        alpha: 0.96,
         decay: burst ? 0.022 + Math.random() * 0.012 : 0.02 + Math.random() * 0.014,
+        isDot: isDot,
         color: sparkleColors[Math.floor(Math.random() * sparkleColors.length)]
       });
     }
 
-    function drawFourPointStar(p) {
+    function drawSparkleParticle(p) {
       ctx.save();
       ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
       ctx.globalAlpha = Math.max(0, p.alpha);
       ctx.shadowColor = p.color;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 9;
       ctx.fillStyle = p.color;
 
-      const rOuter = p.size;
-      const rInner = p.size * 0.34;
-      ctx.beginPath();
-      for (let i = 0; i < 8; i += 1) {
-        const r = i % 2 === 0 ? rOuter : rInner;
-        const a = (i * Math.PI) / 4;
-        const px = Math.cos(a) * r;
-        const py = Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
+      if (p.isDot) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.rotate(p.rot);
+        const rOuter = p.size;
+        const rInner = p.size * 0.32;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i += 1) {
+          const r = i % 2 === 0 ? rOuter : rInner;
+          const a = (i * Math.PI) / 4;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
 
-      // Tâm sáng trắng lấp lánh bên trong ngôi sao
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(0, 0, Math.max(1.2, p.size * 0.22), 0, Math.PI * 2);
-      ctx.fill();
+        // Tâm sáng trắng nhẹ tạo độ lấp lánh
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(1.1, p.size * 0.2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.restore();
     }
 
-    function animateCometCursor() {
-      const dx = (pointer.tgtX - pointer.curX) * 0.28;
-      const dy = (pointer.tgtY - pointer.curY) * 0.28;
-      pointer.curX += dx;
-      pointer.curY += dy;
-
-      cursorRing.style.transform =
-        'translate3d(' +
-        pointer.curX.toFixed(1) +
-        'px, ' +
-        pointer.curY.toFixed(1) +
-        'px, 0) translate(-50%, -50%)';
-
-      if (pointer.visible && Math.hypot(dx, dy) > 0.45) {
-        ribbonPoints.push({ x: pointer.curX, y: pointer.curY, life: 1.0 });
-        if (ribbonPoints.length > 26) ribbonPoints.shift();
-      }
-
+    function animateSparkles() {
       if (ctx) {
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // 1. Vẽ dải ánh sáng mượt (Glowing Comet Ribbon) chuyển sắc Tím -> Hồng -> Vàng
-        for (let i = ribbonPoints.length - 1; i >= 0; i -= 1) {
-          ribbonPoints[i].life -= 0.048;
-          if (ribbonPoints[i].life <= 0.02) {
-            ribbonPoints.splice(i, 1);
-          }
-        }
-
-        if (ribbonPoints.length > 1) {
-          ctx.save();
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          for (let i = 1; i < ribbonPoints.length; i += 1) {
-            const p0 = ribbonPoints[i - 1];
-            const p1 = ribbonPoints[i];
-            const ratio = i / ribbonPoints.length;
-            const alpha = Math.min(1, p1.life * ratio * 0.88);
-            const width = Math.max(1, ratio * 7.5 * p1.life);
-
-            // Chuyển sắc mượt từ tím oải hương -> hồng phấn -> vàng mật
-            let strokeColor;
-            if (ratio < 0.38) {
-              strokeColor = 'rgba(142, 114, 227, ' + alpha.toFixed(3) + ')';
-            } else if (ratio < 0.72) {
-              strokeColor = 'rgba(245, 132, 198, ' + alpha.toFixed(3) + ')';
-            } else {
-              strokeColor = 'rgba(249, 186, 66, ' + alpha.toFixed(3) + ')';
-            }
-
-            ctx.shadowColor = strokeColor;
-            ctx.shadowBlur = 12;
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = width;
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        // 2. Vẽ vòng sóng lan tỏa khi click chuột (Ripple Burst)
-        for (let i = ripples.length - 1; i >= 0; i -= 1) {
-          const rp = ripples[i];
-          rp.r += (rp.maxR - rp.r) * 0.14;
-          rp.alpha -= 0.032;
-          if (rp.alpha <= 0.02) {
-            ripples.splice(i, 1);
-          } else {
-            ctx.save();
-            ctx.globalAlpha = rp.alpha;
-            const grad = ctx.createLinearGradient(rp.x - rp.r, rp.y - rp.r, rp.x + rp.r, rp.y + rp.r);
-            grad.addColorStop(0, '#8E72E3');
-            grad.addColorStop(0.5, '#F584C6');
-            grad.addColorStop(1, '#F9BA42');
-            ctx.strokeStyle = grad;
-            ctx.lineWidth = 2.6 * rp.alpha + 0.8;
-            ctx.shadowColor = 'rgba(245, 132, 198, 0.7)';
-            ctx.shadowBlur = 10;
-            ctx.beginPath();
-            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        // 3. Vẽ các ngôi sao 4 cánh cỡ vừa bung tỏa theo đường lướt
         for (let i = particles.length - 1; i >= 0; i -= 1) {
           const p = particles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.vx *= 0.96;
+          p.vx *= 0.965;
           p.rot += p.vRot;
           p.alpha -= p.decay;
           p.size *= 0.99;
@@ -482,62 +400,37 @@
           if (p.alpha <= 0.02) {
             particles.splice(i, 1);
           } else {
-            drawFourPointStar(p);
+            drawSparkleParticle(p);
           }
         }
       }
 
-      const active =
-        particles.length > 0 ||
-        ribbonPoints.length > 0 ||
-        ripples.length > 0 ||
-        Math.hypot(pointer.tgtX - pointer.curX, pointer.tgtY - pointer.curY) > 0.3;
-
-      if (active) {
-        cursorRaf = window.requestAnimationFrame(animateCometCursor);
+      if (particles.length > 0) {
+        cursorRaf = window.requestAnimationFrame(animateSparkles);
       } else {
         cursorRaf = 0;
       }
     }
 
-    function scheduleCursorFrame() {
+    function scheduleSparkleFrame() {
       if (!cursorRaf) {
-        cursorRaf = window.requestAnimationFrame(animateCometCursor);
+        cursorRaf = window.requestAnimationFrame(animateSparkles);
       }
     }
 
     window.addEventListener(
       'mousemove',
       function (event) {
-        if (!pointer.visible) {
-          pointer.visible = true;
-          pointer.curX = event.clientX;
-          pointer.curY = event.clientY;
-          pointer.lastSparkleX = event.clientX;
-          pointer.lastSparkleY = event.clientY;
-          cursorRing.classList.add('is-visible');
+        const moveDist = Math.hypot(event.clientX - lastSparkleX, event.clientY - lastSparkleY);
+        if (moveDist >= 14) {
+          spawnSparkle(event.clientX, event.clientY, false);
+          if (moveDist >= 34) {
+            spawnSparkle(event.clientX, event.clientY, false);
+          }
+          lastSparkleX = event.clientX;
+          lastSparkleY = event.clientY;
+          scheduleSparkleFrame();
         }
-
-        pointer.tgtX = event.clientX;
-        pointer.tgtY = event.clientY;
-
-        const moveDist = Math.hypot(
-          event.clientX - pointer.lastSparkleX,
-          event.clientY - pointer.lastSparkleY
-        );
-        if (moveDist >= 15) {
-          spawnStar(event.clientX, event.clientY, false);
-          pointer.lastSparkleX = event.clientX;
-          pointer.lastSparkleY = event.clientY;
-        }
-
-        const hoverTarget =
-          event.target && event.target.closest
-            ? event.target.closest('a, button, .project-card, .collage-item, .interactive-card')
-            : null;
-        cursorRing.classList.toggle('is-hovering', Boolean(hoverTarget));
-
-        scheduleCursorFrame();
       },
       { passive: true }
     );
@@ -545,28 +438,13 @@
     window.addEventListener(
       'mousedown',
       function (event) {
-        cursorRing.classList.add('is-clicking');
-        ripples.push({ x: event.clientX, y: event.clientY, r: 10, maxR: 66, alpha: 0.95 });
-        for (let i = 0; i < 10; i += 1) {
-          spawnStar(event.clientX, event.clientY, true);
+        for (let i = 0; i < 9; i += 1) {
+          spawnSparkle(event.clientX, event.clientY, true);
         }
-        scheduleCursorFrame();
+        scheduleSparkleFrame();
       },
       { passive: true }
     );
-
-    window.addEventListener(
-      'mouseup',
-      function () {
-        cursorRing.classList.remove('is-clicking');
-      },
-      { passive: true }
-    );
-
-    document.documentElement.addEventListener('mouseleave', function () {
-      pointer.visible = false;
-      cursorRing.classList.remove('is-visible', 'is-hovering', 'is-clicking');
-    });
   }
 
   /* -----------------------------------------------------------------------
@@ -985,20 +863,298 @@
   }
 
   /* -----------------------------------------------------------------------
-     8. CỬA SỔ CHI TIẾT (MODAL) CHO 6 BÀI TẬP & NÚT "XEM TRỰC TIẾP" PDF
+     8. CỬA SỔ CHI TIẾT (MODAL) CHO 6 BÀI TẬP & TRÌNH XEM PDF.JS ĐA THIẾT BỊ
      ----------------------------------------------------------------------- */
-  function clearModalIframes() {
-    if (!modalBody) return;
-    Array.from(modalBody.querySelectorAll('iframe')).forEach(function (frame) {
-      frame.removeAttribute('src');
+  const PDFJS_WORKER_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
+  }
+
+  let activePdfSession = null;
+  let pdfResizeTimer = null;
+
+  function destroyActivePdfSession() {
+    if (activePdfSession) {
+      activePdfSession.cancelled = true;
+      if (activePdfSession.loadingTask && typeof activePdfSession.loadingTask.destroy === 'function') {
+        try {
+          activePdfSession.loadingTask.destroy();
+        } catch (err) {
+          // Bỏ qua lỗi dọn dẹp task cũ
+        }
+      }
+      if (activePdfSession.pdfDoc && typeof activePdfSession.pdfDoc.destroy === 'function') {
+        try {
+          activePdfSession.pdfDoc.destroy();
+        } catch (err) {
+          // Bỏ qua lỗi dọn dẹp tài liệu cũ
+        }
+      }
+      activePdfSession = null;
+    }
+
+    if (modalBody) {
+      Array.from(modalBody.querySelectorAll('iframe')).forEach(function (frame) {
+        frame.removeAttribute('src');
+      });
+    }
+  }
+
+  function activateFallbackIframe(previewBox, reasonText) {
+    const stage = previewBox.querySelector('.pdf-canvas-stage');
+    const frame = previewBox.querySelector('iframe[data-pdf-src]');
+    const zoomBtns = Array.from(previewBox.querySelectorAll('[data-pdf-zoom]'));
+    zoomBtns.forEach(function (btn) {
+      btn.hidden = true;
     });
+
+    if (stage) stage.hidden = true;
+    if (frame) {
+      frame.hidden = false;
+      const pdfUrl = frame.getAttribute('data-pdf-src');
+      if (pdfUrl && !frame.getAttribute('src')) {
+        frame.src = pdfUrl + '#view=FitH';
+      }
+    }
+
+    const countEl = previewBox.querySelector('.pdf-page-count');
+    if (countEl && reasonText) {
+      countEl.textContent = reasonText;
+    }
+  }
+
+  function updatePdfZoomButtons(session) {
+    if (!session || !session.previewBox) return;
+    const fitBtn = session.previewBox.querySelector('[data-pdf-zoom="fit"]');
+    const outBtn = session.previewBox.querySelector('[data-pdf-zoom="out"]');
+    const inBtn = session.previewBox.querySelector('[data-pdf-zoom="in"]');
+
+    if (fitBtn) {
+      fitBtn.textContent =
+        Math.abs(session.zoomFactor - 1) < 0.01
+          ? 'Vừa khung'
+          : Math.round(session.zoomFactor * 100) + '%';
+    }
+    if (outBtn) outBtn.disabled = session.zoomFactor <= 0.65;
+    if (inBtn) inBtn.disabled = session.zoomFactor >= 2.15;
+  }
+
+  function renderPdfPages(session) {
+    if (!session || session.cancelled || !session.pdfDoc) return;
+
+    const renderId = ++session.renderId;
+    const pagesContainer = session.pagesContainer;
+    const statusEl = session.statusEl;
+    const stage = session.stage;
+    const totalPages = session.pdfDoc.numPages;
+
+    pagesContainer.innerHTML = '';
+    updatePdfZoomButtons(session);
+
+    const stageStyle = window.getComputedStyle(stage);
+    const padX =
+      (parseFloat(stageStyle.paddingLeft) || 12) + (parseFloat(stageStyle.paddingRight) || 12);
+    const availableWidth = Math.max(240, stage.clientWidth - padX - 4);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isZoomed = session.zoomFactor > 1.01;
+
+    if (statusEl) {
+      statusEl.hidden = false;
+      statusEl.innerHTML =
+        '<span class="pdf-spinner" aria-hidden="true"></span><span>Đang hiển thị trang 1 / ' +
+        totalPages +
+        '...</span>';
+    }
+
+    let chain = Promise.resolve();
+
+    for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
+      (function (num) {
+        chain = chain.then(function () {
+          if (session.cancelled || session.renderId !== renderId) return;
+
+          return session.pdfDoc.getPage(num).then(function (page) {
+            if (session.cancelled || session.renderId !== renderId) return;
+
+            const unscaledViewport = page.getViewport({ scale: 1 });
+            const fitScale = availableWidth / unscaledViewport.width;
+            const cssScale = Math.max(0.35, fitScale * session.zoomFactor);
+            const cssViewport = page.getViewport({ scale: cssScale });
+            const renderViewport = page.getViewport({ scale: cssScale * dpr });
+
+            const pageWrap = document.createElement('div');
+            pageWrap.className = 'pdf-page-wrap' + (isZoomed ? ' is-zoomed' : '');
+            pageWrap.style.width = Math.round(cssViewport.width) + 'px';
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'pdf-page-canvas';
+            canvas.width = Math.max(1, Math.floor(renderViewport.width));
+            canvas.height = Math.max(1, Math.floor(renderViewport.height));
+            canvas.style.width = Math.round(cssViewport.width) + 'px';
+            canvas.style.height = Math.round(cssViewport.height) + 'px';
+
+            const pageLabel = document.createElement('span');
+            pageLabel.className = 'pdf-page-label';
+            pageLabel.textContent = 'Trang ' + num + ' / ' + totalPages;
+
+            pageWrap.appendChild(canvas);
+            pageWrap.appendChild(pageLabel);
+            pagesContainer.appendChild(pageWrap);
+
+            const ctx2d = canvas.getContext('2d', { alpha: false });
+            if (!ctx2d) return;
+
+            ctx2d.fillStyle = '#FFFFFF';
+            ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+
+            const renderTask = page.render({
+              canvasContext: ctx2d,
+              viewport: renderViewport
+            });
+
+            return renderTask.promise.then(function () {
+              if (session.cancelled || session.renderId !== renderId) return;
+              if (statusEl) {
+                if (num < totalPages) {
+                  statusEl.innerHTML =
+                    '<span class="pdf-spinner" aria-hidden="true"></span><span>Đã hiển thị ' +
+                    num +
+                    ' / ' +
+                    totalPages +
+                    ' trang...</span>';
+                } else {
+                  statusEl.hidden = true;
+                }
+              }
+            });
+          });
+        });
+      })(pageNum);
+    }
+
+    chain.catch(function () {
+      if (!session.cancelled && session.renderId === renderId) {
+        activateFallbackIframe(session.previewBox, 'Chế độ trình xem dự phòng');
+      }
+    });
+  }
+
+  function mountPdfViewer(previewBox) {
+    if (!previewBox) return;
+    const frame = previewBox.querySelector('iframe[data-pdf-src]');
+    const pdfUrl = frame ? frame.getAttribute('data-pdf-src') : '';
+    if (!pdfUrl) return;
+
+    const existingTitle = previewBox.querySelector('.inline-preview-title');
+    const titleText = existingTitle ? existingTitle.textContent.trim() : 'Trình xem trực tiếp';
+
+    // Nâng cấp thanh công cụ + vùng canvas của PDF.js (vẫn giữ nguyên iframe làm fallback)
+    const bar = previewBox.querySelector('.inline-preview-bar');
+    if (bar) {
+      bar.innerHTML =
+        '<div class="pdf-toolbar-left">' +
+          '<span class="inline-preview-title">' + titleText + '</span>' +
+          '<span class="pdf-page-count">Đang tải...</span>' +
+        '</div>' +
+        '<div class="pdf-toolbar-controls">' +
+          '<button type="button" class="pdf-tool-btn" data-pdf-zoom="out" aria-label="Thu nhỏ trang PDF" title="Thu nhỏ">&minus;</button>' +
+          '<button type="button" class="pdf-tool-btn" data-pdf-zoom="fit" aria-label="Vừa chiều ngang khung xem" title="Vừa chiều ngang">Vừa khung</button>' +
+          '<button type="button" class="pdf-tool-btn" data-pdf-zoom="in" aria-label="Phóng to trang PDF" title="Phóng to">+</button>' +
+          '<button type="button" class="inline-preview-close" data-toggle-preview="true">Thu gọn</button>' +
+        '</div>';
+    }
+
+    const stage = document.createElement('div');
+    stage.className = 'pdf-canvas-stage';
+    stage.innerHTML =
+      '<div class="pdf-status-banner">' +
+        '<span class="pdf-spinner" aria-hidden="true"></span>' +
+        '<span>Đang tải tài liệu PDF...</span>' +
+      '</div>' +
+      '<div class="pdf-pages-container"></div>';
+
+    if (frame) {
+      frame.hidden = true;
+      previewBox.insertBefore(stage, frame);
+    } else {
+      previewBox.appendChild(stage);
+    }
+
+    const countEl = previewBox.querySelector('.pdf-page-count');
+    const statusEl = stage.querySelector('.pdf-status-banner');
+    const pagesContainer = stage.querySelector('.pdf-pages-container');
+
+    // Nếu PDF.js chưa nạp được (mất mạng hoặc mở trực tiếp file:// bị chặn CORS) -> dùng fallback iframe
+    if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
+      activateFallbackIframe(previewBox, 'Trình xem dự phòng');
+      return;
+    }
+
+    if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
+    }
+
+    const session = {
+      previewBox: previewBox,
+      stage: stage,
+      statusEl: statusEl,
+      pagesContainer: pagesContainer,
+      countEl: countEl,
+      pdfUrl: pdfUrl,
+      zoomFactor: 1.0,
+      renderId: 0,
+      cancelled: false,
+      loadingTask: null,
+      pdfDoc: null
+    };
+    activePdfSession = session;
+
+    try {
+      const loadingTask = window.pdfjsLib.getDocument({
+        url: pdfUrl,
+        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+        cMapPacked: true
+      });
+      session.loadingTask = loadingTask;
+
+      loadingTask.onProgress = function (progressData) {
+        if (session.cancelled || !statusEl) return;
+        if (progressData && progressData.total > 0) {
+          const pct = Math.min(100, Math.round((progressData.loaded / progressData.total) * 100));
+          statusEl.innerHTML =
+            '<span class="pdf-spinner" aria-hidden="true"></span><span>Đang tải tài liệu PDF... ' +
+            pct +
+            '%</span>';
+        }
+      };
+
+      loadingTask.promise
+        .then(function (pdfDoc) {
+          if (session.cancelled) {
+            if (typeof pdfDoc.destroy === 'function') pdfDoc.destroy();
+            return;
+          }
+          session.pdfDoc = pdfDoc;
+          if (countEl) {
+            countEl.textContent = pdfDoc.numPages + ' trang';
+          }
+          renderPdfPages(session);
+        })
+        .catch(function () {
+          if (!session.cancelled) {
+            activateFallbackIframe(previewBox, 'Trình xem dự phòng');
+          }
+        });
+    } catch (err) {
+      activateFallbackIframe(previewBox, 'Trình xem dự phòng');
+    }
   }
 
   function renderProjectModal(index) {
     const card = projectCards[index];
     if (!card || !modal) return;
 
-    clearModalIframes();
+    destroyActivePdfSession();
 
     const codeEl = card.querySelector('.project-code');
     const tagEl = card.querySelector('.project-section-tag');
@@ -1016,26 +1172,26 @@
     modalBody.innerHTML = detailsEl.innerHTML;
     modalBody.scrollTop = 0;
 
-    // Nạp ngay trình xem PDF trực tiếp (<iframe>) khi mở chi tiết Bài 1 → Bài 6
-    Array.from(modalBody.querySelectorAll('iframe[data-pdf-src]')).forEach(function (frame) {
-      const pdfUrl = frame.getAttribute('data-pdf-src');
-      if (pdfUrl) {
-        frame.src = pdfUrl + '#view=FitH';
-      }
-    });
-
     modalProgress.textContent = 'BÀI ' + (index + 1) + ' / ' + projectCards.length;
     modalPrev.disabled = index === 0;
     modalNext.disabled = index === projectCards.length - 1;
+
+    // Nạp trình xem PDF.js sau khi modal hiện ra để đo chính xác chiều rộng khung xem trên mọi thiết bị
+    const previewBox = modalBody.querySelector('.inline-pdf-preview');
+    if (previewBox) {
+      window.requestAnimationFrame(function () {
+        mountPdfViewer(previewBox);
+      });
+    }
   }
 
   function openModal(index, triggerEl) {
     if (!modal) return;
     lastTriggerEl = triggerEl || document.activeElement;
-    renderProjectModal(index);
-
     modal.hidden = false;
     document.body.classList.add('modal-open');
+    renderProjectModal(index);
+
     if (modalClose) {
       modalClose.focus();
     }
@@ -1043,7 +1199,7 @@
 
   function closeModal() {
     if (!modal || modal.hidden) return;
-    clearModalIframes();
+    destroyActivePdfSession();
     modal.hidden = true;
     document.body.classList.remove('modal-open');
     activeProjectIndex = -1;
@@ -1053,22 +1209,58 @@
     }
   }
 
+  window.addEventListener(
+    'resize',
+    function () {
+      if (!activePdfSession || !activePdfSession.pdfDoc || !modal || modal.hidden) return;
+      window.clearTimeout(pdfResizeTimer);
+      pdfResizeTimer = window.setTimeout(function () {
+        if (
+          activePdfSession &&
+          !activePdfSession.cancelled &&
+          activePdfSession.pdfDoc &&
+          !activePdfSession.previewBox.classList.contains('is-collapsed')
+        ) {
+          renderPdfPages(activePdfSession);
+        }
+      }, 220);
+    },
+    { passive: true }
+  );
+
   if (modalBody) {
     modalBody.addEventListener('click', function (event) {
-      // Nút "Xem trực tiếp" nổi bật: mở rộng khung PDF (nếu đang thu gọn), đảm bảo nạp iframe & cuộn mượt tới khung xem
+      // Nút điều chỉnh Zoom PDF.js (− / Vừa khung / +)
+      const zoomBtn = event.target.closest('[data-pdf-zoom]');
+      if (zoomBtn && activePdfSession && activePdfSession.pdfDoc) {
+        const mode = zoomBtn.getAttribute('data-pdf-zoom');
+        if (mode === 'in') {
+          activePdfSession.zoomFactor = Math.min(2.2, +(activePdfSession.zoomFactor + 0.25).toFixed(2));
+        } else if (mode === 'out') {
+          activePdfSession.zoomFactor = Math.max(0.6, +(activePdfSession.zoomFactor - 0.25).toFixed(2));
+        } else if (mode === 'fit') {
+          activePdfSession.zoomFactor = 1.0;
+        }
+        renderPdfPages(activePdfSession);
+        return;
+      }
+
+      // Nút "Xem trực tiếp" nổi bật: mở rộng khung PDF (nếu đang thu gọn), đảm bảo nạp & cuộn mượt tới khung xem
       const focusBtn = event.target.closest('[data-focus-preview]');
       if (focusBtn) {
         const listEl = focusBtn.closest('.assignment-file-list');
         const previewBox = listEl ? listEl.querySelector('.inline-pdf-preview') : null;
         if (!previewBox) return;
 
+        const wasCollapsed = previewBox.classList.contains('is-collapsed');
         previewBox.classList.remove('is-collapsed');
         const toggleBtn = previewBox.querySelector('[data-toggle-preview]');
         if (toggleBtn) toggleBtn.textContent = 'Thu gọn';
 
-        const frame = previewBox.querySelector('iframe[data-pdf-src]');
-        if (frame && !frame.getAttribute('src')) {
-          frame.src = frame.getAttribute('data-pdf-src') + '#view=FitH';
+        if (!activePdfSession) {
+          mountPdfViewer(previewBox);
+        } else if (wasCollapsed && activePdfSession.pdfDoc && activePdfSession.pagesContainer.children.length === 0) {
+          renderPdfPages(activePdfSession);
         }
 
         previewBox.classList.add('is-focused');
