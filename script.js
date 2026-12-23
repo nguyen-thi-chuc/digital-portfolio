@@ -543,7 +543,7 @@
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
     const viewportW = document.documentElement.clientWidth || window.innerWidth;
-    const ballDiameter = viewportW <= 640 ? 18 : 22;
+    const ballDiameter = viewportW <= 640 ? 24 : 34;
     const pad = Math.ceil(ballDiameter / 2) + 2;
     const trackWidth = Math.max(0, viewportW - pad * 2);
     const travelPx = ratio * trackWidth;

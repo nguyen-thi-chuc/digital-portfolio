@@ -135,39 +135,50 @@
       </div>
     </div>
 
-    <!-- Thanh tiến độ đọc kiểu cuộn len lăn & nhả sợi len sát mép dưới thanh điều hướng (ẩn khi in PDF) -->
+    <!-- Thanh tiến độ đọc kiểu cuộn len hồng lăn & nhả sợi len sát mép dưới thanh điều hướng (ẩn khi in PDF) -->
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true">
       <div class="scroll-progress-thread-clip" id="scrollProgressThreadClip">
         <div class="scroll-progress-thread"></div>
       </div>
       <span class="scroll-progress-yarn" id="scrollProgressYarn">
-        <svg class="yarn-ball-svg" id="scrollProgressYarnSvg" viewBox="0 0 36 36" width="22" height="22" fill="none">
+        <svg class="yarn-ball-svg" id="scrollProgressYarnSvg" viewBox="0 0 64 64" width="34" height="34" fill="none">
           <defs>
-            <radialGradient id="yarnBaseGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#FFF2F8" />
-              <stop offset="48%" stop-color="#FEC5E6" />
-              <stop offset="100%" stop-color="#BFAEE3" />
-            </radialGradient>
-            <clipPath id="yarnClip">
-              <circle cx="18" cy="18" r="14.5" />
+            <clipPath id="pinkYarnClip">
+              <circle cx="32" cy="32" r="29.5" />
             </clipPath>
           </defs>
-          <!-- Thân cuộn len pastel -->
-          <circle cx="18" cy="18" r="14.5" fill="url(#yarnBaseGrad)" />
-          <!-- Các lớp sợi len quấn chéo giúp thấy rõ chuyển động xoay khi lăn -->
-          <g clip-path="url(#yarnClip)" stroke-linecap="round">
-            <path d="M2 13 C11 7 25 8 34 15" stroke="#FFFDF9" stroke-width="2.2" opacity="0.88" />
-            <path d="M1 19 C11 13 25 14 35 22" stroke="#FFD273" stroke-width="2.1" opacity="0.82" />
-            <path d="M3 25 C12 20 24 21 34 27" stroke="#A490D6" stroke-width="2" opacity="0.72" />
-            <path d="M8 2 C14 11 15 24 9 34" stroke="#E88EC4" stroke-width="2.1" opacity="0.78" />
-            <path d="M16 1 C22 10 22 24 15 35" stroke="#FFFDF9" stroke-width="2" opacity="0.85" />
-            <path d="M24 2 C29 11 28 24 21 34" stroke="#9B86CF" stroke-width="2" opacity="0.7" />
-            <path d="M5 7 C15 15 22 21 31 30" stroke="#7E6BB5" stroke-width="1.25" opacity="0.55" />
-            <path d="M30 6 C21 14 14 21 6 30" stroke="#D96AA6" stroke-width="1.25" opacity="0.5" />
+          <!-- Cuộn len tròn phẳng (flat vector) nhiều dải sợi xếp lớp đan chéo, không gắn đuôi để xoay tròn mượt -->
+          <g clip-path="url(#pinkYarnClip)" stroke="#A82662" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Nền tròn hồng tươi dịu & các sợi nền hai bên -->
+            <circle cx="32" cy="32" r="29.5" fill="#F676AD" stroke="none" />
+            <path d="M1 18 Q10 22 20 26 M0 24 Q10 28 20 31 M0 30 Q9 34 19 37 M1 36 Q10 40 19 43 M4 43 Q12 46 20 49 M39 14 Q51 17 63 22 M40 20 Q52 22 64 27 M41 26 Q53 28 64 33 M41 32 Q53 34 63 39 M40 38 Q52 40 62 45 M34 52 Q46 50 58 46 M38 57 Q49 55 59 51" />
+
+            <!-- Lớp 1: Dải sợi dọc uốn cong ở trung tâm phải -->
+            <path d="M24 18 Q36 16 44 12 Q51 28 47 44 Q37 46 26 42 Q30 29 24 18 Z" fill="#F884B6" />
+            <path d="M29 17 Q34 29 31 43 M34 16 Q40 29 37 44 M39 14 Q45 28 42 44" />
+
+            <!-- Lớp 2: Dải sợi chéo giữa thân -->
+            <path d="M21 27 Q33 34 45 43 L37 51 Q25 43 16 35 Z" fill="#F676AD" />
+            <path d="M20 30 Q31 37 43 45 M18 33 Q29 40 40 48" />
+
+            <!-- Lớp 3: Dải sợi chéo trên phải -->
+            <path d="M27 2 Q41 4 56 14 L50 22 Q36 14 23 19 Z" fill="#F98BBA" />
+            <path d="M26 7 Q39 9 53 17 M25 12 Q38 13 51 20" />
+
+            <!-- Lớp 4: Dải sợi cong ngang phía dưới phải (đè lên lớp 1 & 2) -->
+            <path d="M18 42 Q38 45 61 31 L63 42 Q41 56 19 52 Z" fill="#F884B6" />
+            <path d="M19 45.5 Q39 48.5 61.5 34.8 M19.5 49 Q40 52 62 38.5" />
+
+            <!-- Lớp 5: Dải sợi chéo góc dưới trái -->
+            <path d="M14 40 Q27 49 41 62 L29 64 Q18 55 10 46 Z" fill="#F676AD" />
+            <path d="M13 43.5 Q25 52.5 37 63 M11.5 47 Q22 55.5 32 63.5" />
+
+            <!-- Lớp 6: Dải sợi chính uốn cong dọc bên trái nổi bật nhất -->
+            <path d="M24 1 L37 2 Q22 25 22 63 L9 59 Q10 24 24 1 Z" fill="#FA92BF" />
+            <path d="M28 1.5 Q14 25 13.5 60.5 M32.5 1.8 Q18 25 17.8 62" />
           </g>
-          <!-- Viền ngoài sắc nét + đốm sáng nhẹ -->
-          <circle cx="18" cy="18" r="14.5" stroke="#252038" stroke-width="1.5" />
-          <ellipse cx="13" cy="11.5" rx="3.5" ry="1.8" transform="rotate(-26 13 11.5)" fill="#FFFFFF" opacity="0.58" />
+          <!-- Đường viền tròn mảnh gọn sạch -->
+          <circle cx="32" cy="32" r="29.5" stroke="#A82662" stroke-width="1.35" />
         </svg>
       </span>
     </div>
