@@ -186,49 +186,152 @@
             <path d="M19 32 C19 32 5 23.2 5 13.5 C5 9 8.5 6 12.6 6 C15.3 6 17.7 7.5 19 9.7 C20.3 7.5 22.7 6 25.4 6 C29.5 6 33 9 33 13.5 C33 23.2 19 32 19 32 Z" fill="#FFD273" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
           </svg>
 
-          <!-- CHIẾC PHONG BÌ ĐÓNG KÍN Ở TRUNG TÂM (có nắp lật 3D & con dấu sáp 'C') -->
+          <!-- CHIẾC PHONG BÌ STATIONERY CAO CẤP (VIỀN SỌC PASTEL, TEM BƯU CHÍNH, DẤU BƯU ĐIỆN, DẤU SÁP 3D & CHỮ BẤM ĐỂ MỞ) -->
           <div
             class="envelope-vessel"
             id="envelopeVessel"
             role="button"
             tabindex="0"
-            aria-label="Phong bì thư Digital Portfolio — Bấm để mở thư"
+            aria-label="Phong bì thư Digital Portfolio — Bấm để mở"
             title="Bấm để mở thư"
           >
-            <div class="env-back" aria-hidden="true"></div>
-            <div class="env-inner-peek" aria-hidden="true"></div>
+            <!-- Mép khung sọc chéo pastel quanh bì thư & lớp nền sâu -->
+            <div class="env-back" aria-hidden="true">
+              <div class="env-back-lining"></div>
+            </div>
 
-            <!-- Túi trước phong bì: cánh bên #DEB5D7, nếp gấp trước #FEC5E6 -->
+            <!-- Khe giấy lấp ló bên trong phong bì khi nắp mở -->
+            <div class="env-inner-peek" aria-hidden="true">
+              <span class="peek-line peek-line-1"></span>
+              <span class="peek-line peek-line-2"></span>
+            </div>
+
+            <!-- Mặt túi trước phong bì với đường chỉ khâu mảnh, đổ bóng nếp gấp & dòng BẤM ĐỂ MỞ -->
             <div class="env-pocket" aria-hidden="true">
-              <svg class="env-pocket-svg" viewBox="0 0 420 244" preserveAspectRatio="none" fill="none">
-                <polygon points="0,0 210,136 0,244" fill="#DEB5D7" />
-                <polygon points="420,0 210,136 420,244" fill="#DEB5D7" />
-                <polygon points="0,244 210,114 420,244" fill="#FEC5E6" />
-                <polyline points="0,0 210,136 420,0" stroke="rgba(37,32,56,0.12)" stroke-width="1.6" />
-                <polyline points="0,244 210,114 420,244" stroke="rgba(37,32,56,0.14)" stroke-width="1.6" />
+              <svg class="env-pocket-svg" viewBox="0 0 430 268" preserveAspectRatio="none" fill="none">
+                <defs>
+                  <linearGradient id="envSideL" x1="0" y1="0" x2="215" y2="268" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FCE4F0" />
+                    <stop offset="100%" stop-color="#EFCAE0" />
+                  </linearGradient>
+                  <linearGradient id="envSideR" x1="430" y1="0" x2="215" y2="268" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FCE4F0" />
+                    <stop offset="100%" stop-color="#EBC4DC" />
+                  </linearGradient>
+                  <linearGradient id="envBottom" x1="215" y1="118" x2="215" y2="268" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFF5FA" />
+                    <stop offset="48%" stop-color="#FDE1EE" />
+                    <stop offset="100%" stop-color="#F6CBE0" />
+                  </linearGradient>
+                  <linearGradient id="envCreaseShade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(122,74,116,0.16)" />
+                    <stop offset="100%" stop-color="rgba(122,74,116,0)" />
+                  </linearGradient>
+                </defs>
+                <!-- Cánh trái & cánh phải -->
+                <polygon points="0,0 215,148 0,268" fill="url(#envSideL)" />
+                <polygon points="430,0 215,148 430,268" fill="url(#envSideR)" />
+                <!-- Bóng đổ mềm dọc mép nếp gấp dưới -->
+                <polygon points="0,268 215,122 430,268 430,256 215,112 0,256" fill="url(#envCreaseShade)" />
+                <!-- Nếp gấp đáy trước -->
+                <polygon points="0,268 215,124 430,268" fill="url(#envBottom)" />
+                <!-- Đường gân sáng & bóng nếp gấp tạo độ dày giấy thật -->
+                <polyline points="0,0 215,148 430,0" stroke="rgba(116,66,110,0.18)" stroke-width="1.5" />
+                <polyline points="0,268 215,124 430,268" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
+                <polyline points="0,268 215,126 430,268" stroke="rgba(116,66,110,0.16)" stroke-width="1.2" />
+                <!-- Đường chỉ khâu mảnh (stitched inner border) quanh viền túi phong bì -->
+                <rect x="11" y="11" width="408" height="246" rx="10" stroke="rgba(146,84,132,0.34)" stroke-width="1.35" stroke-dasharray="6 4.5" />
               </svg>
+
+              <!-- Nhãn mời mở thư nổi bật đặt ngay trên mặt phong bì phía dưới con dấu sáp -->
+              <span class="env-open-prompt" id="envOpenPrompt">
+                <span class="prompt-star" aria-hidden="true">&#10022;</span>
+                <span>BẤM ĐỂ MỞ</span>
+                <span class="prompt-star" aria-hidden="true">&#10022;</span>
+              </span>
             </div>
 
-            <!-- Nắp gập 3D: khi đóng gập xuống trước túi, khi mở xoay ngược -180deg lên trên -->
+            <!-- Dấu bưu điện tròn nét mảnh VNU-USSH · 2026 ở góc trên bên trái mặt trước -->
+            <svg class="env-front-postmark" viewBox="0 0 132 72" fill="none" aria-hidden="true">
+              <defs>
+                <path id="envPmRing" d="M 36,36 m -25,0 a 25,25 0 1,1 50,0 a 25,25 0 1,1 -50,0" />
+              </defs>
+              <circle cx="36" cy="36" r="31" stroke="#7E6BB5" stroke-width="1.25" stroke-dasharray="3.5 2" />
+              <circle cx="36" cy="36" r="19" stroke="#7E6BB5" stroke-width="1" />
+              <text class="env-pm-ring-text"><textPath href="#envPmRing" startOffset="4%">VNU-USSH · 2026 ·</textPath></text>
+              <text x="36" y="39" text-anchor="middle" class="env-pm-center">K70</text>
+              <path d="M72 22 Q82 16 92 22 T112 22 T129 22" stroke="#7E6BB5" stroke-width="1.15" stroke-linecap="round" />
+              <path d="M72 34 Q82 28 92 34 T112 34 T129 34" stroke="#7E6BB5" stroke-width="1.15" stroke-linecap="round" />
+              <path d="M72 46 Q82 40 92 46 T112 46 T129 46" stroke="#7E6BB5" stroke-width="1.15" stroke-linecap="round" />
+            </svg>
+
+            <!-- Con tem bưu chính mini pastel răng cưa góc trên bên phải -->
+            <div class="env-postage-stamp" aria-hidden="true">
+              <div class="env-stamp-inner">
+                <svg viewBox="0 0 44 50" fill="none" width="44" height="50">
+                  <rect width="44" height="50" rx="2" fill="#FFFDF9" />
+                  <rect x="3" y="3" width="38" height="33" rx="2" fill="#F2EAFC" />
+                  <circle cx="30" cy="13" r="6" fill="#FEE686" />
+                  <path d="M5 33 Q16 21 25 27 T40 24 V36 H5 Z" fill="#FEC5E6" />
+                  <path d="M16 14 L17.6 18.2 L21.8 19.8 L17.6 21.4 L16 25.6 L14.4 21.4 L10.2 19.8 L14.4 18.2 Z" fill="#FFFFFF" stroke="#7E6BB5" stroke-width="0.9" />
+                  <text x="22" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="6.4" font-weight="800" letter-spacing="0.6" fill="#252038">VNU · 2026</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Nắp gập 3D thực thụ có đủ 2 mặt (mặt ngoài hồng phấn & mặt lót kẻ sọc chấm bi kem pastel) -->
             <div class="env-flap-3d" id="envelopeFlap3d" aria-hidden="true">
-              <div class="env-flap-face env-flap-front"></div>
-              <div class="env-flap-face env-flap-back"></div>
+              <div class="env-flap-face env-flap-front">
+                <svg class="env-flap-svg" viewBox="0 0 430 156" preserveAspectRatio="none" fill="none">
+                  <defs>
+                    <linearGradient id="envFlapOuter" x1="215" y1="0" x2="215" y2="156" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FFE6F2" />
+                      <stop offset="56%" stop-color="#FCCCE2" />
+                      <stop offset="100%" stop-color="#EBBAD9" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 0 H430 L226 149 C219 154 211 154 204 149 Z" fill="url(#envFlapOuter)" />
+                  <path d="M16 6 H414 L224 140 C218 144 212 144 206 140 Z" stroke="rgba(146,84,132,0.34)" stroke-width="1.35" stroke-dasharray="5.5 4.5" />
+                  <path d="M0 0 L204 149 C211 154 219 154 226 149 L430 0" stroke="rgba(116,66,110,0.22)" stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="env-flap-face env-flap-back">
+                <div class="env-flap-lining"></div>
+              </div>
             </div>
 
-            <!-- Con dấu sáp vàng chữ C niêm phong ở giữa nắp gập -->
-            <span class="env-wax-seal" id="envelopeWaxSeal" aria-hidden="true">C</span>
+            <!-- Khu vực bắn hạt lấp lánh vàng - hồng - tím tỏa ra từ tâm con dấu sáp -->
+            <div class="seal-burst-layer" id="sealBurstLayer" aria-hidden="true"></div>
+
+            <!-- Con dấu sáp vàng 3D viền sáp tự nhiên & ánh kim lấp lánh -->
+            <span class="env-wax-seal" id="envelopeWaxSeal" aria-hidden="true">
+              <svg class="wax-blob-bg" viewBox="0 0 72 72" fill="none">
+                <defs>
+                  <radialGradient id="waxGold3d" cx="32%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#FFFBE6" />
+                    <stop offset="28%" stop-color="#FEE686" />
+                    <stop offset="68%" stop-color="#F6BE52" />
+                    <stop offset="100%" stop-color="#C98524" />
+                  </radialGradient>
+                </defs>
+                <path d="M36 3 C42 2.5 48 5.5 53 7.5 C59 9.8 64.5 14 66.5 20.5 C68.5 26.8 70 33 68.5 39.5 C67.2 45.8 66 52.8 61 57.5 C56 62.4 50.5 66.5 43.8 68 C37.2 69.5 30.2 69.5 24 66.8 C17.5 64 11.2 60.5 8 54.2 C4.8 48 3 41 3.8 34 C4.5 27 5.2 19.5 10.2 14 C15.2 8.5 21.8 5.2 28.5 3.8 C31 3.3 33.5 3.2 36 3 Z" fill="url(#waxGold3d)" stroke="rgba(148,92,16,0.38)" stroke-width="1.4" />
+                <circle cx="36" cy="36" r="24" fill="none" stroke="rgba(255,252,235,0.68)" stroke-width="1.6" />
+                <circle cx="36" cy="36" r="21.5" fill="none" stroke="rgba(148,92,16,0.28)" stroke-width="1.2" stroke-dasharray="3 2" />
+              </svg>
+              <span class="env-wax-letter">C</span>
+            </span>
           </div>
 
-          <!-- 3 TỜ GIẤY NẰM TRONG LÒNG PHONG BÌ -> BAY TỎA RA PHÍA TRƯỚC KHI MỞ THƯ -->
+          <!-- 3 TỜ GIẤY NẰM TRONG LÒNG PHONG BÌ -> BUNG XÒE RA 3 HƯỚNG RÕ TIÊU ĐỀ & NỘI DUNG -->
           <div class="letter-fan" id="letterFan" aria-hidden="true">
-            <!-- TỜ BÊN TRÁI: 06 Dự án thực hành -->
+            <!-- TỜ BÊN TRÁI: 02 · DỰ ÁN — 06 BÀI TẬP THỰC HÀNH -->
             <div
               class="fan-sheet fan-sheet-left"
               data-target-view="du-an"
-              data-sheet-title="02 / DỰ ÁN HỌC TẬP — 6 BÀI TẬP THÀNH PHẦN"
+              data-sheet-title="02 · DỰ ÁN"
               role="button"
               tabindex="-1"
-              aria-label="Mở trang 02 — 06 Dự án thực hành"
+              aria-label="Mở trang 02 Dự án — 06 Bài tập thực hành"
             >
               <div class="sheet-float sheet-float-a">
                 <figure class="mini-polaroid fan-polaroid fan-polaroid-left">
@@ -237,6 +340,7 @@
                     <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
                     <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
                   </svg>
+                  <div class="sheet-part-badge badge-lavender">02 · DỰ ÁN</div>
                   <div class="mini-polaroid-photo">
                     <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
                       <defs>
@@ -279,46 +383,48 @@
                       <path d="M36 116 L39.5 125 L48.5 128.5 L39.5 132 L36 141 L32.5 132 L23.5 128.5 L32.5 125 Z" fill="#FEE686" stroke="#252038" stroke-width="1.6" stroke-linejoin="round" />
                       <path d="M168 82 L170 86.5 L174.5 88.5 L170 90.5 L168 95 L166 90.5 L161.5 88.5 L166 86.5 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.2" />
                     </svg>
-                    <span class="polaroid-hover-pill" aria-hidden="true">Khám phá 6 bài &rarr;</span>
                   </div>
-                  <figcaption class="mini-polaroid-caption">06 Dự án thực hành</figcaption>
+                  <figcaption class="fan-polaroid-foot">
+                    <span class="fan-polaroid-title">06 BÀI TẬP THỰC HÀNH</span>
+                    <span class="fan-mini-cta cta-lavender">Xem 6 file PDF &rarr;</span>
+                  </figcaption>
                 </figure>
               </div>
             </div>
 
-            <!-- TỜ Ở GIỮA (TO NHẤT, NỔI BẬT NHẤT): Hồ sơ sinh viên -->
+            <!-- TỜ Ở GIỮA (TO NHẤT, NỔI BẬT NHẤT): 01 · GIỚI THIỆU — HỒ SƠ SINH VIÊN -->
             <div
               class="fan-sheet fan-sheet-center"
               data-target-view="gioi-thieu"
-              data-sheet-title="01 / GIỚI THIỆU HỒ SƠ SINH VIÊN"
+              data-sheet-title="01 · GIỚI THIỆU"
               role="button"
               tabindex="-1"
-              aria-label="Mở trang 01 — Hồ sơ sinh viên Nguyễn Thị Chúc"
+              aria-label="Mở trang 01 Giới thiệu — Hồ sơ sinh viên Nguyễn Thị Chúc"
             >
               <div class="sheet-float sheet-float-b">
                 <div class="fan-profile-sheet">
                   <span class="washi-tape washi-dots washi-sheet-center" aria-hidden="true"></span>
                   <div class="fan-profile-inner">
-                    <p class="card-kicker">Hồ sơ học tập · VNU-USSH</p>
-                    <h2 class="card-student-name">NGUYỄN THỊ CHÚC</h2>
+                    <span class="sheet-part-badge badge-honey">01 · GIỚI THIỆU</span>
+                    <h2 class="fan-main-heading">HỒ SƠ SINH VIÊN</h2>
+                    <p class="fan-student-subname">NGUYỄN THỊ CHÚC</p>
                     <div class="card-divider" aria-hidden="true"></div>
                     <p class="card-msv">MSV: <span>25031436</span></p>
                     <p class="card-class">LỚP K70 QLTT.B · QUẢN LÝ THÔNG TIN</p>
-                    <span class="card-year">2026</span>
-                    <span class="sheet-cta-pill">Mở hồ sơ sinh viên &rarr;</span>
+                    <span class="sheet-cta-pill">MỞ GIỚI THIỆU &rarr;</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- TỜ BÊN PHẢI: Tổng kết học phần -->
+            <!-- TỜ BÊN PHẢI: 03 · TỔNG KẾT — TỔNG KẾT HỌC PHẦN -->
             <div
               class="fan-sheet fan-sheet-right"
               data-target-view="tong-ket"
-              data-sheet-title="03 / TỔNG KẾT QUÁ TRÌNH HỌC TẬP"
+              data-sheet-title="03 · TỔNG KẾT"
               role="button"
               tabindex="-1"
-              aria-label="Mở trang 03 — Tổng kết học phần"
+              aria-label="Mở trang 03 Tổng kết — Tổng kết học phần"
             >
               <div class="sheet-float sheet-float-c">
                 <figure class="mini-polaroid fan-polaroid fan-polaroid-right">
@@ -327,6 +433,7 @@
                     <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
                     <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
                   </svg>
+                  <div class="sheet-part-badge badge-pink">03 · TỔNG KẾT</div>
                   <div class="mini-polaroid-photo">
                     <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
                       <defs>
@@ -372,25 +479,19 @@
                       <path d="M148 32 L152.5 42 L163 43.3 L155.2 50.6 L157.2 61 L148 55.8 L138.8 61 L140.8 50.6 L133 43.3 L143.5 42 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.7" stroke-linejoin="round" />
                       <path d="M102 36 L104.5 42 L110.5 44.5 L104.5 47 L102 53 L99.5 47 L93.5 44.5 L99.5 42 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.3" />
                     </svg>
-                    <span class="polaroid-hover-pill" aria-hidden="true">Xem tổng kết &rarr;</span>
                   </div>
-                  <figcaption class="mini-polaroid-caption">Tổng kết học phần</figcaption>
+                  <figcaption class="fan-polaroid-foot">
+                    <span class="fan-polaroid-title">TỔNG KẾT HỌC PHẦN</span>
+                    <span class="fan-mini-cta cta-pink">Xem tổng kết &rarr;</span>
+                  </figcaption>
                 </figure>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Nút gợi ý mở thư / chọn tờ giấy -->
+        <!-- Gợi ý nhỏ gọn sau khi đã mở phong bì (không hiện nút rời bên dưới khi phong bì đang đóng) -->
         <div class="envelope-controls">
-          <button type="button" class="btn btn-honey envelope-open-btn" id="openEnvelopeBtn">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-              <rect x="2" y="5" width="20" height="14" rx="3"></rect>
-              <path d="M3 7l9 6 9-6"></path>
-            </svg>
-            <span>Bấm để mở thư</span>
-          </button>
-
           <div class="envelope-opened-hint" id="envelopeOpenedHint" hidden>
             <span class="opened-hint-text">Chọn một tờ giấy ở trên để mở trang tương ứng</span>
             <button type="button" class="btn-reseal" id="resealEnvelopeBtn">Gấp lại phong bì</button>
@@ -1384,15 +1485,13 @@
     </div>
   </div>
 
-  <!-- Lớp tờ giấy trải rộng ra toàn màn hình khi bấm chọn 1 trong 3 tờ giấy từ phong bì (ẩn khi in PDF) -->
-  <div class="letter-zoom-overlay" id="letterZoomOverlay" aria-hidden="true">
-    <div class="letter-zoom-sheet" id="letterZoomSheet">
-      <div class="letter-zoom-inner">
-        <p class="card-kicker">Digital Portfolio · VNU-USSH</p>
-        <p class="letter-zoom-name" id="letterZoomName">NGUYỄN THỊ CHÚC</p>
-        <div class="card-divider"></div>
-        <p class="letter-zoom-sub" id="letterZoomSub">01 / GIỚI THIỆU HỒ SƠ SINH VIÊN</p>
-      </div>
+  <!-- Hiệu ứng chuyển cảnh Lớp màn lụa pastel 2 tầng (Double-Layer Pastel Curtain Wipe · ẩn khi in PDF) -->
+  <div class="curtain-transition" id="curtainTransition" aria-hidden="true">
+    <div class="curtain-layer curtain-layer-back"></div>
+    <div class="curtain-layer curtain-layer-front"></div>
+    <div class="curtain-crest" id="curtainCrest">
+      <span class="curtain-crest-code">VNU1001 &#10022;</span>
+      <span class="curtain-crest-label" id="curtainCrestLabel">01 · GIỚI THIỆU</span>
     </div>
   </div>
 

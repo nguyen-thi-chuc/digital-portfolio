@@ -29,9 +29,9 @@
 
   const envelopeTheater = document.getElementById('envelopeTheater');
   const envelopeVessel = document.getElementById('envelopeVessel');
+  const sealBurstLayer = document.getElementById('sealBurstLayer');
   const letterFan = document.getElementById('letterFan');
   const fanSheets = Array.from(document.querySelectorAll('.fan-sheet'));
-  const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
   const envelopeOpenedHint = document.getElementById('envelopeOpenedHint');
   const resealEnvelopeBtn = document.getElementById('resealEnvelopeBtn');
 
@@ -57,10 +57,8 @@
   const catPupilLeft = document.getElementById('catPupilLeft');
   const catPupilRight = document.getElementById('catPupilRight');
 
-  const letterZoomOverlay = document.getElementById('letterZoomOverlay');
-  const letterZoomSheet = document.getElementById('letterZoomSheet');
-  const letterZoomName = document.getElementById('letterZoomName');
-  const letterZoomSub = document.getElementById('letterZoomSub');
+  const curtainTransition = document.getElementById('curtainTransition');
+  const curtainCrestLabel = document.getElementById('curtainCrestLabel');
   const dotGridCanvas = document.getElementById('dotGridCanvas');
   const floatingDoodles = Array.from(document.querySelectorAll('.bg-doodle'));
   const cursorCanvas = document.getElementById('cursorSparkleCanvas');
@@ -546,12 +544,73 @@
     });
   }
 
+  const VIEW_LABELS = {
+    hero: 'TRANG BÌA · BỨC THƯ',
+    'gioi-thieu': '01 · GIỚI THIỆU',
+    'du-an': '02 · DỰ ÁN (06)',
+    'tong-ket': '03 · TỔNG KẾT'
+  };
+
+  function spawnWaxSealBurst() {
+    if (!sealBurstLayer || prefersReducedMotion) return;
+    sealBurstLayer.innerHTML = '';
+    const colors = ['#FFD273', '#FEE686', '#F67BB5', '#FEC5E6', '#BFAEE3', '#9A82E5', '#FFFFFF'];
+    const total = 24;
+
+    for (let i = 0; i < total; i += 1) {
+      const spark = document.createElement('span');
+      spark.className = 'seal-spark';
+      const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.28;
+      const dist = 54 + Math.random() * 88;
+      const sx = Math.cos(angle) * dist;
+      const sy = Math.sin(angle) * dist - 14;
+      const size = i % 3 === 0 ? 15 + Math.random() * 5 : 9 + Math.random() * 6;
+      const color = colors[i % colors.length];
+      const dur = (0.58 + Math.random() * 0.32).toFixed(2) + 's';
+      const rot = Math.round((Math.random() - 0.5) * 280) + 'deg';
+
+      spark.style.setProperty('--sx', sx.toFixed(1) + 'px');
+      spark.style.setProperty('--sy', sy.toFixed(1) + 'px');
+      spark.style.setProperty('--sz', size.toFixed(1) + 'px');
+      spark.style.setProperty('--dur', dur);
+      spark.style.setProperty('--sr', rot);
+
+      if (i % 4 === 0) {
+        spark.innerHTML =
+          '<svg viewBox="0 0 16 16" width="100%" height="100%" fill="none"><circle cx="8" cy="8" r="5.5" fill="' +
+          color +
+          '" /></svg>';
+      } else {
+        spark.innerHTML =
+          '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none"><path d="M12 1 C13.2 8.2 15.8 10.8 23 12 C15.8 13.2 13.2 15.8 12 23 C10.8 15.8 8.2 13.2 1 12 C8.2 10.8 10.8 8.2 12 1 Z" fill="' +
+          color +
+          '" stroke="rgba(37,32,56,0.18)" stroke-width="0.9" /></svg>';
+      }
+
+      sealBurstLayer.appendChild(spark);
+    }
+
+    scheduleEnvelopeTimer(function () {
+      if (sealBurstLayer) sealBurstLayer.innerHTML = '';
+    }, 950);
+  }
+
   function resetEnvelopeToClosed() {
     clearTimerList(envelopeTimers);
     if (!envelopeTheater) return;
 
     envelopeTheater.setAttribute('data-state', 'closed');
-    envelopeTheater.classList.remove('is-flap-behind', 'is-sheets-flying');
+    envelopeTheater.classList.remove(
+      'is-anticipation',
+      'is-seal-popped',
+      'is-flap-open',
+      'is-flap-behind',
+      'is-sheets-fanned'
+    );
+
+    if (sealBurstLayer) {
+      sealBurstLayer.innerHTML = '';
+    }
 
     fanSheets.forEach(function (sheet) {
       sheet.classList.remove('is-dimmed', 'is-picked');
@@ -566,18 +625,8 @@
     if (envelopeVessel) {
       envelopeVessel.setAttribute('tabindex', '0');
     }
-    if (openEnvelopeBtn) {
-      openEnvelopeBtn.hidden = false;
-    }
     if (envelopeOpenedHint) {
       envelopeOpenedHint.hidden = true;
-    }
-    if (letterZoomOverlay) {
-      letterZoomOverlay.classList.remove('is-active');
-    }
-    if (letterZoomSheet) {
-      letterZoomSheet.className = 'letter-zoom-sheet';
-      letterZoomSheet.removeAttribute('style');
     }
   }
 
@@ -585,9 +634,8 @@
     if (!envelopeVessel || fanSheets.length === 0) return;
     const envRect = envelopeVessel.getBoundingClientRect();
     const envMouthX = envRect.left + envRect.width / 2;
-    const envMouthY = envRect.top + envRect.height * 0.44;
+    const envMouthY = envRect.top + envRect.height * 0.42;
 
-    // Đo chính xác khoảng cách từ vị trí đích của từng tờ giấy về khe mở phong bì
     fanSheets.forEach(function (sheet) {
       const prevTransition = sheet.style.transition;
       const prevTransform = sheet.style.transform;
@@ -611,19 +659,11 @@
 
     clearTimerList(envelopeTimers);
 
-    if (openEnvelopeBtn) openEnvelopeBtn.hidden = true;
     if (envelopeVessel) envelopeVessel.setAttribute('tabindex', '-1');
 
-    // Nhịp 1 (0s -> 0.4s): Con dấu sáp bật mờ, nắp phong bì lật ngược 3D (-180deg)
-    envelopeTheater.setAttribute('data-state', 'opening');
-    triggerCatHop(true);
-
-    // Đo tọa độ gốc tại khe phong bì sau khi theater đã nhận chiều cao mở rộng (đặc biệt trên iPad/Mobile)
-    computeSheetOriginsFromEnvelope();
-
     if (prefersReducedMotion) {
-      envelopeTheater.classList.add('is-flap-behind', 'is-sheets-flying');
       envelopeTheater.setAttribute('data-state', 'opened');
+      envelopeTheater.classList.add('is-seal-popped', 'is-flap-open', 'is-flap-behind', 'is-sheets-fanned');
       if (letterFan) letterFan.setAttribute('aria-hidden', 'false');
       fanSheets.forEach(function (sheet) {
         sheet.setAttribute('tabindex', '0');
@@ -632,39 +672,48 @@
       return;
     }
 
-    // Khi nắp lật qua góc 90deg (~210ms): đưa nắp ra sau khe giấy để 3 tờ bay ra phía trước thật
+    // Nhịp 1 (0s -> 0.25s): Phong bì nhún nhẹ tạo đà + dấu sáp bật tung chùm sao vàng – hồng – tím
+    envelopeTheater.setAttribute('data-state', 'opening');
+    envelopeTheater.classList.add('is-anticipation', 'is-seal-popped');
+    spawnWaxSealBurst();
+    triggerCatHop(true);
+
+    // Đo tọa độ gốc tại miệng phong bì sau khi theater nhận chiều cao mở rộng trên mọi thiết bị
+    computeSheetOriginsFromEnvelope();
+
+    // Nhịp 2 (0.20s -> 0.75s): Nắp phong bì lật mở 3D ngược 180° lên trên để lộ mặt lót chấm bi/sọc
+    scheduleEnvelopeTimer(function () {
+      envelopeTheater.classList.remove('is-anticipation');
+      envelopeTheater.classList.add('is-flap-open');
+    }, 200);
+
+    // Khi nắp vừa qua góc 90° (~0.46s): đưa nắp ra sau khe để 3 tờ giấy trồi ra phía trước
     scheduleEnvelopeTimer(function () {
       envelopeTheater.classList.add('is-flap-behind');
-    }, 210);
+    }, 460);
 
-    // Nhịp 2 (0.25s -> 1.0s): 3 tờ giấy lần lượt trồi lên & bay tỏa ra trước màn hình
+    // Nhịp 3 (0.55s -> 1.30s): 3 tờ giấy trồi cao khỏi khe và bung xòe ra 3 hướng kiểu xòe thư đàn hồi
     scheduleEnvelopeTimer(function () {
-      envelopeTheater.classList.add('is-sheets-flying');
+      envelopeTheater.classList.add('is-sheets-fanned');
       if (letterFan) letterFan.setAttribute('aria-hidden', 'false');
-    }, 250);
+    }, 550);
 
-    // Ổn định hoàn toàn (~980ms): kích hoạt nổi bồng bềnh nhẹ, hover phát sáng & cho phép bấm chọn
+    // Ổn định hoàn toàn (~1.30s): mở khóa hover phát sáng & bấm chọn từng tờ giấy
     scheduleEnvelopeTimer(function () {
       envelopeTheater.setAttribute('data-state', 'opened');
       fanSheets.forEach(function (sheet) {
         sheet.setAttribute('tabindex', '0');
       });
       if (envelopeOpenedHint) envelopeOpenedHint.hidden = false;
-    }, 960);
+    }, 1300);
   }
 
-  function showViewImmediate(targetViewName, enterClass) {
+  function showViewImmediate(targetViewName, animateCurtainReveal) {
     const nextEl = viewsByName[targetViewName];
     if (!nextEl) return;
 
     pageViews.forEach(function (v) {
-      v.classList.remove(
-        'is-active',
-        'is-leaving',
-        'is-entering-next',
-        'is-entering-prev',
-        'is-entering-sheet'
-      );
+      v.classList.remove('is-active', 'is-entering-curtain');
     });
 
     if (targetViewName === 'hero') {
@@ -672,11 +721,11 @@
     }
 
     nextEl.classList.add('is-active');
-    if (enterClass && !prefersReducedMotion) {
-      nextEl.classList.add(enterClass);
+    if (animateCurtainReveal && !prefersReducedMotion) {
+      nextEl.classList.add('is-entering-curtain');
       scheduleViewTimer(function () {
-        nextEl.classList.remove(enterClass);
-      }, 460);
+        nextEl.classList.remove('is-entering-curtain');
+      }, 520);
     }
 
     currentViewName = targetViewName;
@@ -688,6 +737,43 @@
     if (targetViewName !== 'hero') {
       animateViewEntranceItems(nextEl);
     }
+  }
+
+  function runCurtainTransition(targetViewName) {
+    if (!viewsByName[targetViewName]) return;
+    clearTimerList(viewTimers);
+
+    const fromIdx = VIEW_ORDER.indexOf(currentViewName);
+    const toIdx = VIEW_ORDER.indexOf(targetViewName);
+    const dirClass = toIdx >= fromIdx ? 'dir-ltr' : 'dir-rtl';
+
+    if (prefersReducedMotion || !curtainTransition) {
+      showViewImmediate(targetViewName, false);
+      isViewTransitioning = false;
+      triggerCatHop(true);
+      return;
+    }
+
+    isViewTransitioning = true;
+    if (curtainCrestLabel) {
+      curtainCrestLabel.textContent = VIEW_LABELS[targetViewName] || 'DIGITAL PORTFOLIO';
+    }
+
+    curtainTransition.classList.remove('is-running', 'dir-ltr', 'dir-rtl');
+    void curtainTransition.offsetWidth;
+    curtainTransition.classList.add('is-running', dirClass);
+    triggerCatHop(true);
+
+    // Đúng điểm màn lụa phủ kín màn hình (~310ms): đổi sang trang đích & cuộn lên đầu trang
+    scheduleViewTimer(function () {
+      showViewImmediate(targetViewName, true);
+    }, 310);
+
+    // Khi 2 lớp màn lụa rút gọn hết (~720ms): dọn sạch trạng thái
+    scheduleViewTimer(function () {
+      curtainTransition.classList.remove('is-running', 'dir-ltr', 'dir-rtl');
+      isViewTransitioning = false;
+    }, 730);
   }
 
   function switchView(targetViewName) {
@@ -703,28 +789,7 @@
       return;
     }
 
-    clearTimerList(viewTimers);
-    isViewTransitioning = true;
-
-    const currentEl = viewsByName[currentViewName];
-    const fromIdx = VIEW_ORDER.indexOf(currentViewName);
-    const toIdx = VIEW_ORDER.indexOf(targetViewName);
-    const enterClass = toIdx >= fromIdx ? 'is-entering-next' : 'is-entering-prev';
-
-    if (prefersReducedMotion || !currentEl) {
-      showViewImmediate(targetViewName, null);
-      isViewTransitioning = false;
-      triggerCatHop(true);
-      return;
-    }
-
-    currentEl.classList.add('is-leaving');
-    triggerCatHop(true);
-
-    scheduleViewTimer(function () {
-      showViewImmediate(targetViewName, enterClass);
-      isViewTransitioning = false;
-    }, 185);
+    runCurtainTransition(targetViewName);
   }
 
   function openViewFromFanSheet(sheetEl) {
@@ -733,30 +798,10 @@
     const targetView = sheetEl.getAttribute('data-target-view');
     if (!targetView || !viewsByName[targetView]) return;
 
-    if (prefersReducedMotion || !letterZoomOverlay || !letterZoomSheet) {
-      showViewImmediate(targetView, 'is-entering-sheet');
-      triggerCatHop(true);
-      return;
-    }
-
     clearTimerList(envelopeTimers);
     clearTimerList(viewTimers);
     isViewTransitioning = true;
     envelopeTheater.setAttribute('data-state', 'expanding');
-
-    const rect = sheetEl.getBoundingClientRect();
-    const sheetTitle = sheetEl.getAttribute('data-sheet-title') || '';
-    if (letterZoomName) {
-      letterZoomName.textContent =
-        targetView === 'gioi-thieu'
-          ? 'NGUYỄN THỊ CHÚC'
-          : targetView === 'du-an'
-          ? '06 DỰ ÁN THỰC HÀNH'
-          : 'TỔNG KẾT HỌC PHẦN';
-    }
-    if (letterZoomSub) {
-      letterZoomSub.textContent = sheetTitle;
-    }
 
     fanSheets.forEach(function (other) {
       if (other === sheetEl) {
@@ -766,41 +811,13 @@
       }
     });
 
-    letterZoomSheet.className = 'letter-zoom-sheet';
-    letterZoomSheet.style.left = rect.left + 'px';
-    letterZoomSheet.style.top = rect.top + 'px';
-    letterZoomSheet.style.width = rect.width + 'px';
-    letterZoomSheet.style.height = rect.height + 'px';
-    letterZoomSheet.style.borderRadius = '12px';
-
-    letterZoomOverlay.classList.add('is-active');
-    void letterZoomSheet.offsetWidth;
-
-    // Tờ giấy phóng trải mượt ra toàn màn hình
-    letterZoomSheet.classList.add('phase-expand');
-    letterZoomSheet.style.left = '0px';
-    letterZoomSheet.style.top = '0px';
-    letterZoomSheet.style.width = '100vw';
-    letterZoomSheet.style.height = '100vh';
-    letterZoomSheet.style.borderRadius = '0px';
-    triggerCatHop(true);
-
-    // Chuyển sang trang đích ngay khi tờ giấy phủ kín màn hình rồi mờ dần êm ái
+    // Nhấc nhẹ tờ giấy được chọn (~160ms) rồi lướt màn lụa pastel 2 tầng vào đúng trang đích
     scheduleViewTimer(function () {
-      showViewImmediate(targetView, 'is-entering-sheet');
-      letterZoomSheet.classList.remove('phase-expand');
-      letterZoomSheet.classList.add('phase-fade');
-    }, 430);
-
-    scheduleViewTimer(function () {
-      letterZoomOverlay.classList.remove('is-active');
-      letterZoomSheet.className = 'letter-zoom-sheet';
-      letterZoomSheet.removeAttribute('style');
-      isViewTransitioning = false;
-    }, 760);
+      runCurtainTransition(targetView);
+    }, prefersReducedMotion ? 0 : 160);
   }
 
-  // Gắn sự kiện mở phong bì (bấm trực tiếp phong bì hoặc nút "Bấm để mở thư")
+  // Gắn sự kiện mở phong bì trực tiếp trên bức thư
   if (envelopeVessel) {
     envelopeVessel.addEventListener('click', function () {
       openEnvelopeSequence();
@@ -810,12 +827,6 @@
         event.preventDefault();
         openEnvelopeSequence();
       }
-    });
-  }
-
-  if (openEnvelopeBtn) {
-    openEnvelopeBtn.addEventListener('click', function () {
-      openEnvelopeSequence();
     });
   }
 
