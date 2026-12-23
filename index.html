@@ -72,7 +72,7 @@
        ===================================================================== -->
   <header class="site-header" id="siteHeader">
     <div class="container nav-container">
-      <a href="#top" class="brand" aria-label="Về đầu trang Digital Portfolio">
+      <a href="#hero" class="brand" id="brandHomeLink" data-view-target="hero" aria-label="Quay về Trang chủ phong bì thư">
         <span class="brand-mark">
           <img
             src="./assets/images/avatar.jpg?v=2"
@@ -90,13 +90,22 @@
 
       <nav class="main-nav" id="mainNav" aria-label="Điều hướng chính">
         <ul class="nav-list">
-          <li><a href="#gioi-thieu" class="nav-link active" data-section="gioi-thieu">GIỚI THIỆU</a></li>
           <li>
-            <a href="#du-an" class="nav-link" data-section="du-an">
+            <a href="#hero" class="nav-link nav-link-cover active" data-view-target="hero" title="Quay về trang bìa phong bì thư">
+              <svg class="icon nav-cover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                <path d="M3 6l9 7 9-7"></path>
+              </svg>
+              TRANG BÌA
+            </a>
+          </li>
+          <li><a href="#gioi-thieu" class="nav-link" data-view-target="gioi-thieu">GIỚI THIỆU</a></li>
+          <li>
+            <a href="#du-an" class="nav-link" data-view-target="du-an">
               DỰ ÁN <span class="nav-count">6</span>
             </a>
           </li>
-          <li><a href="#tong-ket" class="nav-link" data-section="tong-ket">TỔNG KẾT</a></li>
+          <li><a href="#tong-ket" class="nav-link" data-view-target="tong-ket">TỔNG KẾT</a></li>
         </ul>
 
         <!-- Nút Xuất PDF trong menu di động -->
@@ -134,68 +143,16 @@
         </button>
       </div>
     </div>
-
-    <!-- Thanh tiến độ đọc kiểu cuộn len hồng lăn & nhả sợi len sát mép dưới thanh điều hướng (ẩn khi in PDF) -->
-    <div class="scroll-progress" id="scrollProgress" aria-hidden="true">
-      <div class="scroll-progress-thread-clip" id="scrollProgressThreadClip">
-        <div class="scroll-progress-thread"></div>
-      </div>
-      <span class="scroll-progress-yarn" id="scrollProgressYarn">
-        <svg class="yarn-ball-svg" id="scrollProgressYarnSvg" viewBox="0 0 64 64" width="34" height="34" fill="none">
-          <defs>
-            <clipPath id="pinkYarnClip">
-              <circle cx="32" cy="32" r="29.5" />
-            </clipPath>
-          </defs>
-          <!-- Cuộn len tròn phẳng (flat vector) nhiều dải sợi xếp lớp đan chéo, không gắn đuôi để xoay tròn mượt -->
-          <g clip-path="url(#pinkYarnClip)" stroke="#A82662" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Nền tròn hồng tươi dịu & các sợi nền hai bên -->
-            <circle cx="32" cy="32" r="29.5" fill="#F676AD" stroke="none" />
-            <path d="M1 18 Q10 22 20 26 M0 24 Q10 28 20 31 M0 30 Q9 34 19 37 M1 36 Q10 40 19 43 M4 43 Q12 46 20 49 M39 14 Q51 17 63 22 M40 20 Q52 22 64 27 M41 26 Q53 28 64 33 M41 32 Q53 34 63 39 M40 38 Q52 40 62 45 M34 52 Q46 50 58 46 M38 57 Q49 55 59 51" />
-
-            <!-- Lớp 1: Dải sợi dọc uốn cong ở trung tâm phải -->
-            <path d="M24 18 Q36 16 44 12 Q51 28 47 44 Q37 46 26 42 Q30 29 24 18 Z" fill="#F884B6" />
-            <path d="M29 17 Q34 29 31 43 M34 16 Q40 29 37 44 M39 14 Q45 28 42 44" />
-
-            <!-- Lớp 2: Dải sợi chéo giữa thân -->
-            <path d="M21 27 Q33 34 45 43 L37 51 Q25 43 16 35 Z" fill="#F676AD" />
-            <path d="M20 30 Q31 37 43 45 M18 33 Q29 40 40 48" />
-
-            <!-- Lớp 3: Dải sợi chéo trên phải -->
-            <path d="M27 2 Q41 4 56 14 L50 22 Q36 14 23 19 Z" fill="#F98BBA" />
-            <path d="M26 7 Q39 9 53 17 M25 12 Q38 13 51 20" />
-
-            <!-- Lớp 4: Dải sợi cong ngang phía dưới phải (đè lên lớp 1 & 2) -->
-            <path d="M18 42 Q38 45 61 31 L63 42 Q41 56 19 52 Z" fill="#F884B6" />
-            <path d="M19 45.5 Q39 48.5 61.5 34.8 M19.5 49 Q40 52 62 38.5" />
-
-            <!-- Lớp 5: Dải sợi chéo góc dưới trái -->
-            <path d="M14 40 Q27 49 41 62 L29 64 Q18 55 10 46 Z" fill="#F676AD" />
-            <path d="M13 43.5 Q25 52.5 37 63 M11.5 47 Q22 55.5 32 63.5" />
-
-            <!-- Lớp 6: Dải sợi chính uốn cong dọc bên trái nổi bật nhất -->
-            <path d="M24 1 L37 2 Q22 25 22 63 L9 59 Q10 24 24 1 Z" fill="#FA92BF" />
-            <path d="M28 1.5 Q14 25 13.5 60.5 M32.5 1.8 Q18 25 17.8 62" />
-          </g>
-          <!-- Đường viền tròn mảnh gọn sạch -->
-          <circle cx="32" cy="32" r="29.5" stroke="#A82662" stroke-width="1.35" />
-        </svg>
-      </span>
-    </div>
   </header>
 
-  <main>
+  <main class="views-stage" id="viewsStage">
     <!-- ===================================================================
-         PHẦN 1: HERO SECTION (NỀN SÁNG CHUYỂN SẮC #FFFDF9 → #F5F2FC)
-         - Quầng sáng mờ dịu của #BFAEE3, #FEC5E6 và #FEE686 ở hậu cảnh
-         - Cụm thị giác trung tâm TƯƠNG TÁC: Phong bì thư (#FEC5E6 & #DEB5D7)
-           + 2 khung Polaroid nghiêng nhẹ:
-             · Bồng bềnh lệch pha khi đứng yên (floatSlow)
-             · Parallax 3D theo chuột (data-depth = độ sâu từng lớp)
-             · Hover: Polaroid xoay thẳng & phóng to, thiệp trượt lên khỏi phong bì
-             · Bấm: cuộn mượt tới phần ghi trong data-scroll-target
+         MÀN HÌNH 0: TRANG CHỦ — PHONG BÌ THƯ NIÊM PHONG & 3 TỜ GIẤY BAY RA 3D
+         - Ban đầu chỉ hiển thị duy nhất phong bì thư đóng kín có con dấu sáp 'C'
+         - Bấm mở thư: Nắp lật 3D (-180deg) -> 3 tờ giấy bay tỏa ra trước màn hình
+         - Bấm từng tờ giấy: Mở đúng trang nội dung tương ứng (Giới thiệu / Dự án / Tổng kết)
          =================================================================== -->
-    <section id="hero" class="section section-hero">
+    <section id="hero" class="section section-hero page-view is-active" data-view="hero">
       <div class="container hero-shell">
         <div class="hero-masthead">
           <div class="masthead-bar" aria-hidden="true">
@@ -213,8 +170,8 @@
           </p>
         </div>
 
-        <!-- Cụm thị giác trung tâm: Envelope & Polaroid Collage (tương tác) -->
-        <div class="hero-collage" id="heroCollage">
+        <!-- Sân khấu tương tác: Phong bì thư đóng kín -> Mở nắp 3D -> 3 tờ giấy bay tỏa ra -->
+        <div class="envelope-theater" id="envelopeTheater" data-state="closed">
           <!-- Sticker trang trí pastel: Ngôi sao 4 cánh & Trái tim -->
           <svg class="collage-sticker sticker-star-tl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
             <path d="M24 3 C25.5 16 32 22.5 45 24 C32 25.5 25.5 32 24 45 C22.5 32 16 25.5 3 24 C16 22.5 22.5 16 24 3 Z" fill="#FEE686" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
@@ -229,222 +186,225 @@
             <path d="M19 32 C19 32 5 23.2 5 13.5 C5 9 8.5 6 12.6 6 C15.3 6 17.7 7.5 19 9.7 C20.3 7.5 22.7 6 25.4 6 C29.5 6 33 9 33 13.5 C33 23.2 19 32 19 32 Z" fill="#FFD273" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
           </svg>
 
-          <!-- POLAROID TRÁI: 06 Dự án thực hành — bấm để chuyển tới phần 02 / DỰ ÁN -->
+          <!-- CHIẾC PHONG BÌ ĐÓNG KÍN Ở TRUNG TÂM (có nắp lật 3D & con dấu sáp 'C') -->
           <div
-            class="collage-item collage-left"
-            data-depth="20"
-            data-scroll-target="#du-an"
-            role="link"
+            class="envelope-vessel"
+            id="envelopeVessel"
+            role="button"
             tabindex="0"
-            aria-label="Polaroid 06 Dự án thực hành — chuyển tới phần 02 Dự án"
-            title="Bấm để xem 06 Dự án thực hành"
+            aria-label="Phong bì thư Digital Portfolio — Bấm để mở thư"
+            title="Bấm để mở thư"
           >
-            <div class="float-wrap float-a">
-              <figure class="mini-polaroid polaroid-left">
-                <span class="washi-tape washi-left" aria-hidden="true"></span>
-                <svg class="paperclip-svg paperclip-mini" viewBox="0 0 36 74" fill="none" aria-hidden="true">
-                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
-                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
-                </svg>
-                <div class="mini-polaroid-photo">
-                  <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="pLeftBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#F1ECFC" />
-                        <stop offset="55%" stop-color="#FFF5FA" />
-                        <stop offset="100%" stop-color="#FFF4D4" />
-                      </linearGradient>
-                    </defs>
-                    <rect width="200" height="200" fill="url(#pLeftBg)" />
-                    <!-- Vòng trang trí nền & chấm sổ tay -->
-                    <circle cx="164" cy="36" r="34" fill="#FEE686" opacity="0.72" />
-                    <circle cx="30" cy="166" r="30" fill="#BFAEE3" opacity="0.45" />
-                    <circle cx="32" cy="32" r="2.2" fill="#252038" opacity="0.18" />
-                    <circle cx="48" cy="32" r="2.2" fill="#252038" opacity="0.18" />
-                    <circle cx="32" cy="48" r="2.2" fill="#252038" opacity="0.18" />
+            <div class="env-back" aria-hidden="true"></div>
+            <div class="env-inner-peek" aria-hidden="true"></div>
 
-                    <!-- Thư mục pastel lớp sau -->
-                    <path d="M22 68 C22 62 27 58 33 58 H74 L84 68 H144 C150 68 154 72 154 78 V146 C154 152 150 156 144 156 H32 C26 156 22 152 22 146 V68 Z" fill="#BFAEE3" stroke="#252038" stroke-width="2.2" stroke-linejoin="round" />
-
-                    <!-- Tệp PDF trắng xếp lớp giữa -->
-                    <rect x="44" y="42" width="84" height="100" rx="8" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
-                    <rect x="54" y="54" width="32" height="13" rx="4" fill="#FEC5E6" stroke="#252038" stroke-width="1.3" />
-                    <text x="70" y="63.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#252038">PDF</text>
-                    <line x1="54" y1="78" x2="116" y2="78" stroke="#252038" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
-                    <line x1="54" y1="89" x2="108" y2="89" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.38" />
-                    <line x1="54" y1="100" x2="96" y2="100" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.38" />
-
-                    <!-- Màn hình / bảng biểu mini phía trước -->
-                    <rect x="74" y="96" width="102" height="72" rx="10" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
-                    <rect x="74" y="96" width="102" height="18" rx="10" fill="#FEC5E6" />
-                    <line x1="74" y1="114" x2="176" y2="114" stroke="#252038" stroke-width="1.8" />
-                    <circle cx="86" cy="105" r="2.6" fill="#FFFFFF" stroke="#252038" stroke-width="1.1" />
-                    <circle cx="96" cy="105" r="2.6" fill="#FEE686" stroke="#252038" stroke-width="1.1" />
-                    <circle cx="106" cy="105" r="2.6" fill="#A4ECDA" stroke="#252038" stroke-width="1.1" />
-                    <!-- Các ô bảng biểu pastel bên trong -->
-                    <rect x="85" y="123" width="36" height="16" rx="4" fill="#EFEAFA" stroke="#BFAEE3" stroke-width="1.2" />
-                    <rect x="127" y="123" width="38" height="16" rx="4" fill="#FFF3CA" stroke="#FFD273" stroke-width="1.2" />
-                    <rect x="85" y="144" width="80" height="14" rx="4" fill="#E3FAF3" stroke="#A4ECDA" stroke-width="1.2" />
-
-                    <!-- Huy hiệu tròn số 06 nổi bật -->
-                    <circle cx="152" cy="48" r="23" fill="#FFD273" stroke="#252038" stroke-width="2.2" />
-                    <circle cx="152" cy="48" r="17" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 2.5" />
-                    <text x="152" y="54" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="18" font-weight="800" fill="#252038">06</text>
-
-                    <!-- Ngôi sao AI sparkle -->
-                    <path d="M36 116 L39.5 125 L48.5 128.5 L39.5 132 L36 141 L32.5 132 L23.5 128.5 L32.5 125 Z" fill="#FEE686" stroke="#252038" stroke-width="1.6" stroke-linejoin="round" />
-                    <path d="M168 82 L170 86.5 L174.5 88.5 L170 90.5 L168 95 L166 90.5 L161.5 88.5 L166 86.5 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.2" />
-                  </svg>
-                  <span class="polaroid-hover-pill" aria-hidden="true">Khám phá 6 bài &rarr;</span>
-                </div>
-                <figcaption class="mini-polaroid-caption">06 Dự án thực hành</figcaption>
-              </figure>
+            <!-- Túi trước phong bì: cánh bên #DEB5D7, nếp gấp trước #FEC5E6 -->
+            <div class="env-pocket" aria-hidden="true">
+              <svg class="env-pocket-svg" viewBox="0 0 420 244" preserveAspectRatio="none" fill="none">
+                <polygon points="0,0 210,136 0,244" fill="#DEB5D7" />
+                <polygon points="420,0 210,136 420,244" fill="#DEB5D7" />
+                <polygon points="0,244 210,114 420,244" fill="#FEC5E6" />
+                <polyline points="0,0 210,136 420,0" stroke="rgba(37,32,56,0.12)" stroke-width="1.6" />
+                <polyline points="0,244 210,114 420,244" stroke="rgba(37,32,56,0.14)" stroke-width="1.6" />
+              </svg>
             </div>
+
+            <!-- Nắp gập 3D: khi đóng gập xuống trước túi, khi mở xoay ngược -180deg lên trên -->
+            <div class="env-flap-3d" id="envelopeFlap3d" aria-hidden="true">
+              <div class="env-flap-face env-flap-front"></div>
+              <div class="env-flap-face env-flap-back"></div>
+            </div>
+
+            <!-- Con dấu sáp vàng chữ C niêm phong ở giữa nắp gập -->
+            <span class="env-wax-seal" id="envelopeWaxSeal" aria-hidden="true">C</span>
           </div>
 
-          <!-- LÁ THƯ Ở GIỮA: bấm sẽ mở nắp & rút thiệp lên rồi chuyển tới 01 / GIỚI THIỆU -->
-          <div
-            class="collage-item collage-center"
-            data-depth="10"
-            data-scroll-target="#gioi-thieu"
-            data-envelope-trigger="true"
-            role="link"
-            tabindex="0"
-            aria-label="Lá thư hồ sơ sinh viên Nguyễn Thị Chúc — bấm để mở thư và xem phần Giới thiệu"
-            title="Bấm để mở thư và xem phần Giới thiệu"
-          >
-            <div class="float-wrap float-b">
-              <div class="envelope-stage" id="heroEnvelopeStage">
-                <div class="envelope-flap" aria-hidden="true"></div>
-                <div class="envelope-back" aria-hidden="true"></div>
+          <!-- 3 TỜ GIẤY NẰM TRONG LÒNG PHONG BÌ -> BAY TỎA RA PHÍA TRƯỚC KHI MỞ THƯ -->
+          <div class="letter-fan" id="letterFan" aria-hidden="true">
+            <!-- TỜ BÊN TRÁI: 06 Dự án thực hành -->
+            <div
+              class="fan-sheet fan-sheet-left"
+              data-target-view="du-an"
+              data-sheet-title="02 / DỰ ÁN HỌC TẬP — 6 BÀI TẬP THÀNH PHẦN"
+              role="button"
+              tabindex="-1"
+              aria-label="Mở trang 02 — 06 Dự án thực hành"
+            >
+              <div class="sheet-float sheet-float-a">
+                <figure class="mini-polaroid fan-polaroid fan-polaroid-left">
+                  <span class="washi-tape washi-left" aria-hidden="true"></span>
+                  <svg class="paperclip-svg paperclip-mini" viewBox="0 0 36 74" fill="none" aria-hidden="true">
+                    <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
+                    <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                  <div class="mini-polaroid-photo">
+                    <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="pLeftBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#F1ECFC" />
+                          <stop offset="55%" stop-color="#FFF5FA" />
+                          <stop offset="100%" stop-color="#FFF4D4" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="200" height="200" fill="url(#pLeftBg)" />
+                      <circle cx="164" cy="36" r="34" fill="#FEE686" opacity="0.72" />
+                      <circle cx="30" cy="166" r="30" fill="#BFAEE3" opacity="0.45" />
+                      <circle cx="32" cy="32" r="2.2" fill="#252038" opacity="0.18" />
+                      <circle cx="48" cy="32" r="2.2" fill="#252038" opacity="0.18" />
+                      <circle cx="32" cy="48" r="2.2" fill="#252038" opacity="0.18" />
 
-                <!-- Tấm thiệp trắng ghi thông tin sinh viên -->
-                <div class="envelope-card">
-                  <div class="envelope-card-inner">
+                      <path d="M22 68 C22 62 27 58 33 58 H74 L84 68 H144 C150 68 154 72 154 78 V146 C154 152 150 156 144 156 H32 C26 156 22 152 22 146 V68 Z" fill="#BFAEE3" stroke="#252038" stroke-width="2.2" stroke-linejoin="round" />
+
+                      <rect x="44" y="42" width="84" height="100" rx="8" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
+                      <rect x="54" y="54" width="32" height="13" rx="4" fill="#FEC5E6" stroke="#252038" stroke-width="1.3" />
+                      <text x="70" y="63.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#252038">PDF</text>
+                      <line x1="54" y1="78" x2="116" y2="78" stroke="#252038" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+                      <line x1="54" y1="89" x2="108" y2="89" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.38" />
+                      <line x1="54" y1="100" x2="96" y2="100" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.38" />
+
+                      <rect x="74" y="96" width="102" height="72" rx="10" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" />
+                      <rect x="74" y="96" width="102" height="18" rx="10" fill="#FEC5E6" />
+                      <line x1="74" y1="114" x2="176" y2="114" stroke="#252038" stroke-width="1.8" />
+                      <circle cx="86" cy="105" r="2.6" fill="#FFFFFF" stroke="#252038" stroke-width="1.1" />
+                      <circle cx="96" cy="105" r="2.6" fill="#FEE686" stroke="#252038" stroke-width="1.1" />
+                      <circle cx="106" cy="105" r="2.6" fill="#A4ECDA" stroke="#252038" stroke-width="1.1" />
+                      <rect x="85" y="123" width="36" height="16" rx="4" fill="#EFEAFA" stroke="#BFAEE3" stroke-width="1.2" />
+                      <rect x="127" y="123" width="38" height="16" rx="4" fill="#FFF3CA" stroke="#FFD273" stroke-width="1.2" />
+                      <rect x="85" y="144" width="80" height="14" rx="4" fill="#E3FAF3" stroke="#A4ECDA" stroke-width="1.2" />
+
+                      <circle cx="152" cy="48" r="23" fill="#FFD273" stroke="#252038" stroke-width="2.2" />
+                      <circle cx="152" cy="48" r="17" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 2.5" />
+                      <text x="152" y="54" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="18" font-weight="800" fill="#252038">06</text>
+
+                      <path d="M36 116 L39.5 125 L48.5 128.5 L39.5 132 L36 141 L32.5 132 L23.5 128.5 L32.5 125 Z" fill="#FEE686" stroke="#252038" stroke-width="1.6" stroke-linejoin="round" />
+                      <path d="M168 82 L170 86.5 L174.5 88.5 L170 90.5 L168 95 L166 90.5 L161.5 88.5 L166 86.5 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.2" />
+                    </svg>
+                    <span class="polaroid-hover-pill" aria-hidden="true">Khám phá 6 bài &rarr;</span>
+                  </div>
+                  <figcaption class="mini-polaroid-caption">06 Dự án thực hành</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <!-- TỜ Ở GIỮA (TO NHẤT, NỔI BẬT NHẤT): Hồ sơ sinh viên -->
+            <div
+              class="fan-sheet fan-sheet-center"
+              data-target-view="gioi-thieu"
+              data-sheet-title="01 / GIỚI THIỆU HỒ SƠ SINH VIÊN"
+              role="button"
+              tabindex="-1"
+              aria-label="Mở trang 01 — Hồ sơ sinh viên Nguyễn Thị Chúc"
+            >
+              <div class="sheet-float sheet-float-b">
+                <div class="fan-profile-sheet">
+                  <span class="washi-tape washi-dots washi-sheet-center" aria-hidden="true"></span>
+                  <div class="fan-profile-inner">
                     <p class="card-kicker">Hồ sơ học tập · VNU-USSH</p>
                     <h2 class="card-student-name">NGUYỄN THỊ CHÚC</h2>
                     <div class="card-divider" aria-hidden="true"></div>
                     <p class="card-msv">MSV: <span>25031436</span></p>
                     <p class="card-class">LỚP K70 QLTT.B · QUẢN LÝ THÔNG TIN</p>
                     <span class="card-year">2026</span>
+                    <span class="sheet-cta-pill">Mở hồ sơ sinh viên &rarr;</span>
                   </div>
-                </div>
-
-                <!-- Túi trước phong bì: cánh bên #DEB5D7, nếp gấp trước #FEC5E6 -->
-                <div class="envelope-pocket" aria-hidden="true">
-                  <svg class="envelope-pocket-svg" viewBox="0 0 420 210" preserveAspectRatio="none" fill="none">
-                    <polygon points="0,0 210,118 0,210" fill="#DEB5D7" />
-                    <polygon points="420,0 210,118 420,210" fill="#DEB5D7" />
-                    <polygon points="0,210 210,96 420,210" fill="#FEC5E6" />
-                    <polyline points="0,0 210,118 420,0" stroke="rgba(37,32,56,0.12)" stroke-width="1.5" />
-                    <polyline points="0,210 210,96 420,210" stroke="rgba(37,32,56,0.14)" stroke-width="1.5" />
-                  </svg>
-                  <span class="envelope-mini-seal">C</span>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- POLAROID PHẢI: Tổng kết học phần — bấm để chuyển tới phần 03 / TỔNG KẾT -->
-          <div
-            class="collage-item collage-right"
-            data-depth="26"
-            data-scroll-target="#tong-ket"
-            role="link"
-            tabindex="0"
-            aria-label="Polaroid Tổng kết học phần — chuyển tới phần 03 Tổng kết"
-            title="Bấm để xem Tổng kết học phần"
-          >
-            <div class="float-wrap float-c">
-              <figure class="mini-polaroid polaroid-right">
-                <span class="washi-tape washi-right" aria-hidden="true"></span>
-                <svg class="paperclip-svg paperclip-mini" viewBox="0 0 36 74" fill="none" aria-hidden="true">
-                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
-                  <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
-                </svg>
-                <div class="mini-polaroid-photo">
-                  <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="pRightBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#FFF6D8" />
-                        <stop offset="52%" stop-color="#FFF1F8" />
-                        <stop offset="100%" stop-color="#E7FBF4" />
-                      </linearGradient>
-                    </defs>
-                    <rect width="200" height="200" fill="url(#pRightBg)" />
-                    <!-- Quầng tròn mềm phía sau -->
-                    <circle cx="44" cy="48" r="30" fill="#FEC5E6" opacity="0.65" />
-                    <circle cx="164" cy="158" r="32" fill="#A4ECDA" opacity="0.65" />
-
-                    <!-- Bóng đèn ý tưởng rực rỡ góc trên trái -->
-                    <g transform="translate(24, 18)">
-                      <line x1="22" y1="2" x2="22" y2="8" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
-                      <line x1="5" y1="11" x2="9" y2="15" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
-                      <line x1="39" y1="11" x2="35" y2="15" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
-                      <path d="M22 12 C14 12 9 17.5 9 24.5 C9 29.2 12 32.8 15 36.2 V41 H29 V36.2 C32 32.8 35 29.2 35 24.5 C35 17.5 30 12 22 12 Z" fill="#FEE686" stroke="#252038" stroke-width="2" stroke-linejoin="round" />
-                      <rect x="16" y="41" width="12" height="5" rx="2" fill="#BFAEE3" stroke="#252038" stroke-width="1.6" />
-                      <path d="M18 24 Q22 20 26 24" stroke="#252038" stroke-width="1.6" stroke-linecap="round" />
-                    </g>
-
-                    <!-- Cuốn sổ tay tổng kết mở ra ở giữa -->
-                    <rect x="20" y="96" width="160" height="84" rx="10" fill="#DEB5D7" stroke="#252038" stroke-width="2.2" />
-                    <!-- Trang trái sổ tay -->
-                    <path d="M28 88 H98 V170 H28 C25 170 24 168 24 165 V92 C24 89 25 88 28 88 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
-                    <!-- Trang phải sổ tay -->
-                    <path d="M102 88 H172 C175 88 176 89 176 92 V165 C176 168 175 170 172 170 H102 V88 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
-                    <!-- Dải ruy-băng đánh dấu trang -->
-                    <path d="M95 88 H105 V124 L100 118 L95 124 V88 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.4" />
-
-                    <!-- Nội dung trang trái: ghi chú tổng kết -->
-                    <rect x="35" y="102" width="46" height="8" rx="4" fill="#BFAEE3" />
-                    <line x1="35" y1="120" x2="84" y2="120" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.5" />
-                    <line x1="35" y1="132" x2="80" y2="132" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.4" />
-                    <line x1="35" y1="144" x2="72" y2="144" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.4" />
-                    <circle cx="43" cy="157" r="4" fill="#FFD273" />
-                    <circle cx="56" cy="157" r="4" fill="#FEC5E6" />
-                    <circle cx="69" cy="157" r="4" fill="#A4ECDA" />
-
-                    <!-- Nội dung trang phải: biểu đồ tiến bộ đi lên -->
-                    <rect x="114" y="144" width="11" height="16" rx="3" fill="#BFAEE3" stroke="#252038" stroke-width="1.4" />
-                    <rect x="131" y="132" width="11" height="28" rx="3" fill="#FEC5E6" stroke="#252038" stroke-width="1.4" />
-                    <rect x="148" y="116" width="11" height="44" rx="3" fill="#A4ECDA" stroke="#252038" stroke-width="1.4" />
-                    <polyline points="116,134 134,121 154,104" stroke="#252038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                    <polyline points="146,104 154,104 154,112" stroke="#252038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-
-                    <!-- Cúp / Huy hiệu ngôi sao thành tựu nổi góc trên phải -->
-                    <circle cx="148" cy="48" r="24" fill="#FFD273" stroke="#252038" stroke-width="2.2" />
-                    <path d="M148 32 L152.5 42 L163 43.3 L155.2 50.6 L157.2 61 L148 55.8 L138.8 61 L140.8 50.6 L133 43.3 L143.5 42 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.7" stroke-linejoin="round" />
-                    <path d="M102 36 L104.5 42 L110.5 44.5 L104.5 47 L102 53 L99.5 47 L93.5 44.5 L99.5 42 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.3" />
+            <!-- TỜ BÊN PHẢI: Tổng kết học phần -->
+            <div
+              class="fan-sheet fan-sheet-right"
+              data-target-view="tong-ket"
+              data-sheet-title="03 / TỔNG KẾT QUÁ TRÌNH HỌC TẬP"
+              role="button"
+              tabindex="-1"
+              aria-label="Mở trang 03 — Tổng kết học phần"
+            >
+              <div class="sheet-float sheet-float-c">
+                <figure class="mini-polaroid fan-polaroid fan-polaroid-right">
+                  <span class="washi-tape washi-right" aria-hidden="true"></span>
+                  <svg class="paperclip-svg paperclip-mini" viewBox="0 0 36 74" fill="none" aria-hidden="true">
+                    <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
+                    <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
                   </svg>
-                  <span class="polaroid-hover-pill" aria-hidden="true">Xem tổng kết &rarr;</span>
-                </div>
-                <figcaption class="mini-polaroid-caption">Tổng kết học phần</figcaption>
-              </figure>
+                  <div class="mini-polaroid-photo">
+                    <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="pRightBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FFF6D8" />
+                          <stop offset="52%" stop-color="#FFF1F8" />
+                          <stop offset="100%" stop-color="#E7FBF4" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="200" height="200" fill="url(#pRightBg)" />
+                      <circle cx="44" cy="48" r="30" fill="#FEC5E6" opacity="0.65" />
+                      <circle cx="164" cy="158" r="32" fill="#A4ECDA" opacity="0.65" />
+
+                      <g transform="translate(24, 18)">
+                        <line x1="22" y1="2" x2="22" y2="8" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
+                        <line x1="5" y1="11" x2="9" y2="15" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
+                        <line x1="39" y1="11" x2="35" y2="15" stroke="#FFD273" stroke-width="2.2" stroke-linecap="round" />
+                        <path d="M22 12 C14 12 9 17.5 9 24.5 C9 29.2 12 32.8 15 36.2 V41 H29 V36.2 C32 32.8 35 29.2 35 24.5 C35 17.5 30 12 22 12 Z" fill="#FEE686" stroke="#252038" stroke-width="2" stroke-linejoin="round" />
+                        <rect x="16" y="41" width="12" height="5" rx="2" fill="#BFAEE3" stroke="#252038" stroke-width="1.6" />
+                        <path d="M18 24 Q22 20 26 24" stroke="#252038" stroke-width="1.6" stroke-linecap="round" />
+                      </g>
+
+                      <rect x="20" y="96" width="160" height="84" rx="10" fill="#DEB5D7" stroke="#252038" stroke-width="2.2" />
+                      <path d="M28 88 H98 V170 H28 C25 170 24 168 24 165 V92 C24 89 25 88 28 88 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
+                      <path d="M102 88 H172 C175 88 176 89 176 92 V165 C176 168 175 170 172 170 H102 V88 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2" />
+                      <path d="M95 88 H105 V124 L100 118 L95 124 V88 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.4" />
+
+                      <rect x="35" y="102" width="46" height="8" rx="4" fill="#BFAEE3" />
+                      <line x1="35" y1="120" x2="84" y2="120" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.5" />
+                      <line x1="35" y1="132" x2="80" y2="132" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.4" />
+                      <line x1="35" y1="144" x2="72" y2="144" stroke="#252038" stroke-width="2" stroke-linecap="round" opacity="0.4" />
+                      <circle cx="43" cy="157" r="4" fill="#FFD273" />
+                      <circle cx="56" cy="157" r="4" fill="#FEC5E6" />
+                      <circle cx="69" cy="157" r="4" fill="#A4ECDA" />
+
+                      <rect x="114" y="144" width="11" height="16" rx="3" fill="#BFAEE3" stroke="#252038" stroke-width="1.4" />
+                      <rect x="131" y="132" width="11" height="28" rx="3" fill="#FEC5E6" stroke="#252038" stroke-width="1.4" />
+                      <rect x="148" y="116" width="11" height="44" rx="3" fill="#A4ECDA" stroke="#252038" stroke-width="1.4" />
+                      <polyline points="116,134 134,121 154,104" stroke="#252038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <polyline points="146,104 154,104 154,112" stroke="#252038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+                      <circle cx="148" cy="48" r="24" fill="#FFD273" stroke="#252038" stroke-width="2.2" />
+                      <path d="M148 32 L152.5 42 L163 43.3 L155.2 50.6 L157.2 61 L148 55.8 L138.8 61 L140.8 50.6 L133 43.3 L143.5 42 Z" fill="#FFFFFF" stroke="#252038" stroke-width="1.7" stroke-linejoin="round" />
+                      <path d="M102 36 L104.5 42 L110.5 44.5 L104.5 47 L102 53 L99.5 47 L93.5 44.5 L99.5 42 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.3" />
+                    </svg>
+                    <span class="polaroid-hover-pill" aria-hidden="true">Xem tổng kết &rarr;</span>
+                  </div>
+                  <figcaption class="mini-polaroid-caption">Tổng kết học phần</figcaption>
+                </figure>
+              </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Nút gợi ý mở thư / chọn tờ giấy -->
+        <div class="envelope-controls">
+          <button type="button" class="btn btn-honey envelope-open-btn" id="openEnvelopeBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+              <path d="M3 7l9 6 9-6"></path>
+            </svg>
+            <span>Bấm để mở thư</span>
+          </button>
+
+          <div class="envelope-opened-hint" id="envelopeOpenedHint" hidden>
+            <span class="opened-hint-text">Chọn một tờ giấy ở trên để mở trang tương ứng</span>
+            <button type="button" class="btn-reseal" id="resealEnvelopeBtn">Gấp lại phong bì</button>
           </div>
         </div>
 
         <p class="hero-gratitude">Em xin chân thành cảm ơn sự hướng dẫn và giảng dạy của các thầy cô giảng viên!</p>
-
-        <div class="hero-cta-wrap">
-          <a href="#du-an" class="btn btn-hero-cta btn-explore">
-            <span>KHÁM PHÁ 6 BÀI DỰ ÁN</span>
-            <svg class="icon icon-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <polyline points="5 12 12 19 19 12"></polyline>
-            </svg>
-          </a>
-        </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         PHẦN 2: GIỚI THIỆU / HỒ SƠ SINH VIÊN (NỀN SÁNG #FCFBFE)
-         - Bố cục 2 cột bất đối xứng phân tách bởi đường kẻ mảnh kiểu tạp chí
-         - Cột phải: Ảnh đại diện dáng Polaroid trắng nghiêng nhẹ + kẹp giấy bạc
-           + con dấu sáp nổi 3D màu vàng #FFD273 / #FEE686 dập chữ VNU-USSH · 2026
+         MÀN HÌNH 1: TRANG 01 — GIỚI THIỆU / HỒ SƠ SINH VIÊN
          =================================================================== -->
-    <section id="gioi-thieu" class="section section-about">
+    <section id="gioi-thieu" class="section section-about page-view" data-view="gioi-thieu">
       <!-- Dấu bưu điện mờ trang trí góc phải phần Giới thiệu (ẩn khi in PDF) -->
       <div class="postmark-stamp postmark-about" aria-hidden="true">
         <svg viewBox="0 0 230 116" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -617,11 +577,9 @@
     </div>
 
     <!-- ===================================================================
-         PHẦN 3: DỰ ÁN HỌC TẬP — 6 BÀI TẬP THÀNH PHẦN (NỀN TÍM SƯƠNG #F7F4FC)
-         - Lưới gallery 3 cột x 2 hàng, thẻ trắng #FFFFFF viền mảnh #DEB5D7
-         - Bấm mở cửa sổ chi tiết (Modal) gồm 3 khung trống để tự điền sau
+         MÀN HÌNH 2: TRANG 02 — DỰ ÁN HỌC TẬP (6 BÀI TẬP THÀNH PHẦN)
          =================================================================== -->
-    <section id="du-an" class="section section-projects">
+    <section id="du-an" class="section section-projects page-view" data-view="du-an">
       <div class="container">
         <div class="section-header section-header-center">
           <div class="section-eyebrow">02 / DỰ ÁN HỌC TẬP</div>
@@ -1124,11 +1082,9 @@
     </div>
 
     <!-- ===================================================================
-         PHẦN 4: TỔNG KẾT (NỀN KEM BƠ #FFFDF8 PHỐI THẺ TRẮNG #FFFFFF)
-         - Bố cục 3 hàng ngang tối giản ngăn cách bởi đường kẻ mảnh:
-           Cột trái: Số thứ tự & tiêu đề viết hoa | Cột phải: Nội dung tổng kết
+         MÀN HÌNH 3: TRANG 03 — TỔNG KẾT HỌC PHẦN
          =================================================================== -->
-    <section id="tong-ket" class="section section-reflection">
+    <section id="tong-ket" class="section section-reflection page-view" data-view="tong-ket">
       <!-- Dấu bưu điện mờ trang trí góc phải phần Tổng kết (ẩn khi in PDF) -->
       <div class="postmark-stamp postmark-reflection" aria-hidden="true">
         <svg viewBox="0 0 230 116" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1254,7 +1210,8 @@
       </div>
       <div class="footer-actions print-hide">
         <button type="button" class="btn btn-honey btn-sm js-print-btn">XUẤT PDF</button>
-        <a href="#top" class="btn btn-soft-outline btn-sm">LÊN ĐẦU TRANG &uarr;</a>
+        <a href="#hero" class="btn btn-soft-outline btn-sm" data-view-target="hero">VỀ BỨC THƯ</a>
+        <a href="#top" class="btn btn-soft-outline btn-sm js-scroll-top">LÊN ĐẦU TRANG &uarr;</a>
       </div>
     </div>
   </footer>
@@ -1427,33 +1384,14 @@
     </div>
   </div>
 
-  <!-- Hiệu ứng máy bay giấy chuyển tab (ẩn khi in PDF) -->
-  <div class="tab-transition-overlay" id="tabTransitionOverlay" aria-hidden="true">
-    <div class="tab-transition-veil"></div>
-    <div class="tab-transition-flight">
-      <svg class="tab-plane-trail-svg" viewBox="0 0 420 90" fill="none">
-        <path d="M4 62 Q120 82 230 46 T412 24" stroke="#BFAEE3" stroke-width="2.4" stroke-dasharray="8 7" stroke-linecap="round" opacity="0.85" />
-        <path d="M48 70 Q150 86 250 54 T396 34" stroke="#FEC5E6" stroke-width="1.8" stroke-dasharray="5 9" stroke-linecap="round" opacity="0.7" />
-        <circle cx="322" cy="34" r="3" fill="#FFD273" />
-        <circle cx="256" cy="49" r="2.5" fill="#FEC5E6" />
-        <circle cx="176" cy="64" r="2" fill="#BFAEE3" />
-      </svg>
-      <svg class="tab-plane-svg" viewBox="0 0 64 64" fill="none">
-        <path d="M6 31 L58 10 L36 54 L28 36 L6 31 Z" fill="#FFFFFF" stroke="#252038" stroke-width="2.2" stroke-linejoin="round" />
-        <path d="M58 10 L28 36 L34 44 L58 10 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.8" stroke-linejoin="round" />
-        <path d="M28 36 L25 48 L34 44" fill="#FEC5E6" stroke="#252038" stroke-width="1.8" stroke-linejoin="round" />
-      </svg>
-    </div>
-  </div>
-
-  <!-- Lớp tờ giấy rút ra từ lá thư & phóng to phủ kín màn hình khi bấm phong bì (ẩn khi in PDF) -->
+  <!-- Lớp tờ giấy trải rộng ra toàn màn hình khi bấm chọn 1 trong 3 tờ giấy từ phong bì (ẩn khi in PDF) -->
   <div class="letter-zoom-overlay" id="letterZoomOverlay" aria-hidden="true">
     <div class="letter-zoom-sheet" id="letterZoomSheet">
       <div class="letter-zoom-inner">
-        <p class="card-kicker">Hồ sơ học tập · VNU-USSH</p>
-        <p class="letter-zoom-name">NGUYỄN THỊ CHÚC</p>
+        <p class="card-kicker">Digital Portfolio · VNU-USSH</p>
+        <p class="letter-zoom-name" id="letterZoomName">NGUYỄN THỊ CHÚC</p>
         <div class="card-divider"></div>
-        <p class="letter-zoom-sub">01 / GIỚI THIỆU HỒ SƠ SINH VIÊN</p>
+        <p class="letter-zoom-sub" id="letterZoomSub">01 / GIỚI THIỆU HỒ SƠ SINH VIÊN</p>
       </div>
     </div>
   </div>

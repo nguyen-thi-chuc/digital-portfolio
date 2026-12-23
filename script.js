@@ -4,8 +4,8 @@
    1. Ảnh đại diện lưu cục bộ tại ./assets/images/avatar.jpg (tải thẳng không cần Google Drive).
    2. Nền lưới chấm sổ tay tương tác rõ nét + họa tiết parallax trôi theo chuột & cuộn.
    3. Hiệu ứng hạt lấp lánh & sao 4 cánh pastel theo con trỏ chuột mặc định (không vòng tròn, không vệt kéo).
-   4. Hero Collage: Parallax 3D, bấm lá thư mở nắp -> rút giấy giữa màn hình -> phóng to full viewport -> chuyển 01 / Giới thiệu -> fade-out.
-   5. Chuyển tab bằng máy bay giấy lướt ngang & hiệu ứng thẻ 3D tilt + spotlight pastel.
+   4. Kiến trúc 4 màn hình độc lập (Trang chủ Phong bì thư -> Mở nắp 3D + 3 tờ giấy bay tỏa ra -> 3 trang nội dung).
+   5. Chuyển trang mượt giữa 3 mục lục trên Navbar & hiệu ứng phóng tờ giấy khi chọn từ phong bì.
    6. Modal 6 bài tập + trình xem PDF.js đa trang bằng Canvas (hỗ trợ zoom & fit màn hình trên mọi thiết bị + fallback iframe).
    7. Linh vật mèo hoạt hình SVG liếc mắt theo chuột & bật nhảy khi cuộn.
    8. Nút Xuất PDF chuẩn A4 (tắt hiệu ứng, tự đóng Modal & bung đủ nội dung).
@@ -15,22 +15,25 @@
   'use strict';
 
   const header = document.getElementById('siteHeader');
-  const scrollProgressThreadClip = document.getElementById('scrollProgressThreadClip');
-  const scrollProgressYarn = document.getElementById('scrollProgressYarn');
-  const scrollProgressYarnSvg = document.getElementById('scrollProgressYarnSvg');
   const polaroidWaxSeal = document.getElementById('polaroidWaxSeal');
   const highlightMarks = Array.from(document.querySelectorAll('.hl'));
   const navToggle = document.getElementById('navToggle');
   const mainNav = document.getElementById('mainNav');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-  const sections = Array.from(
-    document.querySelectorAll('main section#gioi-thieu, main section#du-an, main section#tong-ket')
-  );
+  const viewTargets = Array.from(document.querySelectorAll('[data-view-target]'));
+  const pageViews = Array.from(document.querySelectorAll('.page-view[data-view]'));
+  const viewsByName = {};
+  pageViews.forEach(function (v) {
+    viewsByName[v.getAttribute('data-view')] = v;
+  });
 
-  const heroSection = document.getElementById('hero');
-  const heroCollage = document.getElementById('heroCollage');
-  const heroEnvelopeStage = document.getElementById('heroEnvelopeStage');
-  const collageItems = Array.from(document.querySelectorAll('.collage-item'));
+  const envelopeTheater = document.getElementById('envelopeTheater');
+  const envelopeVessel = document.getElementById('envelopeVessel');
+  const letterFan = document.getElementById('letterFan');
+  const fanSheets = Array.from(document.querySelectorAll('.fan-sheet'));
+  const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
+  const envelopeOpenedHint = document.getElementById('envelopeOpenedHint');
+  const resealEnvelopeBtn = document.getElementById('resealEnvelopeBtn');
 
   const projectCards = Array.from(document.querySelectorAll('.project-card'));
   const interactiveCards = Array.from(document.querySelectorAll('.interactive-card'));
@@ -54,9 +57,10 @@
   const catPupilLeft = document.getElementById('catPupilLeft');
   const catPupilRight = document.getElementById('catPupilRight');
 
-  const tabTransitionOverlay = document.getElementById('tabTransitionOverlay');
   const letterZoomOverlay = document.getElementById('letterZoomOverlay');
   const letterZoomSheet = document.getElementById('letterZoomSheet');
+  const letterZoomName = document.getElementById('letterZoomName');
+  const letterZoomSub = document.getElementById('letterZoomSub');
   const dotGridCanvas = document.getElementById('dotGridCanvas');
   const floatingDoodles = Array.from(document.querySelectorAll('.bg-doodle'));
   const cursorCanvas = document.getElementById('cursorSparkleCanvas');
@@ -77,8 +81,11 @@
   let lastHopScrollY = window.scrollY || 0;
   let lastHopTime = 0;
 
-  let isTabTransitioning = false;
-  let isEnvelopeAnimating = false;
+  const VIEW_ORDER = ['hero', 'gioi-thieu', 'du-an', 'tong-ket'];
+  let currentViewName = 'hero';
+  let isViewTransitioning = false;
+  let envelopeTimers = [];
+  let viewTimers = [];
 
   /* -----------------------------------------------------------------------
      1. ẢNH ĐẠI DIỆN CỤC BỘ (NAVBAR & POLAROID — CHỈ HIỆN FALLBACK NẾU LỖI TẢI)
@@ -425,8 +432,26 @@
   }
 
   /* -----------------------------------------------------------------------
-     4. MENU DI ĐỘNG, THANH TIẾN ĐỘ CUỘN, SCROLL SPY & CHUYỂN TAB MÁY BAY GIẤY
+     4. HỆ THỐNG 4 MÀN HÌNH (VIEWS), MENU DI ĐỘNG & HIỆU ỨNG MỞ PHONG BÌ 3D
      ----------------------------------------------------------------------- */
+  function clearTimerList(list) {
+    while (list.length > 0) {
+      window.clearTimeout(list.pop());
+    }
+  }
+
+  function scheduleEnvelopeTimer(fn, delay) {
+    const id = window.setTimeout(fn, delay);
+    envelopeTimers.push(id);
+    return id;
+  }
+
+  function scheduleViewTimer(fn, delay) {
+    const id = window.setTimeout(fn, delay);
+    viewTimers.push(id);
+    return id;
+  }
+
   function setMobileMenu(isOpen) {
     if (!navToggle || !mainNav) return;
     navToggle.setAttribute('aria-expanded', String(isOpen));
@@ -450,189 +475,296 @@
     });
   }
 
-  function setActiveNav(sectionId) {
+  function setActiveNav(viewName) {
     navLinks.forEach(function (link) {
-      const isMatch = link.getAttribute('data-section') === sectionId;
+      const isMatch = link.getAttribute('data-view-target') === viewName;
       link.classList.toggle('active', isMatch);
       if (isMatch) {
-        link.setAttribute('aria-current', 'location');
+        link.setAttribute('aria-current', 'page');
       } else {
         link.removeAttribute('aria-current');
       }
     });
   }
 
-  function getTargetTop(selector) {
-    if (!selector || selector === '#top') return 0;
-    const targetEl = document.querySelector(selector);
-    if (!targetEl) return 0;
-    const navOffset = header ? header.offsetHeight + 8 : 78;
-    return Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - navOffset);
-  }
+  function animateViewEntranceItems(viewEl) {
+    if (!viewEl) return;
+    const viewReveals = Array.from(viewEl.querySelectorAll('.reveal-item'));
+    const viewHighlights = Array.from(viewEl.querySelectorAll('.hl'));
+    const viewSeal = viewEl.querySelector('#polaroidWaxSeal');
 
-  function scrollSmoothToSection(selector) {
-    const top = getTargetTop(selector);
-    window.scrollTo({ top: top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    if (selector && selector.charAt(0) === '#' && selector !== '#top') {
-      setActiveNav(selector.slice(1));
-    }
-    triggerCatHop(true);
-  }
-
-  function navigateWithPaperPlane(selector) {
-    if (!selector) return;
-    setMobileMenu(false);
-
-    if (prefersReducedMotion || !tabTransitionOverlay) {
-      scrollSmoothToSection(selector);
+    if (prefersReducedMotion) {
+      viewReveals.forEach(function (el) {
+        el.classList.add('is-revealed', 'reveal-done');
+      });
+      viewHighlights.forEach(function (mark) {
+        mark.classList.add('is-highlighted');
+      });
+      if (viewSeal) {
+        viewSeal.classList.add('is-stamped', 'stamp-done');
+      }
       return;
     }
 
-    if (isTabTransitioning || isEnvelopeAnimating) return;
-    isTabTransitioning = true;
+    // Đặt lại rồi cho các khối trượt êm nối tiếp (staggered fade-up) khi mở trang mới
+    viewReveals.forEach(function (el) {
+      el.classList.remove('is-revealed', 'reveal-done');
+      el.style.removeProperty('--reveal-delay');
+    });
+    viewHighlights.forEach(function (mark) {
+      mark.classList.remove('is-highlighted');
+      mark.style.removeProperty('--hl-delay');
+    });
+    if (viewSeal) {
+      viewSeal.classList.remove('is-stamped', 'stamp-done');
+    }
 
-    tabTransitionOverlay.classList.remove('is-active');
-    void tabTransitionOverlay.offsetWidth;
-    tabTransitionOverlay.classList.add('is-active');
+    window.requestAnimationFrame(function () {
+      viewReveals.forEach(function (el, idx) {
+        const delay = Math.min(idx * 75, 420);
+        el.style.setProperty('--reveal-delay', delay + 'ms');
+        el.classList.add('is-revealed');
+        scheduleViewTimer(function () {
+          el.classList.add('reveal-done');
+          el.style.removeProperty('--reveal-delay');
+        }, delay + 660);
+      });
 
-    window.setTimeout(function () {
-      const top = getTargetTop(selector);
-      window.scrollTo({ top: top, behavior: 'auto' });
-      updateScrollProgress();
-      redrawBackdropOnScroll();
-      if (selector.charAt(0) === '#' && selector !== '#top') {
-        setActiveNav(selector.slice(1));
+      viewHighlights.forEach(function (mark, idx) {
+        mark.style.setProperty('--hl-delay', Math.min(220 + idx * 160, 760) + 'ms');
+        mark.classList.add('is-highlighted');
+      });
+
+      if (viewSeal) {
+        scheduleViewTimer(function () {
+          viewSeal.classList.add('is-stamped');
+          scheduleViewTimer(function () {
+            viewSeal.classList.add('stamp-done');
+          }, 760);
+        }, 240);
       }
-      lastHopScrollY = window.scrollY;
-      triggerCatHop(true);
-    }, 310);
-
-    window.setTimeout(function () {
-      tabTransitionOverlay.classList.remove('is-active');
-      isTabTransitioning = false;
-    }, 760);
+    });
   }
 
-  navLinks.forEach(function (link) {
-    link.addEventListener('click', function (event) {
-      const href = link.getAttribute('href');
-      if (!href || href.charAt(0) !== '#') return;
-      event.preventDefault();
-      navigateWithPaperPlane(href);
+  function resetEnvelopeToClosed() {
+    clearTimerList(envelopeTimers);
+    if (!envelopeTheater) return;
+
+    envelopeTheater.setAttribute('data-state', 'closed');
+    envelopeTheater.classList.remove('is-flap-behind', 'is-sheets-flying');
+
+    fanSheets.forEach(function (sheet) {
+      sheet.classList.remove('is-dimmed', 'is-picked');
+      sheet.setAttribute('tabindex', '-1');
+      sheet.style.removeProperty('--origin-x');
+      sheet.style.removeProperty('--origin-y');
     });
-  });
 
-  Array.from(document.querySelectorAll('.btn-explore')).forEach(function (btn) {
-    btn.addEventListener('click', function (event) {
-      const href = btn.getAttribute('href');
-      if (!href || href.charAt(0) !== '#') return;
-      event.preventDefault();
-      navigateWithPaperPlane(href);
-    });
-  });
-
-  Array.from(document.querySelectorAll('a[href="#top"]')).forEach(function (anchor) {
-    anchor.addEventListener('click', function (event) {
-      event.preventDefault();
-      scrollSmoothToSection('#top');
-    });
-  });
-
-  function updateScrollProgress() {
-    if (!scrollProgressThreadClip && !scrollProgressYarn) return;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-    const viewportW = document.documentElement.clientWidth || window.innerWidth;
-    const ballDiameter = viewportW <= 640 ? 24 : 34;
-    const pad = Math.ceil(ballDiameter / 2) + 2;
-    const trackWidth = Math.max(0, viewportW - pad * 2);
-    const travelPx = ratio * trackWidth;
-    const posPx = pad + travelPx;
-
-    if (scrollProgressThreadClip) {
-      scrollProgressThreadClip.style.width = posPx.toFixed(2) + 'px';
+    if (letterFan) {
+      letterFan.setAttribute('aria-hidden', 'true');
     }
-    if (scrollProgressYarn) {
-      scrollProgressYarn.style.left = posPx.toFixed(2) + 'px';
+    if (envelopeVessel) {
+      envelopeVessel.setAttribute('tabindex', '0');
     }
-    if (scrollProgressYarnSvg && !prefersReducedMotion) {
-      // Xoay cuộn len tỉ lệ thuận với quãng đường lăn: góc = (quãng đường / chu vi) * 360°
-      const rollDeg = (travelPx / (Math.PI * ballDiameter)) * 360;
-      scrollProgressYarnSvg.style.transform = 'rotate(' + rollDeg.toFixed(1) + 'deg)';
+    if (openEnvelopeBtn) {
+      openEnvelopeBtn.hidden = false;
+    }
+    if (envelopeOpenedHint) {
+      envelopeOpenedHint.hidden = true;
+    }
+    if (letterZoomOverlay) {
+      letterZoomOverlay.classList.remove('is-active');
+    }
+    if (letterZoomSheet) {
+      letterZoomSheet.className = 'letter-zoom-sheet';
+      letterZoomSheet.removeAttribute('style');
     }
   }
 
-  function handleScroll() {
-    if (header) {
-      header.classList.toggle('scrolled', window.scrollY > 12);
+  function computeSheetOriginsFromEnvelope() {
+    if (!envelopeVessel || fanSheets.length === 0) return;
+    const envRect = envelopeVessel.getBoundingClientRect();
+    const envMouthX = envRect.left + envRect.width / 2;
+    const envMouthY = envRect.top + envRect.height * 0.44;
+
+    // Đo chính xác khoảng cách từ vị trí đích của từng tờ giấy về khe mở phong bì
+    fanSheets.forEach(function (sheet) {
+      const prevTransition = sheet.style.transition;
+      const prevTransform = sheet.style.transform;
+      sheet.style.transition = 'none';
+      sheet.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+      const rect = sheet.getBoundingClientRect();
+      const dx = envMouthX - (rect.left + rect.width / 2);
+      const dy = envMouthY - (rect.top + rect.height / 2);
+      sheet.style.setProperty('--origin-x', dx.toFixed(1) + 'px');
+      sheet.style.setProperty('--origin-y', dy.toFixed(1) + 'px');
+      sheet.style.transform = prevTransform;
+      void sheet.offsetWidth;
+      sheet.style.transition = prevTransition;
+    });
+  }
+
+  function openEnvelopeSequence() {
+    if (!envelopeTheater) return;
+    const state = envelopeTheater.getAttribute('data-state');
+    if (state !== 'closed') return;
+
+    clearTimerList(envelopeTimers);
+
+    if (openEnvelopeBtn) openEnvelopeBtn.hidden = true;
+    if (envelopeVessel) envelopeVessel.setAttribute('tabindex', '-1');
+
+    // Nhịp 1 (0s -> 0.4s): Con dấu sáp bật mờ, nắp phong bì lật ngược 3D (-180deg)
+    envelopeTheater.setAttribute('data-state', 'opening');
+    triggerCatHop(true);
+
+    // Đo tọa độ gốc tại khe phong bì sau khi theater đã nhận chiều cao mở rộng (đặc biệt trên iPad/Mobile)
+    computeSheetOriginsFromEnvelope();
+
+    if (prefersReducedMotion) {
+      envelopeTheater.classList.add('is-flap-behind', 'is-sheets-flying');
+      envelopeTheater.setAttribute('data-state', 'opened');
+      if (letterFan) letterFan.setAttribute('aria-hidden', 'false');
+      fanSheets.forEach(function (sheet) {
+        sheet.setAttribute('tabindex', '0');
+      });
+      if (envelopeOpenedHint) envelopeOpenedHint.hidden = false;
+      return;
     }
 
-    updateScrollProgress();
+    // Khi nắp lật qua góc 90deg (~210ms): đưa nắp ra sau khe giấy để 3 tờ bay ra phía trước thật
+    scheduleEnvelopeTimer(function () {
+      envelopeTheater.classList.add('is-flap-behind');
+    }, 210);
+
+    // Nhịp 2 (0.25s -> 1.0s): 3 tờ giấy lần lượt trồi lên & bay tỏa ra trước màn hình
+    scheduleEnvelopeTimer(function () {
+      envelopeTheater.classList.add('is-sheets-flying');
+      if (letterFan) letterFan.setAttribute('aria-hidden', 'false');
+    }, 250);
+
+    // Ổn định hoàn toàn (~980ms): kích hoạt nổi bồng bềnh nhẹ, hover phát sáng & cho phép bấm chọn
+    scheduleEnvelopeTimer(function () {
+      envelopeTheater.setAttribute('data-state', 'opened');
+      fanSheets.forEach(function (sheet) {
+        sheet.setAttribute('tabindex', '0');
+      });
+      if (envelopeOpenedHint) envelopeOpenedHint.hidden = false;
+    }, 960);
+  }
+
+  function showViewImmediate(targetViewName, enterClass) {
+    const nextEl = viewsByName[targetViewName];
+    if (!nextEl) return;
+
+    pageViews.forEach(function (v) {
+      v.classList.remove(
+        'is-active',
+        'is-leaving',
+        'is-entering-next',
+        'is-entering-prev',
+        'is-entering-sheet'
+      );
+    });
+
+    if (targetViewName === 'hero') {
+      resetEnvelopeToClosed();
+    }
+
+    nextEl.classList.add('is-active');
+    if (enterClass && !prefersReducedMotion) {
+      nextEl.classList.add(enterClass);
+      scheduleViewTimer(function () {
+        nextEl.classList.remove(enterClass);
+      }, 460);
+    }
+
+    currentViewName = targetViewName;
+    setActiveNav(targetViewName);
+    window.scrollTo({ top: 0, behavior: 'auto' });
     redrawBackdropOnScroll();
+    lastHopScrollY = 0;
 
-    if (window.scrollY < 160) {
-      setActiveNav('gioi-thieu');
-    } else if (
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 40
-    ) {
-      setActiveNav('tong-ket');
-      revealAllImmediately();
-    }
-
-    const now = Date.now();
-    if (Math.abs(window.scrollY - lastHopScrollY) >= 95 && now - lastHopTime >= 620) {
-      lastHopScrollY = window.scrollY;
-      lastHopTime = now;
-      triggerCatHop(false);
+    if (targetViewName !== 'hero') {
+      animateViewEntranceItems(nextEl);
     }
   }
 
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  window.addEventListener('resize', updateScrollProgress, { passive: true });
-  handleScroll();
+  function switchView(targetViewName) {
+    if (!viewsByName[targetViewName]) return;
+    setMobileMenu(false);
+    closeModal();
 
-  if ('IntersectionObserver' in window && sections.length > 0) {
-    const sectionObserver = new IntersectionObserver(
-      function (entries) {
-        if (isTabTransitioning || isEnvelopeAnimating) return;
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            setActiveNav(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: '-28% 0px -56% 0px',
-        threshold: 0.01
+    if (targetViewName === currentViewName) {
+      if (targetViewName === 'hero' && envelopeTheater && envelopeTheater.getAttribute('data-state') !== 'closed') {
+        resetEnvelopeToClosed();
       }
-    );
-
-    sections.forEach(function (section) {
-      sectionObserver.observe(section);
-    });
-  }
-
-  /* -----------------------------------------------------------------------
-     5. HERO COLLAGE: BẤM LÁ THƯ MỞ NẮP -> RÚT GIẤY -> PHÓNG TO FULL MÀN HÌNH -> GIỚI THIỆU
-     ----------------------------------------------------------------------- */
-  function playEnvelopeZoomToIntro(targetSelector) {
-    if (prefersReducedMotion || !heroEnvelopeStage || !letterZoomOverlay || !letterZoomSheet) {
-      scrollSmoothToSection(targetSelector);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       return;
     }
 
-    if (isEnvelopeAnimating || isTabTransitioning) return;
-    isEnvelopeAnimating = true;
+    clearTimerList(viewTimers);
+    isViewTransitioning = true;
 
-    const cardEl = heroEnvelopeStage.querySelector('.envelope-card');
-    const rect = cardEl
-      ? cardEl.getBoundingClientRect()
-      : heroEnvelopeStage.getBoundingClientRect();
+    const currentEl = viewsByName[currentViewName];
+    const fromIdx = VIEW_ORDER.indexOf(currentViewName);
+    const toIdx = VIEW_ORDER.indexOf(targetViewName);
+    const enterClass = toIdx >= fromIdx ? 'is-entering-next' : 'is-entering-prev';
 
-    // Bước 1: Mở nắp phong bì và đặt tờ giấy zoom trùng khít tọa độ tấm thiệp
-    heroEnvelopeStage.classList.add('is-opening', 'is-card-pulled');
+    if (prefersReducedMotion || !currentEl) {
+      showViewImmediate(targetViewName, null);
+      isViewTransitioning = false;
+      triggerCatHop(true);
+      return;
+    }
+
+    currentEl.classList.add('is-leaving');
     triggerCatHop(true);
+
+    scheduleViewTimer(function () {
+      showViewImmediate(targetViewName, enterClass);
+      isViewTransitioning = false;
+    }, 185);
+  }
+
+  function openViewFromFanSheet(sheetEl) {
+    if (!sheetEl || !envelopeTheater) return;
+    if (envelopeTheater.getAttribute('data-state') !== 'opened') return;
+    const targetView = sheetEl.getAttribute('data-target-view');
+    if (!targetView || !viewsByName[targetView]) return;
+
+    if (prefersReducedMotion || !letterZoomOverlay || !letterZoomSheet) {
+      showViewImmediate(targetView, 'is-entering-sheet');
+      triggerCatHop(true);
+      return;
+    }
+
+    clearTimerList(envelopeTimers);
+    clearTimerList(viewTimers);
+    isViewTransitioning = true;
+    envelopeTheater.setAttribute('data-state', 'expanding');
+
+    const rect = sheetEl.getBoundingClientRect();
+    const sheetTitle = sheetEl.getAttribute('data-sheet-title') || '';
+    if (letterZoomName) {
+      letterZoomName.textContent =
+        targetView === 'gioi-thieu'
+          ? 'NGUYỄN THỊ CHÚC'
+          : targetView === 'du-an'
+          ? '06 DỰ ÁN THỰC HÀNH'
+          : 'TỔNG KẾT HỌC PHẦN';
+    }
+    if (letterZoomSub) {
+      letterZoomSub.textContent = sheetTitle;
+    }
+
+    fanSheets.forEach(function (other) {
+      if (other === sheetEl) {
+        other.classList.add('is-picked');
+      } else {
+        other.classList.add('is-dimmed');
+      }
+    });
 
     letterZoomSheet.className = 'letter-zoom-sheet';
     letterZoomSheet.style.left = rect.left + 'px';
@@ -644,132 +776,108 @@
     letterZoomOverlay.classList.add('is-active');
     void letterZoomSheet.offsetWidth;
 
-    // Bước 2 (~0.35s): Tờ giấy trượt rút hẳn lên giữa màn hình
-    const pullW = Math.min(480, window.innerWidth * 0.86);
-    const pullH = Math.min(310, window.innerHeight * 0.44);
-    letterZoomSheet.classList.add('phase-pull');
-    letterZoomSheet.style.left = ((window.innerWidth - pullW) / 2).toFixed(1) + 'px';
-    letterZoomSheet.style.top = ((window.innerHeight - pullH) / 2 - 14).toFixed(1) + 'px';
-    letterZoomSheet.style.width = pullW.toFixed(1) + 'px';
-    letterZoomSheet.style.height = pullH.toFixed(1) + 'px';
+    // Tờ giấy phóng trải mượt ra toàn màn hình
+    letterZoomSheet.classList.add('phase-expand');
+    letterZoomSheet.style.left = '0px';
+    letterZoomSheet.style.top = '0px';
+    letterZoomSheet.style.width = '100vw';
+    letterZoomSheet.style.height = '100vh';
+    letterZoomSheet.style.borderRadius = '0px';
+    triggerCatHop(true);
 
-    // Bước 3 (~0.45s): Tờ giấy phóng to phủ kín toàn bộ màn hình (full viewport)
-    window.setTimeout(function () {
-      letterZoomSheet.classList.remove('phase-pull');
-      letterZoomSheet.classList.add('phase-expand');
-      letterZoomSheet.style.left = '0px';
-      letterZoomSheet.style.top = '0px';
-      letterZoomSheet.style.width = '100vw';
-      letterZoomSheet.style.height = '100vh';
-      letterZoomSheet.style.borderRadius = '0px';
-    }, 360);
-
-    // Bước 4 (~0.32s): Ngay khi phủ kín màn hình, nhảy tới 01 / Giới thiệu rồi fade-out
-    window.setTimeout(function () {
-      const top = getTargetTop(targetSelector);
-      window.scrollTo({ top: top, behavior: 'auto' });
-      updateScrollProgress();
-      redrawBackdropOnScroll();
-      setActiveNav('gioi-thieu');
-      lastHopScrollY = window.scrollY;
-
+    // Chuyển sang trang đích ngay khi tờ giấy phủ kín màn hình rồi mờ dần êm ái
+    scheduleViewTimer(function () {
+      showViewImmediate(targetView, 'is-entering-sheet');
       letterZoomSheet.classList.remove('phase-expand');
       letterZoomSheet.classList.add('phase-fade');
-    }, 820);
+    }, 430);
 
-    // Dọn dẹp trạng thái để người dùng có thể bấm lại nhiều lần
-    window.setTimeout(function () {
+    scheduleViewTimer(function () {
       letterZoomOverlay.classList.remove('is-active');
       letterZoomSheet.className = 'letter-zoom-sheet';
       letterZoomSheet.removeAttribute('style');
-      heroEnvelopeStage.classList.remove('is-opening', 'is-card-pulled');
-      isEnvelopeAnimating = false;
-    }, 1160);
+      isViewTransitioning = false;
+    }, 760);
   }
 
-  function activateCollageItem(item, event) {
-    if (event) {
+  // Gắn sự kiện mở phong bì (bấm trực tiếp phong bì hoặc nút "Bấm để mở thư")
+  if (envelopeVessel) {
+    envelopeVessel.addEventListener('click', function () {
+      openEnvelopeSequence();
+    });
+    envelopeVessel.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openEnvelopeSequence();
+      }
+    });
+  }
+
+  if (openEnvelopeBtn) {
+    openEnvelopeBtn.addEventListener('click', function () {
+      openEnvelopeSequence();
+    });
+  }
+
+  if (resealEnvelopeBtn) {
+    resealEnvelopeBtn.addEventListener('click', function () {
+      resetEnvelopeToClosed();
+    });
+  }
+
+  // Gắn sự kiện bấm từng tờ giấy trong 3 tờ bay ra
+  fanSheets.forEach(function (sheet) {
+    sheet.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
-    }
-
-    const target = item.getAttribute('data-scroll-target');
-    if (!target) return;
-
-    if (item.getAttribute('data-envelope-trigger') === 'true') {
-      playEnvelopeZoomToIntro(target);
-      return;
-    }
-
-    navigateWithPaperPlane(target);
-  }
-
-  collageItems.forEach(function (item) {
-    item.addEventListener('click', function (event) {
-      activateCollageItem(item, event);
+      openViewFromFanSheet(sheet);
     });
-
-    item.addEventListener('keydown', function (event) {
+    sheet.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') {
-        activateCollageItem(item, event);
+        event.preventDefault();
+        openViewFromFanSheet(sheet);
       }
     });
   });
 
-  if (!prefersReducedMotion && !isTouchDevice && heroSection && heroCollage && collageItems.length > 0) {
-    const parallax = { curX: 0, curY: 0, tgtX: 0, tgtY: 0 };
-    let parallaxRaf = 0;
-
-    function animateParallax() {
-      const ease = 0.1;
-      parallax.curX += (parallax.tgtX - parallax.curX) * ease;
-      parallax.curY += (parallax.tgtY - parallax.curY) * ease;
-
-      collageItems.forEach(function (item) {
-        const depth = parseFloat(item.getAttribute('data-depth') || '14');
-        const tx = parallax.curX * depth;
-        const ty = parallax.curY * (depth * 0.72);
-        const rx = -parallax.curY * (depth * 0.22);
-        const ry = parallax.curX * (depth * 0.28);
-
-        item.style.setProperty('--px', tx.toFixed(2) + 'px');
-        item.style.setProperty('--py', ty.toFixed(2) + 'px');
-        item.style.setProperty('--rx', rx.toFixed(2) + 'deg');
-        item.style.setProperty('--ry', ry.toFixed(2) + 'deg');
-      });
-
-      const diff = Math.abs(parallax.tgtX - parallax.curX) + Math.abs(parallax.tgtY - parallax.curY);
-      if (diff > 0.002) {
-        parallaxRaf = window.requestAnimationFrame(animateParallax);
-      } else {
-        parallaxRaf = 0;
-      }
-    }
-
-    function scheduleParallax() {
-      if (!parallaxRaf) {
-        parallaxRaf = window.requestAnimationFrame(animateParallax);
-      }
-    }
-
-    heroSection.addEventListener(
-      'mousemove',
-      function (event) {
-        const rect = heroSection.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        parallax.tgtX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-        parallax.tgtY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-        scheduleParallax();
-      },
-      { passive: true }
-    );
-
-    heroSection.addEventListener('mouseleave', function () {
-      parallax.tgtX = 0;
-      parallax.tgtY = 0;
-      scheduleParallax();
+  // Gắn sự kiện chuyển trang cho Navbar, Avatar thương hiệu và nút "Về bức thư"
+  viewTargets.forEach(function (el) {
+    el.addEventListener('click', function (event) {
+      const targetView = el.getAttribute('data-view-target');
+      if (!targetView || !viewsByName[targetView]) return;
+      event.preventDefault();
+      switchView(targetView);
     });
+  });
+
+  Array.from(document.querySelectorAll('.js-scroll-top')).forEach(function (anchor) {
+    anchor.addEventListener('click', function (event) {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      triggerCatHop(true);
+    });
+  });
+
+  function handleScroll() {
+    if (header) {
+      header.classList.toggle('scrolled', window.scrollY > 12);
+    }
+
+    redrawBackdropOnScroll();
+
+    const now = Date.now();
+    if (Math.abs(window.scrollY - lastHopScrollY) >= 95 && now - lastHopTime >= 620) {
+      lastHopScrollY = window.scrollY;
+      lastHopTime = now;
+      triggerCatHop(false);
+    }
   }
+
+  window.addEventListener('scroll', handleScroll, { passive: true });
+  handleScroll();
+
+  // Khởi tạo trạng thái ban đầu: luôn mở ở Trang chủ phong bì đóng kín
+  setActiveNav('hero');
 
   /* -----------------------------------------------------------------------
      6. HIỆU ỨNG HOVER 3D TILT + SPOTLIGHT PASTEL CHO TOÀN BỘ Ô/THẺ
@@ -834,7 +942,7 @@
         function (entries) {
           const visibleBatch = entries
             .filter(function (entry) {
-              return entry.isIntersecting;
+              return entry.isIntersecting && !entry.target.classList.contains('is-revealed');
             })
             .sort(function (a, b) {
               return revealItems.indexOf(a.target) - revealItems.indexOf(b.target);
@@ -842,20 +950,19 @@
 
           visibleBatch.forEach(function (entry, batchIdx) {
             const el = entry.target;
-            const delay = Math.min(batchIdx * 85, 480);
+            const delay = Math.min(batchIdx * 75, 420);
             el.style.setProperty('--reveal-delay', delay + 'ms');
             el.classList.add('is-revealed');
-            revealObserver.unobserve(el);
 
-            window.setTimeout(function () {
+            scheduleViewTimer(function () {
               el.classList.add('reveal-done');
               el.style.removeProperty('--reveal-delay');
-            }, delay + 680);
+            }, delay + 660);
           });
         },
         {
-          threshold: 0.08,
-          rootMargin: '0px 0px -24px 0px'
+          threshold: 0.06,
+          rootMargin: '0px 0px -18px 0px'
         }
       );
 
@@ -864,13 +971,13 @@
       });
     }
 
-    // Bút nhớ dòng (Highlighter) tự tô mượt từ trái sang phải khi cuộn tới
+    // Bút nhớ dòng (Highlighter) tự tô mượt từ trái sang phải khi cuộn tới trong trang đang mở
     if (highlightMarks.length > 0) {
       const hlObserver = new IntersectionObserver(
         function (entries) {
           const batch = entries
             .filter(function (entry) {
-              return entry.isIntersecting;
+              return entry.isIntersecting && !entry.target.classList.contains('is-highlighted');
             })
             .sort(function (a, b) {
               return highlightMarks.indexOf(a.target) - highlightMarks.indexOf(b.target);
@@ -878,14 +985,13 @@
 
           batch.forEach(function (entry, idx) {
             const mark = entry.target;
-            mark.style.setProperty('--hl-delay', Math.min(idx * 170, 520) + 'ms');
+            mark.style.setProperty('--hl-delay', Math.min(idx * 160, 520) + 'ms');
             mark.classList.add('is-highlighted');
-            hlObserver.unobserve(mark);
           });
         },
         {
-          threshold: 0.2,
-          rootMargin: '0px 0px -30px 0px'
+          threshold: 0.15,
+          rootMargin: '0px 0px -20px 0px'
         }
       );
 
@@ -894,24 +1000,23 @@
       });
     }
 
-    // Hiệu ứng con dấu sáp rơi xuống "đóng cộp" đàn hồi khi cuộn tới khung Polaroid
+    // Hiệu ứng con dấu sáp rơi xuống "đóng cộp" đàn hồi khi nhìn thấy ảnh Polaroid
     if (polaroidWaxSeal) {
       const stampObserver = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              window.setTimeout(function () {
+            if (entry.isIntersecting && !polaroidWaxSeal.classList.contains('is-stamped')) {
+              scheduleViewTimer(function () {
                 polaroidWaxSeal.classList.add('is-stamped');
-                window.setTimeout(function () {
+                scheduleViewTimer(function () {
                   polaroidWaxSeal.classList.add('stamp-done');
                 }, 760);
-              }, 180);
-              stampObserver.unobserve(polaroidWaxSeal);
+              }, 200);
             }
           });
         },
         {
-          threshold: 0.35
+          threshold: 0.25
         }
       );
 
