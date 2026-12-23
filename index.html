@@ -135,13 +135,39 @@
       </div>
     </div>
 
-    <!-- Thanh tiến độ đọc sát mép dưới thanh điều hướng kèm ngôi sao 4 cánh phát sáng trượt theo (ẩn khi in PDF) -->
-    <div class="scroll-progress" aria-hidden="true">
-      <div class="scroll-progress-bar" id="scrollProgressBar"></div>
-      <span class="scroll-progress-star" id="scrollProgressStar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-          <path d="M12 1.5 C13.2 8.2 15.8 10.8 22.5 12 C15.8 13.2 13.2 15.8 12 22.5 C10.8 15.8 8.2 13.2 1.5 12 C8.2 10.8 10.8 8.2 12 1.5 Z" fill="#FFD273" stroke="#7E6BB5" stroke-width="1.2" stroke-linejoin="round" />
-          <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" />
+    <!-- Thanh tiến độ đọc kiểu cuộn len lăn & nhả sợi len sát mép dưới thanh điều hướng (ẩn khi in PDF) -->
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true">
+      <div class="scroll-progress-thread-clip" id="scrollProgressThreadClip">
+        <div class="scroll-progress-thread"></div>
+      </div>
+      <span class="scroll-progress-yarn" id="scrollProgressYarn">
+        <svg class="yarn-ball-svg" id="scrollProgressYarnSvg" viewBox="0 0 36 36" width="22" height="22" fill="none">
+          <defs>
+            <radialGradient id="yarnBaseGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FFF2F8" />
+              <stop offset="48%" stop-color="#FEC5E6" />
+              <stop offset="100%" stop-color="#BFAEE3" />
+            </radialGradient>
+            <clipPath id="yarnClip">
+              <circle cx="18" cy="18" r="14.5" />
+            </clipPath>
+          </defs>
+          <!-- Thân cuộn len pastel -->
+          <circle cx="18" cy="18" r="14.5" fill="url(#yarnBaseGrad)" />
+          <!-- Các lớp sợi len quấn chéo giúp thấy rõ chuyển động xoay khi lăn -->
+          <g clip-path="url(#yarnClip)" stroke-linecap="round">
+            <path d="M2 13 C11 7 25 8 34 15" stroke="#FFFDF9" stroke-width="2.2" opacity="0.88" />
+            <path d="M1 19 C11 13 25 14 35 22" stroke="#FFD273" stroke-width="2.1" opacity="0.82" />
+            <path d="M3 25 C12 20 24 21 34 27" stroke="#A490D6" stroke-width="2" opacity="0.72" />
+            <path d="M8 2 C14 11 15 24 9 34" stroke="#E88EC4" stroke-width="2.1" opacity="0.78" />
+            <path d="M16 1 C22 10 22 24 15 35" stroke="#FFFDF9" stroke-width="2" opacity="0.85" />
+            <path d="M24 2 C29 11 28 24 21 34" stroke="#9B86CF" stroke-width="2" opacity="0.7" />
+            <path d="M5 7 C15 15 22 21 31 30" stroke="#7E6BB5" stroke-width="1.25" opacity="0.55" />
+            <path d="M30 6 C21 14 14 21 6 30" stroke="#D96AA6" stroke-width="1.25" opacity="0.5" />
+          </g>
+          <!-- Viền ngoài sắc nét + đốm sáng nhẹ -->
+          <circle cx="18" cy="18" r="14.5" stroke="#252038" stroke-width="1.5" />
+          <ellipse cx="13" cy="11.5" rx="3.5" ry="1.8" transform="rotate(-26 13 11.5)" fill="#FFFFFF" opacity="0.58" />
         </svg>
       </span>
     </div>
@@ -489,7 +515,7 @@
                   <h3>MỤC TIÊU HỌC TẬP &amp; ĐỊNH HƯỚNG</h3>
                 </div>
                 <p>
-                  Em mong muốn không ngừng tìm hiểu, khám phá và làm chủ các <mark class="hl hl-lavender">ứng dụng công nghệ số cùng trí tuệ nhân tạo</mark> để phục vụ hiệu quả cho học tập và chuyên ngành <mark class="hl hl-butter">Quản lý thông tin</mark>, đồng thời luôn sử dụng AI một cách <mark class="hl hl-pink">chủ động, chọn lọc và có trách nhiệm</mark>.
+                  Tìm hiểu, khám phá và làm chủ các <mark class="hl hl-lavender">ứng dụng công nghệ số cùng trí tuệ nhân tạo</mark> để phục vụ hiệu quả cho học tập và chuyên ngành <mark class="hl hl-butter">Quản lý thông tin</mark>, đồng thời luôn sử dụng AI một cách <mark class="hl hl-pink">chủ động, chọn lọc và có trách nhiệm</mark>.
                 </p>
               </article>
 
@@ -574,17 +600,7 @@
     <div class="editorial-divider" aria-hidden="true">
       <div class="container editorial-divider-inner">
         <span class="editorial-divider-line"></span>
-        <span class="editorial-divider-ornament">
-          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.2" />
-          </svg>
-          <svg class="divider-star divider-star-lg" viewBox="0 0 24 24" fill="none">
-            <path d="M12 1.5 C13.4 8.2 15.8 10.6 22.5 12 C15.8 13.4 13.4 15.8 12 22.5 C10.6 15.8 8.2 13.4 1.5 12 C8.2 10.6 10.6 8.2 12 1.5 Z" fill="#FFD273" stroke="#252038" stroke-width="1.2" />
-          </svg>
-          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.2" />
-          </svg>
-        </span>
+        <span class="editorial-divider-ornament editorial-divider-code">VNU1001</span>
         <span class="editorial-divider-line"></span>
       </div>
     </div>
@@ -1091,19 +1107,7 @@
     <div class="editorial-divider" aria-hidden="true">
       <div class="container editorial-divider-inner">
         <span class="editorial-divider-line"></span>
-        <span class="editorial-divider-ornament">
-          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#BFAEE3" stroke="#252038" stroke-width="1.2" />
-          </svg>
-          <svg class="divider-mail-icon" viewBox="0 0 28 20" fill="none">
-            <rect x="1.5" y="1.5" width="25" height="17" rx="3" fill="#FFFDF9" stroke="#252038" stroke-width="1.3" />
-            <path d="M2.5 3 L14 11.5 L25.5 3" stroke="#7E6BB5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="14" cy="11.5" r="2.2" fill="#FFD273" stroke="#252038" stroke-width="0.9" />
-          </svg>
-          <svg class="divider-star divider-star-sm" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2 C13.2 8.4 15.6 10.8 22 12 C15.6 13.2 13.2 15.6 12 22 C10.8 15.6 8.4 13.2 2 12 C8.4 10.8 10.8 8.4 12 2 Z" fill="#FEC5E6" stroke="#252038" stroke-width="1.2" />
-          </svg>
-        </span>
+        <span class="editorial-divider-ornament editorial-divider-code">VNU1001</span>
         <span class="editorial-divider-line"></span>
       </div>
     </div>
@@ -1196,22 +1200,22 @@
                 <div class="split-box split-highlight interactive-card card-glow-honey reveal-item">
                   <h4>ĐIỂM TÂM ĐẮC NHẤT</h4>
                   <ul class="bullet-list">
-                    <li>Tự tay định hình được một không gian lưu trữ học tập mang đậm dấu ấn cá nhân với <mark class="hl hl-butter">phong cách sổ tay – thư tay pastel</mark> chỉn chu, sáng tạo và đồng nhất về thẩm mỹ.</li>
-                    <li>Trực quan hóa toàn bộ 6 bài thực hành dưới dạng tệp PDF có thể <mark class="hl hl-pink">xem trực tiếp ngay trên mọi thiết bị</mark> (máy tính, iPad, điện thoại) và xuất bản thành công thành trang web hoàn chỉnh trên GitHub Pages.</li>
-                    <li>Kết hợp tư duy thiết kế cá nhân với công cụ AI hỗ trợ lập trình để tạo nên các <mark class="hl hl-lavender">hiệu ứng tương tác mượt mà</mark>, giúp hồ sơ sinh động và dễ tra cứu hơn hẳn văn bản thông thường.</li>
+                    <li>Tự tay định hình được một không gian lưu trữ học tập mang đậm dấu ấn cá nhân với <mark class="hl hl-butter">phong cách sổ tay</mark>, sáng tạo và đồng nhất về thẩm mỹ.</li>
+                    <li>Trực quan hóa toàn bộ 6 bài thực hành dưới dạng tệp PDF có thể <mark class="hl hl-pink">xem trực tiếp trên đa thiết bị</mark> (máy tính, iPad, điện thoại) và xuất bản thành công thành trang web hoàn chỉnh trên GitHub Pages.</li>
+                    <li>Kết hợp tư duy thiết kế cá nhân với công cụ AI hỗ trợ lập trình để tạo nên các <mark class="hl hl-lavender">hiệu ứng tương tác mượt mà</mark>, giúp hồ sơ sinh động và tăng tính thẩm mĩ.</li>
                   </ul>
                 </div>
                 <div class="split-box split-challenge interactive-card card-glow-pink reveal-item">
                   <h4>THÁCH THỨC &amp; CÁCH VƯỢT QUA</h4>
                   <div class="challenge-list">
                     <div class="challenge-block">
-                      <p class="challenge-heading">Thách thức 1 &mdash; Hiển thị đa thiết bị &amp; xem PDF trực tiếp</p>
-                      <p class="challenge-line"><strong>Thách thức:</strong> Tối ưu giao diện, ảnh đại diện và tính năng xem trực tiếp file PDF sao cho hiển thị mượt mà, không lỗi ảnh hay vỡ bố cục trên cả máy tính, iPad lẫn điện thoại.</p>
+                      <p class="challenge-heading">Thách thức 1: Hiển thị đa thiết bị &amp; xem PDF trực tiếp</p>
+                      <p class="challenge-line"><strong>Thách thức:</strong> Tối ưu giao diện, ảnh đại diện và tính năng xem trực tiếp file PDF, không lỗi bố cục trên đa thiết bị.</p>
                       <p class="solution-line"><strong>Cách vượt qua:</strong> Kiểm thử trên nhiều kích thước màn hình, lưu trữ ảnh cục bộ, tích hợp trình xem PDF.js và tinh chỉnh bố cục responsive chi tiết cho từng thiết bị.</p>
                     </div>
                     <div class="challenge-block">
-                      <p class="challenge-heading">Thách thức 2 &mdash; Cân bằng thẩm mỹ tương tác &amp; xuất bản web</p>
-                      <p class="challenge-line"><strong>Thách thức:</strong> Cân bằng giữa các hiệu ứng chuyển động sáng tạo với sự thoáng mắt, trang nhã của một hồ sơ học thuật, đồng thời đưa toàn bộ trang web lên mạng ổn định.</p>
+                      <p class="challenge-heading">Thách thức 2: Cân bằng thẩm mỹ tương tác &amp; xuất bản web</p>
+                      <p class="challenge-line"><strong>Thách thức:</strong> Cân bằng giữa các hiệu ứng chuyển động sáng tạo với tính thông thoáng giao diện của một hồ sơ học thuật, đồng thời đưa toàn bộ trang web lên mạng ổn định.</p>
                       <p class="solution-line"><strong>Cách vượt qua:</strong> Chọn lọc hiệu ứng nhẹ nhàng đồng bộ phong cách sổ tay, tự động ẩn hiệu ứng khi in PDF, chuẩn hóa đường dẫn tương đối và triển khai web hoàn chỉnh qua GitHub Pages.</p>
                     </div>
                   </div>

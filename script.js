@@ -15,8 +15,9 @@
   'use strict';
 
   const header = document.getElementById('siteHeader');
-  const scrollProgressBar = document.getElementById('scrollProgressBar');
-  const scrollProgressStar = document.getElementById('scrollProgressStar');
+  const scrollProgressThreadClip = document.getElementById('scrollProgressThreadClip');
+  const scrollProgressYarn = document.getElementById('scrollProgressYarn');
+  const scrollProgressYarnSvg = document.getElementById('scrollProgressYarnSvg');
   const polaroidWaxSeal = document.getElementById('polaroidWaxSeal');
   const highlightMarks = Array.from(document.querySelectorAll('.hl'));
   const navToggle = document.getElementById('navToggle');
@@ -538,14 +539,26 @@
   });
 
   function updateScrollProgress() {
-    if (!scrollProgressBar) return;
+    if (!scrollProgressThreadClip && !scrollProgressYarn) return;
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-    scrollProgressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    const viewportW = document.documentElement.clientWidth || window.innerWidth;
+    const ballDiameter = viewportW <= 640 ? 18 : 22;
+    const pad = Math.ceil(ballDiameter / 2) + 2;
+    const trackWidth = Math.max(0, viewportW - pad * 2);
+    const travelPx = ratio * trackWidth;
+    const posPx = pad + travelPx;
 
-    if (scrollProgressStar) {
-      scrollProgressStar.style.left = (ratio * 100).toFixed(3) + '%';
-      scrollProgressStar.classList.toggle('is-active', ratio > 0.005);
+    if (scrollProgressThreadClip) {
+      scrollProgressThreadClip.style.width = posPx.toFixed(2) + 'px';
+    }
+    if (scrollProgressYarn) {
+      scrollProgressYarn.style.left = posPx.toFixed(2) + 'px';
+    }
+    if (scrollProgressYarnSvg && !prefersReducedMotion) {
+      // Xoay cuộn len tỉ lệ thuận với quãng đường lăn: góc = (quãng đường / chu vi) * 360°
+      const rollDeg = (travelPx / (Math.PI * ballDiameter)) * 360;
+      scrollProgressYarnSvg.style.transform = 'rotate(' + rollDeg.toFixed(1) + 'deg)';
     }
   }
 
