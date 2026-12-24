@@ -60,7 +60,7 @@
   const sheetZoomBadge = document.getElementById('sheetZoomBadge');
   const sheetZoomTitle = document.getElementById('sheetZoomTitle');
   const sheetZoomSub = document.getElementById('sheetZoomSub');
-  const planeTransitionOverlay = document.getElementById('planeTransitionOverlay');
+  const pageTurnOverlay = document.getElementById('pageTurnOverlay');
   const dotGridCanvas = document.getElementById('dotGridCanvas');
   const floatingDoodles = Array.from(document.querySelectorAll('.bg-doodle'));
   const cursorCanvas = document.getElementById('cursorSparkleCanvas');
@@ -720,8 +720,8 @@
   }
 
   function cleanupTransitionOverlays() {
-    if (planeTransitionOverlay) {
-      planeTransitionOverlay.classList.remove('is-running');
+    if (pageTurnOverlay) {
+      pageTurnOverlay.classList.remove('is-running', 'dir-next', 'dir-prev');
     }
     if (sheetZoomOverlay) {
       sheetZoomOverlay.classList.remove('is-active', 'is-fading');
@@ -766,20 +766,24 @@
     }
   }
 
-  /* Chuyển qua lại các Tab trên Navbar: Máy bay giấy 3 nhịp (~0.82s)
-     Nhịp 1 (0 -> 0.4s): Bay chéo từ góc dưới trái vào giữa & phóng to che kín 100% màn hình
-     Nhịp 2 (~0.4s): Đổi sang trang mới + cuộn đầu trang (reset phong bì nếu về Trang bìa)
-     Nhịp 3 (0.4s -> 0.82s): Bay chéo lên góc trên phải thoát khỏi màn hình & dọn sạch overlay */
-  function runPaperPlaneTransition(targetViewName) {
+  /* Chuyển qua lại các Tab trên Navbar: Lật trang sổ tay 3D mượt mà (0.65s, perspective 1800px)
+     - Đi tới tab tiếp theo: lật phải -> trái (transform-origin: left center, rotateY 0 -> -180deg)
+     - Lùi về tab trước: lật trái -> phải (transform-origin: right center, rotateY 0 -> 180deg)
+     - Đúng giữa nhịp lật (~90deg, ~325ms): đổi sang trang mới, cuộn đầu trang & lộ trang mới êm ái */
+  function runPageTurnTransition(targetViewName) {
     if (!viewsByName[targetViewName]) return;
     clearTimerList(envelopeTimers);
     clearTimerList(viewTimers);
     cleanupTransitionOverlays();
 
-    // Cập nhật ngay trạng thái active trên Navbar ngay khoảnh khắc click (0ms độ trễ)
+    // Cập nhật đèn active trên Navbar ngay lập tức lúc click (0ms độ trễ)
     setActiveNav(targetViewName);
 
-    if (prefersReducedMotion || !planeTransitionOverlay) {
+    const fromIdx = VIEW_ORDER.indexOf(currentViewName);
+    const toIdx = VIEW_ORDER.indexOf(targetViewName);
+    const dirClass = toIdx >= fromIdx ? 'dir-next' : 'dir-prev';
+
+    if (prefersReducedMotion || !pageTurnOverlay) {
       showViewImmediate(targetViewName, false);
       isViewTransitioning = false;
       triggerCatHop(true);
@@ -787,21 +791,21 @@
     }
 
     isViewTransitioning = true;
-    planeTransitionOverlay.classList.remove('is-running');
-    void planeTransitionOverlay.offsetWidth;
-    planeTransitionOverlay.classList.add('is-running');
+    pageTurnOverlay.classList.remove('is-running', 'dir-next', 'dir-prev');
+    void pageTurnOverlay.offsetWidth;
+    pageTurnOverlay.classList.add('is-running', dirClass);
     triggerCatHop(true);
 
-    // Đúng đỉnh máy bay phóng to & lớp phủ che kín 100% màn hình (~400ms): đổi trang tức thì
+    // Đúng giữa nhịp lật (~90deg, 325ms): đổi sang trang đích & cuộn lên đầu trang
     scheduleViewTimer(function () {
       showViewImmediate(targetViewName, true);
-    }, 400);
+    }, 325);
 
-    // Sau khi máy bay bay thoát hẳn góc trên bên phải (~840ms): dọn sạch overlay & mở khóa
+    // Kết thúc nhịp lật 3D (670ms): dọn sạch lớp phủ & mở khóa click
     scheduleViewTimer(function () {
       cleanupTransitionOverlays();
       isViewTransitioning = false;
-    }, 840);
+    }, 670);
   }
 
   function switchView(targetViewName) {
@@ -820,7 +824,7 @@
       return;
     }
 
-    runPaperPlaneTransition(targetViewName);
+    runPageTurnTransition(targetViewName);
   }
 
   /* Chuyển từ Trang bìa -> Trang nội dung: Phóng to chính tờ giấy được bấm ra phủ kín màn hình */

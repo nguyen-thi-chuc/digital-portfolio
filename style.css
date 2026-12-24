@@ -325,7 +325,7 @@ code {
 }
 
 /* =========================================================================
-   1B-VIEWS. HỆ THỐNG 4 MÀN HÌNH ĐỘC LẬP, PHÓNG TO TỜ GIẤY & MÁY BAY GIẤY 3 NHỊP
+   1B-VIEWS. HỆ THỐNG 4 MÀN HÌNH ĐỘC LẬP, PHÓNG TO TỜ GIẤY & LẬT TRANG SỔ TAY 3D
    ========================================================================= */
 .views-stage {
   min-height: calc(100vh - var(--nav-height));
@@ -481,85 +481,195 @@ code {
   margin: 0;
 }
 
-/* Hiệu ứng chuyển Tab trên Navbar bằng Máy bay giấy 3 nhịp (~0.82s, 60fps, che kín 100%) */
-.plane-transition-overlay {
+/* Hiệu ứng Lật trang sổ tay / Lật sách 3D khi chuyển Tab trên Navbar (0.65s, perspective 1800px) */
+.page-turn-overlay {
   position: fixed;
   inset: 0;
   z-index: 9700;
+  perspective: 1800px;
+  perspective-origin: center center;
   pointer-events: none;
   overflow: hidden;
   visibility: hidden;
   opacity: 0;
 }
 
-.plane-transition-overlay.is-running {
+.page-turn-overlay.is-running {
   visibility: visible;
   opacity: 1;
 }
 
-/* Nền phủ đồng màu giấy trắng kem - hồng phấn - tím oải hương đảm bảo che kín 100% ở đỉnh phóng to */
-.plane-cover-veil {
+/* Tờ lót màu kem - pastel êm ái che mượt quanh nhịp đổi trang (~90deg) kèm bóng đổ gáy chuyển động */
+.page-turn-backing {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at 50% 48%,
+  background: linear-gradient(
+    135deg,
     #FFFDF9 0%,
-    #FDF2F8 50%,
-    #EFE7FA 100%
+    #F9F5FE 52%,
+    #FEF4F9 100%
   );
   opacity: 0;
   will-change: opacity;
 }
 
-.plane-transition-overlay.is-running .plane-cover-veil {
-  animation: paperPlaneVeil 0.82s linear forwards;
+.page-turn-overlay.is-running .page-turn-backing {
+  animation: pageTurnBackingFade 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-.plane-wind-streak {
+.page-turn-cast-shadow {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 150vmax;
-  height: 120px;
+  inset: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.page-turn-overlay.dir-next .page-turn-cast-shadow {
   background: linear-gradient(
     90deg,
-    transparent 0%,
-    rgba(191, 174, 227, 0.24) 24%,
-    rgba(254, 197, 230, 0.36) 52%,
-    rgba(254, 230, 134, 0.22) 76%,
-    transparent 100%
+    rgba(37, 32, 56, 0.22) 0%,
+    rgba(126, 107, 181, 0.14) 24%,
+    rgba(222, 181, 215, 0.06) 52%,
+    transparent 82%
   );
-  filter: blur(22px);
-  transform: translate(-50%, -50%) rotate(-32deg) scaleX(0.3);
-  opacity: 0;
-  will-change: transform, opacity;
+  animation: pageTurnCastNext 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-.plane-transition-overlay.is-running .plane-wind-streak {
-  animation: paperPlaneWind 0.82s ease-in-out forwards;
+.page-turn-overlay.dir-prev .page-turn-cast-shadow {
+  background: linear-gradient(
+    270deg,
+    rgba(37, 32, 56, 0.22) 0%,
+    rgba(126, 107, 181, 0.14) 24%,
+    rgba(222, 181, 215, 0.06) 52%,
+    transparent 82%
+  );
+  animation: pageTurnCastPrev 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-.plane-actor {
+/* Tờ giấy 3D lật thật quanh gáy trái (đi tới) hoặc gáy phải (lùi về) */
+.page-turn-leaf {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: clamp(190px, 28vw, 310px);
-  aspect-ratio: 240 / 200;
-  transform-origin: center center;
-  transform: translate(-50%, -50%) translate3d(-66vw, 58vh, 0) scale(0.38) rotate(-8deg);
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.page-turn-overlay.dir-next .page-turn-leaf {
+  transform-origin: left center;
+  animation: pageTurnLeafNext 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.page-turn-overlay.dir-prev .page-turn-leaf {
+  transform-origin: right center;
+  animation: pageTurnLeafPrev 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.page-turn-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.page-turn-front {
+  transform: rotateY(0deg);
+  background:
+    radial-gradient(circle at 82% 24%, rgba(254, 230, 134, 0.26) 0%, transparent 48%),
+    radial-gradient(circle at 18% 78%, rgba(191, 174, 227, 0.24) 0%, transparent 52%),
+    linear-gradient(120deg, #FFFDF9 0%, #FAF6FE 56%, #FDF2F8 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(191, 174, 227, 0.35),
+    0 24px 68px rgba(37, 32, 56, 0.2);
+}
+
+.page-turn-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 22% 28%, rgba(254, 197, 230, 0.28) 0%, transparent 50%),
+    linear-gradient(240deg, #F8F3FD 0%, #FFFDF9 56%, #FFF8EC 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(222, 181, 215, 0.4),
+    0 24px 68px rgba(37, 32, 56, 0.18);
+}
+
+/* Chấm lưới sổ tay mảnh & viền gáy tinh tế trên mặt tờ giấy đang lật */
+.page-turn-paper-lines {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(126, 107, 181, 0.16) 1.25px, transparent 1.5px);
+  background-size: 26px 26px;
+  opacity: 0.85;
+}
+
+/* Bóng gáy sách chuyển động mềm theo góc lật của tờ giấy */
+.page-turn-spine-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.page-turn-overlay.dir-next .page-turn-front .page-turn-spine-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(37, 32, 56, 0.22) 0%,
+    rgba(126, 107, 181, 0.1) 7%,
+    transparent 24%,
+    transparent 84%,
+    rgba(37, 32, 56, 0.08) 100%
+  );
+}
+
+.page-turn-overlay.dir-next .page-turn-back .page-turn-spine-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(37, 32, 56, 0.24) 0%,
+    rgba(126, 107, 181, 0.12) 10%,
+    transparent 30%
+  );
+}
+
+.page-turn-overlay.dir-prev .page-turn-front .page-turn-spine-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(37, 32, 56, 0.22) 0%,
+    rgba(126, 107, 181, 0.1) 7%,
+    transparent 24%,
+    transparent 84%,
+    rgba(37, 32, 56, 0.08) 100%
+  );
+}
+
+.page-turn-overlay.dir-prev .page-turn-back .page-turn-spine-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(37, 32, 56, 0.24) 0%,
+    rgba(126, 107, 181, 0.12) 10%,
+    transparent 30%
+  );
+}
+
+/* Vệt sáng cong nhẹ lướt qua mặt giấy khi đang lật tạo cảm giác cong mềm của tờ giấy thật */
+.page-turn-curl-gloss {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 22%,
+    rgba(255, 255, 255, 0.65) 48%,
+    rgba(254, 230, 134, 0.18) 56%,
+    transparent 78%
+  );
   opacity: 0;
   will-change: transform, opacity;
 }
 
-.plane-transition-overlay.is-running .plane-actor {
-  animation: paperPlaneTraverse 0.82s cubic-bezier(0.36, 0.04, 0.24, 1) forwards;
+.page-turn-overlay.dir-next .page-turn-curl-gloss {
+  animation: pageTurnGlossNext 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-.paper-plane-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 18px 34px rgba(126, 107, 181, 0.24));
+.page-turn-overlay.dir-prev .page-turn-curl-gloss {
+  animation: pageTurnGlossPrev 0.65s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
 /* Ẩn 2 dải phân cách giữa phần trên màn hình vì đã tách thành các trang riêng */
@@ -1069,7 +1179,7 @@ code {
     rgba(255, 253, 249, 0.42) 0%,
     rgba(245, 242, 252, 0.38) 100%
   );
-  padding: 36px 0 64px;
+  padding: 24px 0 46px;
   min-height: calc(100vh - var(--nav-height));
   min-height: calc(100dvh - var(--nav-height));
   display: none;
@@ -1162,13 +1272,19 @@ code {
   position: relative;
   width: 100%;
   max-width: 960px;
-  min-height: 400px;
-  margin: 44px auto 12px;
+  min-height: 376px;
+  margin: 22px auto 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 62px 12px 24px;
+  padding: 32px 12px 24px;
   perspective: 1400px;
+}
+
+.envelope-theater[data-state="opening"],
+.envelope-theater[data-state="opened"],
+.envelope-theater[data-state="expanding"] {
+  min-height: 416px;
 }
 
 /* Sticker ngôi sao 4 cánh & trái tim pastel */
@@ -1211,19 +1327,19 @@ code {
   animation: stickerFloat 4.6s ease-in-out infinite 0.4s;
 }
 
-/* CHIẾC PHONG BÌ STATIONERY CAO CẤP ĐÓNG KÍN Ở CHÍNH GIỮA */
+/* CHIẾC PHONG BÌ STATIONERY CAO CẤP ĐÓNG KÍN Ở CHÍNH GIỮA (PHÓNG TO +17% CÂN ĐỐI TRUNG TÂM) */
 .envelope-vessel {
   position: relative;
-  width: 430px;
-  height: 268px;
+  width: 504px;
+  height: 314px;
   z-index: 6;
   cursor: pointer;
   outline: none;
   perspective: 1200px;
   transform-style: preserve-3d;
-  border-radius: 16px;
+  border-radius: 18px;
   transition:
-    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.5s ease,
     filter 0.5s ease;
   will-change: transform, opacity;
@@ -1275,10 +1391,10 @@ code {
   animation: envelopeSquashAnticipate 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
 }
 
-/* Khi mở nắp (Nhịp 2): phong bì trượt nhẹ xuống tạo thêm khoảng thoáng tuyệt đối phía trên */
+/* Khi mở nắp (Nhịp 2): phong bì trượt nhẹ xuống tạo khoảng thoáng tuyệt đối để nắp 180° không bao giờ chạm chữ phụ */
 .envelope-theater.is-flap-open .envelope-vessel {
   animation: none;
-  transform: translateY(42px);
+  transform: translateY(120px) scale(0.92);
 }
 
 /* Khi mở xong: phong bì hạ nhẹ làm nền phía sau để 3 tờ giấy tỏa sáng phía trước */
@@ -1293,14 +1409,14 @@ code {
 .envelope-theater[data-state="opened"] .envelope-vessel {
   animation: none;
   z-index: 3;
-  transform: translateY(88px) scale(0.84);
-  opacity: 0.62;
+  transform: translateY(114px) scale(0.76);
+  opacity: 0.6;
 }
 
 .envelope-theater[data-state="expanding"] .envelope-vessel {
   animation: none;
   z-index: 3;
-  transform: translateY(96px) scale(0.78);
+  transform: translateY(122px) scale(0.7);
   opacity: 0;
   transition: transform 0.34s ease, opacity 0.28s ease;
 }
@@ -1387,19 +1503,19 @@ code {
 .env-open-prompt {
   position: absolute;
   left: 50%;
-  bottom: 24px;
+  bottom: 28px;
   transform: translateX(-50%);
   z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 22px;
+  padding: 9px 26px;
   border-radius: var(--radius-pill);
   background: linear-gradient(100deg, #FFF5C8 0%, #FEE686 58%, #FFE2EE 100%);
   border: 1.6px solid rgba(212, 148, 45, 0.56);
   color: var(--ink);
   font-family: var(--font-sub);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   white-space: nowrap;
@@ -1435,9 +1551,9 @@ code {
 /* Dấu bưu điện nét mảnh VNU-USSH · 2026 góc trên trái mặt phong bì */
 .env-front-postmark {
   position: absolute;
-  top: 14px;
-  left: 16px;
-  width: 108px;
+  top: 16px;
+  left: 18px;
+  width: 122px;
   height: auto;
   z-index: 8;
   opacity: 0.56;
@@ -1465,15 +1581,16 @@ code {
 /* Con tem bưu chính mini răng cưa pastel ở góc trên phải */
 .env-postage-stamp {
   position: absolute;
-  top: 14px;
-  right: 18px;
+  top: 16px;
+  right: 20px;
   z-index: 8;
   padding: 4px;
   background: #FFFFFF;
   border-radius: 3px;
   border: 1.5px dashed rgba(146, 84, 132, 0.42);
   box-shadow: 0 5px 12px rgba(37, 32, 56, 0.14);
-  transform: rotate(5deg);
+  transform: rotate(5deg) scale(1.08);
+  transform-origin: top right;
   pointer-events: none;
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
@@ -1493,12 +1610,12 @@ code {
   top: 0;
   left: 0;
   right: 0;
-  height: 134px;
+  height: 154px;
   transform-origin: center top;
   transform-style: preserve-3d;
   transform: rotateX(0deg);
   z-index: 7;
-  transition: transform 0.56s cubic-bezier(0.32, 0.08, 0.24, 1);
+  transition: transform 0.56s cubic-bezier(0.36, 0.06, 0.24, 1);
   will-change: transform;
   pointer-events: none;
 }
@@ -1554,10 +1671,10 @@ code {
 .env-wax-seal {
   position: absolute;
   left: 50%;
-  top: 126px;
+  top: 145px;
   transform: translate(-50%, -50%) scale(1);
-  width: 66px;
-  height: 66px;
+  width: 74px;
+  height: 74px;
   display: grid;
   place-items: center;
   z-index: 10;
@@ -1580,7 +1697,7 @@ code {
   z-index: 2;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   font-weight: 700;
   color: #5C3908;
   text-shadow: 0 1px 1px rgba(255, 250, 224, 0.85);
@@ -1621,7 +1738,7 @@ code {
 .seal-burst-layer {
   position: absolute;
   left: 50%;
-  top: 126px;
+  top: 145px;
   width: 0;
   height: 0;
   z-index: 15;
@@ -1682,7 +1799,7 @@ code {
 
 .fan-sheet-center {
   --rest-tilt: 0deg;
-  --rest-y: -26px;
+  --rest-y: -8px;
   --sheet-glow: rgba(255, 210, 115, 0.88);
   --flight-delay: 0ms;
   z-index: 14;
@@ -1690,7 +1807,7 @@ code {
 
 .fan-sheet-left {
   --rest-tilt: -5deg;
-  --rest-y: 10px;
+  --rest-y: 22px;
   --sheet-glow: rgba(191, 174, 227, 0.88);
   --flight-delay: 95ms;
   z-index: 13;
@@ -1698,7 +1815,7 @@ code {
 
 .fan-sheet-right {
   --rest-tilt: 5deg;
-  --rest-y: 10px;
+  --rest-y: 22px;
   --sheet-glow: rgba(254, 197, 230, 0.9);
   --flight-delay: 185ms;
   z-index: 13;
@@ -2255,19 +2372,6 @@ code {
 
 .collage-center:hover .envelope-mini-seal::after {
   animation: metallicSweep 0.85s var(--ease-smooth) forwards;
-}
-
-.hero-gratitude {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(0.96rem, 1.35vw, 1.08rem);
-  font-weight: 600;
-  color: var(--ink);
-  max-width: 680px;
-  margin: 12px auto 24px;
-  padding: 6px 18px;
-  line-height: 1.62;
-  letter-spacing: 0.01em;
 }
 
 .hero-cta-wrap {
@@ -3820,34 +3924,39 @@ code {
   color: #54418C;
 }
 
-/* Lời cảm ơn trang trọng ở cuối trang 03 / Tổng kết */
+/* Lời cảm ơn trực tiếp, thoáng đẹp trên nền lưới chấm ở cuối trang 03 / Tổng kết (không khung hộp, 1 dòng trên desktop) */
 .reflection-gratitude {
-  max-width: 720px;
-  margin: 34px auto 0;
-  padding: 20px 28px;
+  max-width: 100%;
+  margin: 40px auto 6px;
+  padding: 6px 12px;
   text-align: center;
-  border-radius: var(--radius-md);
-  background: linear-gradient(125deg, rgba(255, 253, 249, 0.92) 0%, rgba(245, 242, 252, 0.88) 52%, rgba(254, 197, 230, 0.26) 100%);
-  border: 1px solid rgba(191, 174, 227, 0.55);
-  box-shadow: 0 12px 28px rgba(37, 32, 56, 0.06);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .reflection-gratitude-ornament {
   display: block;
-  font-size: 0.78rem;
-  letter-spacing: 0.34em;
+  font-size: 0.8rem;
+  letter-spacing: 0.36em;
   color: var(--lavender-deep);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .reflection-gratitude-text {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(1rem, 1.45vw, 1.16rem);
+  font-size: clamp(0.98rem, 1.42vw, 1.15rem);
   font-weight: 600;
   color: var(--ink);
-  line-height: 1.65;
+  line-height: 1.62;
   margin: 0;
+}
+
+@media (min-width: 821px) {
+  .reflection-gratitude-text {
+    white-space: nowrap;
+  }
 }
 
 /* =========================================================================
@@ -4242,53 +4351,83 @@ code {
   42% { transform: rotate(9deg); }
 }
 
-@keyframes paperPlaneTraverse {
+/* Keyframes Lật trang sổ tay 3D (0.65s, cubic-bezier(0.65, 0, 0.35, 1)) */
+@keyframes pageTurnLeafNext {
   0% {
-    transform: translate(-50%, -50%) translate3d(-66vw, 58vh, 0) scale(0.38) rotate(-8deg);
+    transform: rotateY(0deg);
     opacity: 0;
   }
-  10% {
+  8% {
     opacity: 1;
   }
-  32% {
-    transform: translate(-50%, -50%) translate3d(-14vw, 12vh, 0) scale(2.8) rotate(-4deg);
+  50% {
+    transform: rotateY(-90deg);
     opacity: 1;
   }
-  46% {
-    transform: translate(-50%, -50%) translate3d(0vw, 0vh, 0) scale(13.5) rotate(0deg);
-    opacity: 1;
-  }
-  55% {
-    transform: translate(-50%, -50%) translate3d(4vw, -3vh, 0) scale(13.5) rotate(1deg);
-    opacity: 1;
-  }
-  76% {
-    transform: translate(-50%, -50%) translate3d(34vw, -28vh, 0) scale(2.2) rotate(-3deg);
-    opacity: 1;
-  }
-  94% {
-    opacity: 0.92;
+  88% {
+    opacity: 0.95;
   }
   100% {
-    transform: translate(-50%, -50%) translate3d(76vw, -64vh, 0) scale(0.42) rotate(-10deg);
+    transform: rotateY(-180deg);
     opacity: 0;
   }
 }
 
-@keyframes paperPlaneVeil {
+@keyframes pageTurnLeafPrev {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: rotateY(90deg);
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotateY(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pageTurnBackingFade {
   0% { opacity: 0; }
-  28% { opacity: 0; }
-  41% { opacity: 1; }
-  57% { opacity: 1; }
-  74% { opacity: 0; }
+  12% { opacity: 0.96; }
+  52% { opacity: 0.98; }
+  88% { opacity: 0; }
   100% { opacity: 0; }
 }
 
-@keyframes paperPlaneWind {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-32deg) scaleX(0.2); }
-  30% { opacity: 0.65; transform: translate(-50%, -50%) rotate(-32deg) scaleX(1); }
-  55% { opacity: 0.45; transform: translate(-50%, -50%) rotate(-32deg) scaleX(1.1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-32deg) scaleX(0.3); }
+@keyframes pageTurnCastNext {
+  0% { opacity: 0; transform: translateX(65%); }
+  25% { opacity: 0.85; transform: translateX(22%); }
+  52% { opacity: 1; transform: translateX(0%); }
+  100% { opacity: 0; transform: translateX(-45%); }
+}
+
+@keyframes pageTurnCastPrev {
+  0% { opacity: 0; transform: translateX(-65%); }
+  25% { opacity: 0.85; transform: translateX(-22%); }
+  52% { opacity: 1; transform: translateX(0%); }
+  100% { opacity: 0; transform: translateX(45%); }
+}
+
+@keyframes pageTurnGlossNext {
+  0% { opacity: 0; transform: translateX(45%); }
+  36% { opacity: 0.92; transform: translateX(0%); }
+  75% { opacity: 0.25; transform: translateX(-45%); }
+  100% { opacity: 0; transform: translateX(-60%); }
+}
+
+@keyframes pageTurnGlossPrev {
+  0% { opacity: 0; transform: translateX(-45%); }
+  36% { opacity: 0.92; transform: translateX(0%); }
+  75% { opacity: 0.25; transform: translateX(45%); }
+  100% { opacity: 0; transform: translateX(60%); }
 }
 
 @keyframes wcDrift1 {
@@ -4416,7 +4555,7 @@ code {
 
   .cursor-sparkle-canvas,
   .sheet-zoom-overlay,
-  .plane-transition-overlay {
+  .page-turn-overlay {
     display: none !important;
   }
 
@@ -4568,9 +4707,9 @@ code {
 
   /* Khi mở thư trên iPad/Mobile: Tờ Hồ sơ sinh viên to ở trên, 2 tờ Dự án & Tổng kết gọn ở hàng dưới */
   .envelope-theater {
-    min-height: 312px;
-    margin-top: 38px;
-    padding: 50px 6px 20px;
+    min-height: 296px;
+    margin-top: 18px;
+    padding: 24px 6px 18px;
   }
 
   .envelope-theater[data-state="opening"],
@@ -4580,26 +4719,26 @@ code {
   }
 
   .envelope-vessel {
-    width: min(100%, 360px);
-    height: 226px;
+    width: min(100%, 412px);
+    height: 258px;
   }
 
   .env-flap-3d {
-    height: 114px;
+    height: 128px;
   }
 
   .env-wax-seal {
-    top: 106px;
-    width: 56px;
-    height: 56px;
+    top: 120px;
+    width: 62px;
+    height: 62px;
   }
 
   .env-wax-letter {
-    font-size: 1.38rem;
+    font-size: 1.52rem;
   }
 
   .seal-burst-layer {
-    top: 106px;
+    top: 120px;
   }
 
   .env-front-postmark {
@@ -4746,9 +4885,9 @@ code {
   }
 
   .envelope-theater {
-    min-height: 278px;
-    margin-top: 34px;
-    padding: 46px 4px 18px;
+    min-height: 256px;
+    margin-top: 16px;
+    padding: 20px 4px 16px;
   }
 
   .envelope-theater[data-state="opening"],
@@ -4758,26 +4897,26 @@ code {
   }
 
   .envelope-vessel {
-    width: min(100%, 318px);
-    height: 202px;
+    width: min(100%, 342px);
+    height: 218px;
   }
 
   .env-flap-3d {
-    height: 102px;
+    height: 108px;
   }
 
   .env-wax-seal {
-    top: 95px;
-    width: 50px;
-    height: 50px;
+    top: 101px;
+    width: 54px;
+    height: 54px;
   }
 
   .env-wax-letter {
-    font-size: 1.24rem;
+    font-size: 1.32rem;
   }
 
   .seal-burst-layer {
-    top: 95px;
+    top: 101px;
   }
 
   .env-front-postmark {
@@ -5009,22 +5148,22 @@ code {
   }
 
   .envelope-vessel {
-    width: min(100%, 280px);
-    height: 184px;
+    width: min(100%, 312px);
+    height: 202px;
   }
 
   .env-flap-3d {
-    height: 92px;
+    height: 100px;
   }
 
   .env-wax-seal {
-    top: 86px;
-    width: 46px;
-    height: 46px;
+    top: 93px;
+    width: 50px;
+    height: 50px;
   }
 
   .seal-burst-layer {
-    top: 86px;
+    top: 93px;
   }
 
   .fan-main-heading {
@@ -5076,7 +5215,7 @@ code {
   .cat-mascot,
   .cursor-sparkle-canvas,
   .sheet-zoom-overlay,
-  .plane-transition-overlay,
+  .page-turn-overlay,
   .scroll-progress,
   .site-header,
   .section-hero,
@@ -5347,10 +5486,10 @@ code {
   }
 
   .reflection-gratitude {
-    margin-top: 16px;
-    padding: 12px 16px;
-    background: #FFFFFF !important;
-    border: 1px solid rgba(37, 32, 56, 0.22);
+    margin-top: 18px;
+    padding: 8px 0 0;
+    background: transparent !important;
+    border: none !important;
     box-shadow: none !important;
     break-inside: avoid;
     page-break-inside: avoid;
