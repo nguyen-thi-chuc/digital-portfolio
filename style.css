@@ -3331,39 +3331,8 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 14px;
-}
-
-/* Con dấu mộc "✓ ĐÃ XEM" tự động hiện trên thẻ bài tập sau khi người dùng mở xem (không đè lên BÀI 1 hay MỤC 1.4) */
-.viewed-stamp {
-  display: none;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  padding: 2px 9px;
-  border-radius: 6px;
-  background: rgba(164, 236, 218, 0.36);
-  border: 1.5px solid #4E9E89;
-  color: #1D6453;
-  font-family: var(--font-sub);
-  font-size: 0.61rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: rotate(-6deg);
-  box-shadow: 0 3px 8px rgba(78, 158, 137, 0.18);
-  pointer-events: none;
-}
-
-.project-card.is-viewed .viewed-stamp {
-  display: inline-flex;
-}
-
-.project-card.is-just-viewed .viewed-stamp {
-  animation: viewedStampPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 /* Badge mã bài theo màu nhấn của thẻ */
@@ -4594,7 +4563,7 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   right: 8px;
   bottom: calc(100% + 12px);
   width: max-content;
-  max-width: min(260px, calc(100vw - 44px));
+  max-width: min(286px, calc(100vw - 40px));
   padding: 10px 15px;
   border-radius: 16px 16px 4px 16px;
   background: linear-gradient(135deg, #FFFDF9 0%, #F7F1FE 62%, #FFF0F7 100%);
@@ -4977,12 +4946,6 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
     opacity: 0;
     transform: translate3d(var(--fx-x, 0px), var(--fx-y, -68px), 0) scale(1.15) rotate(var(--fx-r, 18deg));
   }
-}
-
-@keyframes viewedStampPop {
-  0% { opacity: 0; transform: scale(1.65) rotate(-15deg); }
-  60% { opacity: 1; transform: scale(0.92) rotate(-4deg); }
-  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
 }
 
 @keyframes waxStampPress {
@@ -5924,7 +5887,7 @@ html[data-theme="night"] .avatar-polaroid:hover .polaroid-flip-hint {
   color: #252038;
 }
 
-/* Trang Dự án, dấu mộc ĐÃ XEM & Modal PDF ban đêm */
+/* Trang Dự án & Modal PDF ban đêm */
 html[data-theme="night"] .section-desc-hint {
   background: rgba(36, 30, 56, 0.85);
   border-color: rgba(191, 174, 227, 0.36);
@@ -5959,13 +5922,6 @@ html[data-theme="night"] .card-open-btn,
 html[data-theme="night"] .project-card:hover .card-open-btn,
 html[data-theme="night"] .card-open-btn:hover {
   color: #252038;
-}
-
-html[data-theme="night"] .viewed-stamp {
-  background: rgba(164, 236, 218, 0.16);
-  border-color: #7EE0C7;
-  color: #A4ECDA;
-  box-shadow: 0 3px 10px rgba(126, 224, 199, 0.2);
 }
 
 html[data-theme="night"] .modal-overlay {
@@ -6196,7 +6152,6 @@ html[data-theme="night"] .sheet-zoom-badge {
   .wax-seal,
   .polaroid-flip-hint,
   .polaroid-face-back,
-  .viewed-stamp,
   .the-end-wrap,
   .card-open-btn,
   .file-item-actions,

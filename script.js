@@ -669,6 +669,7 @@
     if (envelopeVessel) {
       envelopeVessel.setAttribute('tabindex', '0');
     }
+    syncCatSpeechIfOpen();
   }
 
   function computeSheetOriginsFromEnvelope() {
@@ -709,6 +710,7 @@
       fanSheets.forEach(function (sheet) {
         sheet.setAttribute('tabindex', '0');
       });
+      syncCatSpeechIfOpen();
       return;
     }
 
@@ -717,6 +719,7 @@
     envelopeTheater.classList.add('is-anticipation', 'is-seal-popped');
     spawnWaxSealBurst();
     triggerCatHop(true);
+    syncCatSpeechIfOpen();
 
     // Đo tọa độ gốc tại miệng phong bì sau khi theater nhận chiều cao mở rộng trên mọi thiết bị
     computeSheetOriginsFromEnvelope();
@@ -744,6 +747,7 @@
       fanSheets.forEach(function (sheet) {
         sheet.setAttribute('tabindex', '0');
       });
+      syncCatSpeechIfOpen();
     }, 1300);
   }
 
@@ -1461,7 +1465,6 @@
     if (!detailsEl) return;
 
     activeProjectIndex = index;
-    markProjectAsViewed(index);
     const badgeText =
       (codeEl ? codeEl.textContent.trim() : 'BÀI ' + (index + 1)) +
       (tagEl ? ' · ' + tagEl.textContent.trim() : '');
@@ -1635,86 +1638,13 @@
   });
 
   /* -----------------------------------------------------------------------
-     8B. DẤU MỘC "✓ ĐÃ XEM" TỰ ĐỘNG TRÊN 6 THẺ BÀI TẬP (LƯU LOCALSTORAGE)
-     ----------------------------------------------------------------------- */
-  const VIEWED_STORAGE_KEY = 'portfolio_viewed_projects_v1';
-  let viewedProjectsSet = new Set();
-
-  function loadViewedProjects() {
-    try {
-      const raw = window.localStorage.getItem(VIEWED_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          parsed.forEach(function (idx) {
-            if (typeof idx === 'number' && idx >= 0 && idx < projectCards.length) {
-              viewedProjectsSet.add(idx);
-            }
-          });
-        }
-      }
-    } catch (err) {
-      // Bỏ qua nếu trình duyệt chặn localStorage
-    }
-  }
-
-  function saveViewedProjects() {
-    try {
-      window.localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(Array.from(viewedProjectsSet)));
-    } catch (err) {
-      // Bỏ qua nếu trình duyệt chặn localStorage
-    }
-  }
-
-  function initProjectViewedStamps() {
-    loadViewedProjects();
-    projectCards.forEach(function (card, index) {
-      const topRow = card.querySelector('.project-card-top');
-      if (topRow && !topRow.querySelector('.viewed-stamp')) {
-        const stamp = document.createElement('span');
-        stamp.className = 'viewed-stamp';
-        stamp.setAttribute('aria-hidden', 'true');
-        stamp.textContent = '✓ ĐÃ XEM';
-        const sectionTag = topRow.querySelector('.project-section-tag');
-        if (sectionTag) {
-          topRow.insertBefore(stamp, sectionTag);
-        } else {
-          topRow.appendChild(stamp);
-        }
-      }
-      if (viewedProjectsSet.has(index)) {
-        card.classList.add('is-viewed');
-      }
-    });
-  }
-
-  function markProjectAsViewed(index) {
-    const card = projectCards[index];
-    if (!card) return;
-    const isNew = !viewedProjectsSet.has(index);
-    viewedProjectsSet.add(index);
-    card.classList.add('is-viewed');
-
-    if (isNew) {
-      saveViewedProjects();
-      card.classList.remove('is-just-viewed');
-      void card.offsetWidth;
-      card.classList.add('is-just-viewed');
-      window.setTimeout(function () {
-        card.classList.remove('is-just-viewed');
-      }, 650);
-    }
-  }
-
-  initProjectViewedStamps();
-
-  /* -----------------------------------------------------------------------
      8C. LẬT MẶT SAU ẢNH ĐẠI DIỆN POLAROID (3D FLIP 180°)
      ----------------------------------------------------------------------- */
   if (avatarPolaroid) {
     function togglePolaroidFlip() {
       const flipped = avatarPolaroid.classList.toggle('is-flipped');
       avatarPolaroid.setAttribute('aria-pressed', String(flipped));
+      syncCatSpeechIfOpen();
       triggerCatHop(true);
     }
 
@@ -1899,15 +1829,44 @@
   }
 
   /* -----------------------------------------------------------------------
-     9. LINH VẬT MÈO HOẠT HÌNH SVG: LIẾC MẮT, VẪY TAY & BONG BÓNG THOẠI THEO TRANG
+     9. LINH VẬT MÈO HOẠT HÌNH SVG: LIẾC MẮT, VẪY TAY & 6 CÂU THOẠI THEO TRẠNG THÁI
      ----------------------------------------------------------------------- */
   const CAT_DIALOGUES = {
-    hero: 'Bấm vào lá thư để mở portfolio!',
-    'gioi-thieu': 'Bấm vào ảnh Polaroid để lật xem mặt sau nhé!',
-    'du-an': 'Bấm MỞ BÀI để xem file PDF!',
-    'tong-ket': 'Em cảm ơn thầy cô đã xem hết portfolio!'
+    heroClosed: 'Bấm mở thư để xem các phần trong portfolio (˵ •̀ ᴗ - ˵ ) ✧!',
+    heroOpened: 'Bấm vào từng lá thư để chuyển sang các phần tương ứng (˵ •̀ ᴗ - ˵ ) ✧!',
+    aboutFront: 'Bấm vào ảnh đại diện để lật mở mặt sau (˵ •̀ ᴗ - ˵ ) ✧!',
+    aboutBack: 'Bấm vào ảnh đại diện để lật mở về mặt trước (˵ •̀ ᴗ - ˵ ) ✧!',
+    projects: 'Bấm MỞ BÀI để xem chi tiết các bài tập dự án (˵ •̀ ᴗ - ˵ ) ✧!',
+    reflection: 'Em cảm ơn thầy cô đã xem hết portfolio (˵ •̀ ᴗ - ˵ ) ✧!'
   };
   let catBubbleTimer = null;
+
+  function getCurrentCatDialogue() {
+    if (currentViewName === 'hero') {
+      const envState = envelopeTheater ? envelopeTheater.getAttribute('data-state') : 'closed';
+      return envState && envState !== 'closed' ? CAT_DIALOGUES.heroOpened : CAT_DIALOGUES.heroClosed;
+    }
+    if (currentViewName === 'gioi-thieu') {
+      const isFlipped = avatarPolaroid ? avatarPolaroid.classList.contains('is-flipped') : false;
+      return isFlipped ? CAT_DIALOGUES.aboutBack : CAT_DIALOGUES.aboutFront;
+    }
+    if (currentViewName === 'du-an') {
+      return CAT_DIALOGUES.projects;
+    }
+    if (currentViewName === 'tong-ket') {
+      return CAT_DIALOGUES.reflection;
+    }
+    return CAT_DIALOGUES.heroClosed;
+  }
+
+  function syncCatSpeechIfOpen() {
+    if (!catSpeechBubble || catSpeechBubble.hidden || !catSpeechText) return;
+    catSpeechText.textContent = getCurrentCatDialogue();
+    window.clearTimeout(catBubbleTimer);
+    catBubbleTimer = window.setTimeout(function () {
+      hideCatSpeech();
+    }, 4500);
+  }
 
   function spawnCatLoveParticles() {
     if (!catFxLayer || prefersReducedMotion) return;
@@ -1962,8 +1921,7 @@
       return;
     }
 
-    const msg = CAT_DIALOGUES[currentViewName] || CAT_DIALOGUES.hero;
-    catSpeechText.textContent = msg;
+    catSpeechText.textContent = getCurrentCatDialogue();
     catSpeechBubble.hidden = false;
     spawnCatLoveParticles();
     triggerCatHop(true);
