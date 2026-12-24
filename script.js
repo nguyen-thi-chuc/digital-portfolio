@@ -15,7 +15,12 @@
   'use strict';
 
   const header = document.getElementById('siteHeader');
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const avatarPolaroid = document.getElementById('avatarPolaroid');
   const polaroidWaxSeal = document.getElementById('polaroidWaxSeal');
+  const theEndBtn = document.getElementById('theEndBtn');
+  const theEndMessage = document.getElementById('theEndMessage');
+  const confettiCanvas = document.getElementById('confettiBurstCanvas');
   const highlightMarks = Array.from(document.querySelectorAll('.hl'));
   const navToggle = document.getElementById('navToggle');
   const mainNav = document.getElementById('mainNav');
@@ -50,6 +55,10 @@
   const toastEl = document.getElementById('toast');
 
   const catMascot = document.getElementById('catMascot');
+  const catTrigger = document.getElementById('catTrigger');
+  const catSpeechBubble = document.getElementById('catSpeechBubble');
+  const catSpeechText = document.getElementById('catSpeechText');
+  const catFxLayer = document.getElementById('catFxLayer');
   const catSvg = catMascot ? catMascot.querySelector('.cat-svg') : null;
   const catHead = document.getElementById('catHead');
   const catPupilLeft = document.getElementById('catPupilLeft');
@@ -170,6 +179,7 @@
       const rows = Math.ceil(dgState.h / spacing) + 2;
       const strength = dgState.curStrength;
       const radiusSq = radius * radius;
+      const isNight = document.documentElement.getAttribute('data-theme') === 'night';
 
       for (let r = 0; r < rows; r += 1) {
         const baseY = r * spacing + offsetY;
@@ -179,6 +189,24 @@
           let drawY = baseY;
           let dotR = 1.45;
           let fill = 'rgba(48, 38, 82, 0.17)';
+
+          if (isNight) {
+            // Chế độ Sổ tay ban đêm: các chấm lưới biến thành ánh sao nhỏ phát sáng dịu
+            const starSeed = (c * 17 + r * 31) % 11;
+            if (starSeed === 0) {
+              dotR = 1.95;
+              fill = 'rgba(254, 230, 134, 0.56)';
+            } else if (starSeed === 3) {
+              dotR = 1.75;
+              fill = 'rgba(254, 197, 230, 0.48)';
+            } else if (starSeed === 7) {
+              dotR = 1.8;
+              fill = 'rgba(164, 236, 218, 0.44)';
+            } else {
+              dotR = 1.3;
+              fill = 'rgba(218, 206, 255, 0.24)';
+            }
+          }
 
           if (strength > 0.008 && !prefersReducedMotion && !isTouchDevice) {
             const dx = baseX - dgState.curX;
@@ -196,18 +224,18 @@
                 drawY += (dy / dist) * push;
               }
 
-              dotR = 1.45 + smooth * 2.0;
+              dotR = (isNight ? 1.55 : 1.45) + smooth * 2.1;
 
               const hueMix = (c + r) % 4;
-              const alpha = (0.22 + smooth * 0.74).toFixed(3);
+              const alpha = (isNight ? 0.34 + smooth * 0.66 : 0.22 + smooth * 0.74).toFixed(3);
               if (hueMix === 0) {
-                fill = 'rgba(138, 108, 224, ' + alpha + ')';
+                fill = isNight ? 'rgba(203, 183, 250, ' + alpha + ')' : 'rgba(138, 108, 224, ' + alpha + ')';
               } else if (hueMix === 1) {
-                fill = 'rgba(244, 178, 48, ' + alpha + ')';
+                fill = isNight ? 'rgba(254, 230, 134, ' + alpha + ')' : 'rgba(244, 178, 48, ' + alpha + ')';
               } else if (hueMix === 2) {
-                fill = 'rgba(238, 118, 190, ' + alpha + ')';
+                fill = isNight ? 'rgba(254, 197, 230, ' + alpha + ')' : 'rgba(238, 118, 190, ' + alpha + ')';
               } else {
-                fill = 'rgba(92, 206, 178, ' + alpha + ')';
+                fill = isNight ? 'rgba(164, 236, 218, ' + alpha + ')' : 'rgba(92, 206, 178, ' + alpha + ')';
               }
             }
           }
@@ -757,6 +785,9 @@
 
     currentViewName = targetViewName;
     setActiveNav(targetViewName);
+    if (catSpeechBubble && !catSpeechBubble.hidden) {
+      catSpeechBubble.hidden = true;
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
     redrawBackdropOnScroll();
     lastHopScrollY = 0;
@@ -1430,6 +1461,7 @@
     if (!detailsEl) return;
 
     activeProjectIndex = index;
+    markProjectAsViewed(index);
     const badgeText =
       (codeEl ? codeEl.textContent.trim() : 'BÀI ' + (index + 1)) +
       (tagEl ? ' · ' + tagEl.textContent.trim() : '');
@@ -1603,8 +1635,359 @@
   });
 
   /* -----------------------------------------------------------------------
-     9. LINH VẬT MÈO HOẠT HÌNH SVG: LIẾC MẮT THEO CHUỘT & BẬT NHẢY KHI CUỘN
+     8B. DẤU MỘC "✓ ĐÃ XEM" TỰ ĐỘNG TRÊN 6 THẺ BÀI TẬP (LƯU LOCALSTORAGE)
      ----------------------------------------------------------------------- */
+  const VIEWED_STORAGE_KEY = 'portfolio_viewed_projects_v1';
+  let viewedProjectsSet = new Set();
+
+  function loadViewedProjects() {
+    try {
+      const raw = window.localStorage.getItem(VIEWED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(function (idx) {
+            if (typeof idx === 'number' && idx >= 0 && idx < projectCards.length) {
+              viewedProjectsSet.add(idx);
+            }
+          });
+        }
+      }
+    } catch (err) {
+      // Bỏ qua nếu trình duyệt chặn localStorage
+    }
+  }
+
+  function saveViewedProjects() {
+    try {
+      window.localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(Array.from(viewedProjectsSet)));
+    } catch (err) {
+      // Bỏ qua nếu trình duyệt chặn localStorage
+    }
+  }
+
+  function initProjectViewedStamps() {
+    loadViewedProjects();
+    projectCards.forEach(function (card, index) {
+      const topRow = card.querySelector('.project-card-top');
+      if (topRow && !topRow.querySelector('.viewed-stamp')) {
+        const stamp = document.createElement('span');
+        stamp.className = 'viewed-stamp';
+        stamp.setAttribute('aria-hidden', 'true');
+        stamp.textContent = '✓ ĐÃ XEM';
+        const sectionTag = topRow.querySelector('.project-section-tag');
+        if (sectionTag) {
+          topRow.insertBefore(stamp, sectionTag);
+        } else {
+          topRow.appendChild(stamp);
+        }
+      }
+      if (viewedProjectsSet.has(index)) {
+        card.classList.add('is-viewed');
+      }
+    });
+  }
+
+  function markProjectAsViewed(index) {
+    const card = projectCards[index];
+    if (!card) return;
+    const isNew = !viewedProjectsSet.has(index);
+    viewedProjectsSet.add(index);
+    card.classList.add('is-viewed');
+
+    if (isNew) {
+      saveViewedProjects();
+      card.classList.remove('is-just-viewed');
+      void card.offsetWidth;
+      card.classList.add('is-just-viewed');
+      window.setTimeout(function () {
+        card.classList.remove('is-just-viewed');
+      }, 650);
+    }
+  }
+
+  initProjectViewedStamps();
+
+  /* -----------------------------------------------------------------------
+     8C. LẬT MẶT SAU ẢNH ĐẠI DIỆN POLAROID (3D FLIP 180°)
+     ----------------------------------------------------------------------- */
+  if (avatarPolaroid) {
+    function togglePolaroidFlip() {
+      const flipped = avatarPolaroid.classList.toggle('is-flipped');
+      avatarPolaroid.setAttribute('aria-pressed', String(flipped));
+      triggerCatHop(true);
+    }
+
+    avatarPolaroid.addEventListener('click', function () {
+      togglePolaroidFlip();
+    });
+
+    avatarPolaroid.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        togglePolaroidFlip();
+      }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     8D. CHẾ ĐỘ "SỔ TAY BAN ĐÊM" (PASTEL NIGHT MODE · LƯU LOCALSTORAGE)
+     ----------------------------------------------------------------------- */
+  const THEME_STORAGE_KEY = 'portfolio_theme_v1';
+
+  function applyTheme(themeName, persist) {
+    const isNight = themeName === 'night';
+    if (isNight) {
+      document.documentElement.setAttribute('data-theme', 'night');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', String(isNight));
+      themeToggleBtn.setAttribute(
+        'aria-label',
+        isNight ? 'Chuyển về chế độ Sổ tay ban ngày' : 'Bật chế độ Sổ tay ban đêm'
+      );
+      themeToggleBtn.setAttribute(
+        'title',
+        isNight ? 'Chuyển về chế độ Sổ tay ban ngày' : 'Chế độ Sổ tay ban đêm'
+      );
+    }
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, isNight ? 'night' : 'light');
+      } catch (err) {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+    }
+
+    redrawBackdropOnScroll();
+  }
+
+  if (themeToggleBtn) {
+    const initialTheme =
+      document.documentElement.getAttribute('data-theme') === 'night' ? 'night' : 'light';
+    applyTheme(initialTheme, false);
+
+    themeToggleBtn.addEventListener('click', function () {
+      const currentIsNight = document.documentElement.getAttribute('data-theme') === 'night';
+      applyTheme(currentIsNight ? 'light' : 'night', true);
+      triggerCatHop(true);
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     8E. NÚT "✦ THE END ✦" BẮN PHÁO GIẤY & SAO PASTEL Ở CUỐI TRANG TỔNG KẾT
+     ----------------------------------------------------------------------- */
+  if (theEndBtn) {
+    const confettiParticles = [];
+    let confettiRaf = 0;
+
+    function resizeConfettiCanvas() {
+      if (!confettiCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+      confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+      const cCtx = confettiCanvas.getContext('2d');
+      if (cCtx) cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resizeConfettiCanvas();
+    window.addEventListener('resize', resizeConfettiCanvas, { passive: true });
+
+    function drawFourPointStar(cCtx, radius) {
+      cCtx.beginPath();
+      cCtx.moveTo(0, -radius);
+      cCtx.quadraticCurveTo(0, 0, radius, 0);
+      cCtx.quadraticCurveTo(0, 0, 0, radius);
+      cCtx.quadraticCurveTo(0, 0, -radius, 0);
+      cCtx.quadraticCurveTo(0, 0, 0, -radius);
+      cCtx.closePath();
+      cCtx.fill();
+    }
+
+    function stepConfetti() {
+      if (!confettiCanvas) return;
+      const cCtx = confettiCanvas.getContext('2d');
+      if (!cCtx) return;
+
+      cCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i -= 1) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.985;
+        p.rot += p.vRot;
+        p.life -= 1;
+
+        if (p.life <= 0) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        const alpha = Math.min(1, p.life / 24);
+        cCtx.save();
+        cCtx.globalAlpha = alpha;
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+
+        if (p.kind === 'star') {
+          drawFourPointStar(cCtx, p.size);
+        } else if (p.kind === 'circle') {
+          cCtx.beginPath();
+          cCtx.arc(0, 0, p.size * 0.48, 0, Math.PI * 2);
+          cCtx.fill();
+        } else {
+          const flutter = Math.cos(p.rot * 2.2);
+          cCtx.fillRect(-p.size * 0.6, -p.size * 0.32 * flutter, p.size * 1.2, p.size * 0.64);
+        }
+        cCtx.restore();
+      }
+
+      if (confettiParticles.length > 0) {
+        confettiRaf = window.requestAnimationFrame(stepConfetti);
+      } else {
+        cCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confettiRaf = 0;
+      }
+    }
+
+    function launchPastelConfetti(originX, originY) {
+      if (!confettiCanvas || prefersReducedMotion) return;
+      const palette = ['#BFAEE3', '#FEC5E6', '#FEE686', '#FFD273', '#A4ECDA', '#DEB5D7', '#FFFDF9'];
+      const total = 44;
+
+      for (let i = 0; i < total; i += 1) {
+        const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
+        const speed = 4.6 + Math.random() * 6.8;
+        const kindRoll = i % 5;
+        confettiParticles.push({
+          x: originX + (Math.random() - 0.5) * 34,
+          y: originY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(spreadAngle) * speed,
+          vy: Math.sin(spreadAngle) * speed - 1.5,
+          gravity: 0.16 + Math.random() * 0.08,
+          size: kindRoll < 2 ? 7 + Math.random() * 5 : 6 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.24,
+          color: palette[i % palette.length],
+          kind: kindRoll < 2 ? 'star' : kindRoll === 2 ? 'circle' : 'ribbon',
+          life: 62 + Math.floor(Math.random() * 34)
+        });
+      }
+
+      if (!confettiRaf) {
+        confettiRaf = window.requestAnimationFrame(stepConfetti);
+      }
+    }
+
+    theEndBtn.addEventListener('click', function () {
+      const rect = theEndBtn.getBoundingClientRect();
+      launchPastelConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      triggerCatHop(true);
+
+      if (theEndMessage) {
+        theEndMessage.textContent = 'Cảm ơn thầy cô và các bạn đã ghé thăm portfolio của em! ✨';
+        theEndMessage.classList.add('is-visible');
+      }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     9. LINH VẬT MÈO HOẠT HÌNH SVG: LIẾC MẮT, VẪY TAY & BONG BÓNG THOẠI THEO TRANG
+     ----------------------------------------------------------------------- */
+  const CAT_DIALOGUES = {
+    hero: 'Bấm vào lá thư để mở portfolio!',
+    'gioi-thieu': 'Bấm vào ảnh Polaroid để lật xem mặt sau nhé!',
+    'du-an': 'Bấm MỞ BÀI để xem file PDF!',
+    'tong-ket': 'Em cảm ơn thầy cô đã xem hết portfolio!'
+  };
+  let catBubbleTimer = null;
+
+  function spawnCatLoveParticles() {
+    if (!catFxLayer || prefersReducedMotion) return;
+    const colors = ['#FEC5E6', '#F48BC7', '#FEE686', '#BFAEE3', '#A4ECDA'];
+    const total = 6;
+
+    for (let i = 0; i < total; i += 1) {
+      const el = document.createElement('span');
+      el.className = 'cat-float-fx';
+      const offsetX = (i - 2.5) * 14 + (Math.random() - 0.5) * 10;
+      const offsetY = -(52 + Math.random() * 36);
+      const rot = Math.round((Math.random() - 0.5) * 44) + 'deg';
+      const size = (13 + Math.random() * 6).toFixed(1) + 'px';
+      const dur = (0.85 + Math.random() * 0.35).toFixed(2) + 's';
+      const color = colors[i % colors.length];
+
+      el.style.setProperty('--fx-x', offsetX.toFixed(1) + 'px');
+      el.style.setProperty('--fx-y', offsetY.toFixed(1) + 'px');
+      el.style.setProperty('--fx-r', rot);
+      el.style.setProperty('--fx-sz', size);
+      el.style.setProperty('--fx-dur', dur);
+
+      if (i % 2 === 0) {
+        el.innerHTML =
+          '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none"><path d="M12 20.5 C12 20.5 3.5 14.8 3.5 8.8 C3.5 5.8 5.8 3.8 8.4 3.8 C10.1 3.8 11.4 4.8 12 6.2 C12.6 4.8 13.9 3.8 15.6 3.8 C18.2 3.8 20.5 5.8 20.5 8.8 C20.5 14.8 12 20.5 12 20.5 Z" fill="' +
+          color +
+          '" stroke="#252038" stroke-width="1.3" /></svg>';
+      } else {
+        el.innerHTML =
+          '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none"><path d="M12 2 C13.2 8.8 15.2 10.8 22 12 C15.2 13.2 13.2 15.2 12 22 C10.8 15.2 8.8 13.2 2 12 C8.8 10.8 10.8 8.8 12 2 Z" fill="' +
+          color +
+          '" stroke="#252038" stroke-width="1.2" /></svg>';
+      }
+
+      catFxLayer.appendChild(el);
+      window.setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 1250);
+    }
+  }
+
+  function hideCatSpeech() {
+    if (!catSpeechBubble) return;
+    catSpeechBubble.hidden = true;
+    window.clearTimeout(catBubbleTimer);
+  }
+
+  function toggleCatSpeech() {
+    if (!catSpeechBubble || !catSpeechText) return;
+    if (!catSpeechBubble.hidden) {
+      hideCatSpeech();
+      return;
+    }
+
+    const msg = CAT_DIALOGUES[currentViewName] || CAT_DIALOGUES.hero;
+    catSpeechText.textContent = msg;
+    catSpeechBubble.hidden = false;
+    spawnCatLoveParticles();
+    triggerCatHop(true);
+
+    window.clearTimeout(catBubbleTimer);
+    catBubbleTimer = window.setTimeout(function () {
+      hideCatSpeech();
+    }, 4500);
+  }
+
+  if (catTrigger) {
+    catTrigger.addEventListener('click', function (event) {
+      event.stopPropagation();
+      toggleCatSpeech();
+    });
+  }
+
+  if (catSpeechBubble) {
+    catSpeechBubble.addEventListener('click', function (event) {
+      event.stopPropagation();
+      hideCatSpeech();
+    });
+  }
+
   function triggerCatHop(forceRestart) {
     if (!catMascot || prefersReducedMotion) return;
 
