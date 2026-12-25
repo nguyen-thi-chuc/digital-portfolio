@@ -196,6 +196,123 @@ body {
   display: block;
 }
 
+/* Lớp sao băng mảnh riêng cho Chế độ Sổ tay ban đêm (ẩn ở chế độ Sáng & khi in PDF) */
+.shooting-stars-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+
+html[data-theme="night"] .shooting-stars-layer {
+  display: block;
+}
+
+.shooting-star {
+  position: absolute;
+  width: var(--ss-len, 130px);
+  height: 1.8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    var(--ss-tail, rgba(254, 230, 134, 0.72)) 26%,
+    var(--ss-tail-end, rgba(191, 174, 227, 0.42)) 62%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 5px rgba(255, 252, 235, 0.72));
+  transform-origin: left center;
+  transform: rotate(var(--ss-angle, -32deg)) translate3d(0, 0, 0);
+  opacity: 0;
+  animation: shootingStarGlide var(--ss-dur, 1.05s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.shooting-star::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 8px 2px rgba(255, 252, 235, 0.92), 0 0 14px 3px rgba(191, 174, 227, 0.55);
+  transform: translateY(-50%);
+}
+
+/* View Transition API: vòng tròn lan tỏa mượt từ nút Mặt trăng / Mặt trời (~0.55s) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Fallback chuyển mượt bằng CSS khi trình duyệt không hỗ trợ document.startViewTransition */
+html.theme-fallback-transition body,
+html.theme-fallback-transition .page-backdrop,
+html.theme-fallback-transition .site-header,
+html.theme-fallback-transition .project-card,
+html.theme-fallback-transition .goal-card,
+html.theme-fallback-transition .reflection-sheet,
+html.theme-fallback-transition .site-footer {
+  transition: background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s ease, border-color 0.42s ease !important;
+}
+
+/* Màn chào mở đầu siêu nhanh lúc mới tải trang (~0.85s, chỉ chạy 1 lần, không khóa tương tác) */
+.section-hero.intro-animate .hero-masthead {
+  animation: introMastheadRise 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.section-hero.intro-animate .envelope-theater {
+  animation: introEnvelopeLand 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+/* Hiệu ứng Nút bấm nam châm nhẹ (tối đa 3-4px, độc lập với transform) & gợn sóng pastel khi click */
+.is-magnetic-btn {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition-property: translate, transform, background-color, background, color, border-color, box-shadow, opacity;
+  transition-duration: 0.28s, 0.3s, 0.25s, 0.25s, 0.25s, 0.25s, 0.25s, 0.25s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), var(--ease-bounce), ease, ease, ease, ease, ease, ease;
+}
+
+.is-magnetic-btn.is-magnetic-active {
+  transition-duration: 0.08s, 0.3s, 0.25s, 0.25s, 0.25s, 0.25s, 0.25s, 0.25s;
+}
+
+.is-ripple-host {
+  overflow: hidden;
+}
+
+.is-ripple-host:not(.env-open-prompt) {
+  position: relative;
+}
+
+.btn-ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(254, 197, 230, 0.62) 52%,
+    rgba(191, 174, 227, 0.36) 100%
+  );
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0.72;
+  animation: pastelBtnRipple 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Lớp họa tiết đồ họa trôi theo chiều sâu (Parallax floating doodles) */
 .floating-doodles {
   position: absolute;
@@ -4365,11 +4482,12 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   z-index: 300;
   background: rgba(37, 32, 56, 0.42);
   backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  animation: fadeIn 0.2s ease;
+  animation: modalBackdropFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modal-overlay[hidden] {
@@ -4387,7 +4505,17 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   flex-direction: column;
   overflow: hidden;
   border: 1.5px solid var(--orchid);
-  animation: modalPop 0.28s var(--ease-smooth);
+  animation: modalPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-header-info {
+  min-width: 0;
+  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-header-info.is-switching {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 .modal-header {
@@ -4452,11 +4580,30 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
 .modal-body {
   padding: 24px 28px;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #C7B4EA #F7F3FC;
   flex: 1;
+  will-change: transform, opacity;
+}
+
+/* Trượt ngang êm ái khi chuyển BÀI TIẾP / BÀI TRƯỚC trong modal (~0.3s) */
+.modal-body.slide-out-left {
+  animation: modalSlideOutLeft 0.13s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.modal-body.slide-out-right {
+  animation: modalSlideOutRight 0.13s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.modal-body.slide-in-right {
+  animation: modalSlideInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-body.slide-in-left {
+  animation: modalSlideInLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .modal-footer {
@@ -4720,9 +4867,74 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   to { opacity: 1; }
 }
 
+@keyframes modalBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes modalPop {
-  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  from { opacity: 0; transform: translateY(22px) scale(0.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes modalSlideOutLeft {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-34px); }
+}
+
+@keyframes modalSlideOutRight {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(34px); }
+}
+
+@keyframes modalSlideInRight {
+  from { opacity: 0; transform: translateX(38px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes modalSlideInLeft {
+  from { opacity: 0; transform: translateX(-38px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes introMastheadRise {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes introEnvelopeLand {
+  0% { opacity: 0; transform: translateY(34px) scale(0.96); }
+  74% { opacity: 1; transform: translateY(-4px) scale(1.008); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes shootingStarGlide {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--ss-angle, -32deg)) translate3d(60px, 0, 0) scaleX(0.45);
+  }
+  16% {
+    opacity: 0.95;
+    transform: rotate(var(--ss-angle, -32deg)) translate3d(-40px, 0, 0) scaleX(1);
+  }
+  72% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ss-angle, -32deg)) translate3d(var(--ss-dist, -380px), 0, 0) scaleX(0.7);
+  }
+}
+
+@keyframes pastelBtnRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
 }
 
 /* Bồng bềnh chậm rãi cho phong bì & 2 Polaroid (lệch pha qua animation-delay) */
@@ -5013,9 +5225,15 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
 
   .cursor-sparkle-canvas,
   .confetti-burst-canvas,
+  .shooting-stars-layer,
   .sheet-zoom-overlay,
   .page-turn-overlay {
     display: none !important;
+  }
+
+  .section-hero.intro-animate .hero-masthead,
+  .section-hero.intro-animate .envelope-theater {
+    animation: none !important;
   }
 
   .js-reveal-ready .reveal-item,
@@ -6137,6 +6355,7 @@ html[data-theme="night"] .sheet-zoom-badge {
   }
 
   .page-backdrop,
+  .shooting-stars-layer,
   .cat-mascot,
   .cursor-sparkle-canvas,
   .confetti-burst-canvas,

@@ -71,6 +71,8 @@
   const sheetZoomSub = document.getElementById('sheetZoomSub');
   const pageTurnOverlay = document.getElementById('pageTurnOverlay');
   const dotGridCanvas = document.getElementById('dotGridCanvas');
+  const shootingStarsLayer = document.getElementById('shootingStarsLayer');
+  const envOpenPrompt = document.getElementById('envOpenPrompt');
   const floatingDoodles = Array.from(document.querySelectorAll('.bg-doodle'));
   const cursorCanvas = document.getElementById('cursorSparkleCanvas');
 
@@ -1016,8 +1018,15 @@
   window.addEventListener('scroll', handleScroll, { passive: true });
   handleScroll();
 
-  // Khởi tạo trạng thái ban đầu: luôn mở ở Trang chủ phong bì đóng kín
+  // Khởi tạo trạng thái ban đầu: luôn mở ở Trang chủ phong bì đóng kín + màn chào mở đầu ~0.85s (chỉ 1 lần)
   setActiveNav('hero');
+
+  if (!prefersReducedMotion && viewsByName.hero) {
+    viewsByName.hero.classList.add('intro-animate');
+    window.setTimeout(function () {
+      viewsByName.hero.classList.remove('intro-animate');
+    }, 950);
+  }
 
   /* -----------------------------------------------------------------------
      6. HIỆU ỨNG HOVER 3D TILT + SPOTLIGHT PASTEL CHO TOÀN BỘ Ô/THẺ
@@ -1452,7 +1461,9 @@
     }
   }
 
-  function renderProjectModal(index) {
+  let modalSlideTimer = null;
+
+  function populateProjectModalContent(index) {
     const card = projectCards[index];
     if (!card || !modal) return;
 
@@ -1487,12 +1498,56 @@
     }
   }
 
+  function clearModalSlideClasses() {
+    window.clearTimeout(modalSlideTimer);
+    if (modalBody) {
+      modalBody.classList.remove('slide-out-left', 'slide-out-right', 'slide-in-right', 'slide-in-left');
+    }
+    const headerInfo = modal ? modal.querySelector('.modal-header > div') : null;
+    if (headerInfo) headerInfo.classList.remove('is-switching');
+  }
+
+  function renderProjectModal(index, slideDir) {
+    const card = projectCards[index];
+    if (!card || !modal) return;
+
+    clearModalSlideClasses();
+
+    if (!slideDir || prefersReducedMotion || !modalBody) {
+      populateProjectModalContent(index);
+      return;
+    }
+
+    const headerInfo = modal.querySelector('.modal-header > div');
+    if (headerInfo) {
+      headerInfo.classList.add('modal-header-info', 'is-switching');
+    }
+
+    const outClass = slideDir === 'next' ? 'slide-out-left' : 'slide-out-right';
+    const inClass = slideDir === 'next' ? 'slide-in-right' : 'slide-in-left';
+
+    modalBody.classList.add(outClass);
+
+    modalSlideTimer = window.setTimeout(function () {
+      modalBody.classList.remove(outClass);
+      populateProjectModalContent(index);
+      if (headerInfo) headerInfo.classList.remove('is-switching');
+
+      void modalBody.offsetWidth;
+      modalBody.classList.add(inClass);
+
+      modalSlideTimer = window.setTimeout(function () {
+        modalBody.classList.remove(inClass);
+      }, 240);
+    }, 130);
+  }
+
   function openModal(index, triggerEl) {
     if (!modal) return;
     lastTriggerEl = triggerEl || document.activeElement;
     modal.hidden = false;
     document.body.classList.add('modal-open');
-    renderProjectModal(index);
+    renderProjectModal(index, null);
 
     if (modalClose) {
       modalClose.focus();
@@ -1501,6 +1556,7 @@
 
   function closeModal() {
     if (!modal || modal.hidden) return;
+    clearModalSlideClasses();
     destroyActivePdfSession();
     modal.hidden = true;
     document.body.classList.remove('modal-open');
@@ -1604,7 +1660,7 @@
   if (modalPrev) {
     modalPrev.addEventListener('click', function () {
       if (activeProjectIndex > 0) {
-        renderProjectModal(activeProjectIndex - 1);
+        renderProjectModal(activeProjectIndex - 1, 'prev');
       }
     });
   }
@@ -1612,7 +1668,7 @@
   if (modalNext) {
     modalNext.addEventListener('click', function () {
       if (activeProjectIndex < projectCards.length - 1) {
-        renderProjectModal(activeProjectIndex + 1);
+        renderProjectModal(activeProjectIndex + 1, 'next');
       }
     });
   }
@@ -1631,9 +1687,9 @@
     if (event.key === 'Escape') {
       closeModal();
     } else if (event.key === 'ArrowLeft' && activeProjectIndex > 0) {
-      renderProjectModal(activeProjectIndex - 1);
+      renderProjectModal(activeProjectIndex - 1, 'prev');
     } else if (event.key === 'ArrowRight' && activeProjectIndex < projectCards.length - 1) {
-      renderProjectModal(activeProjectIndex + 1);
+      renderProjectModal(activeProjectIndex + 1, 'next');
     }
   });
 
@@ -1661,9 +1717,85 @@
   }
 
   /* -----------------------------------------------------------------------
-     8D. CHẾ ĐỘ "SỔ TAY BAN ĐÊM" (PASTEL NIGHT MODE · LƯU LOCALSTORAGE)
+     8D. CHẾ ĐỘ "SỔ TAY BAN ĐÊM" (VÒNG TRÒN LAN TỎA + SAO BĂNG MẢNH BAN ĐÊM)
      ----------------------------------------------------------------------- */
   const THEME_STORAGE_KEY = 'portfolio_theme_v1';
+  let shootingStarTimer = null;
+  let themeFallbackTimer = null;
+
+  function clearShootingStars() {
+    window.clearTimeout(shootingStarTimer);
+    shootingStarTimer = null;
+    if (shootingStarsLayer) {
+      shootingStarsLayer.innerHTML = '';
+    }
+  }
+
+  function spawnShootingStar() {
+    if (
+      !shootingStarsLayer ||
+      prefersReducedMotion ||
+      document.hidden ||
+      document.documentElement.getAttribute('data-theme') !== 'night'
+    ) {
+      return;
+    }
+
+    const star = document.createElement('span');
+    star.className = 'shooting-star';
+    const startX = 24 + Math.random() * 68;
+    const startY = 4 + Math.random() * 32;
+    const len = Math.round(105 + Math.random() * 52);
+    const angle = -(26 + Math.random() * 11).toFixed(1) + 'deg';
+    const dur = (0.95 + Math.random() * 0.3).toFixed(2) + 's';
+    const dist = -Math.round(320 + Math.random() * 180) + 'px';
+    const useWarmTail = Math.random() > 0.45;
+
+    star.style.left = startX.toFixed(1) + '%';
+    star.style.top = startY.toFixed(1) + '%';
+    star.style.setProperty('--ss-len', len + 'px');
+    star.style.setProperty('--ss-angle', angle);
+    star.style.setProperty('--ss-dur', dur);
+    star.style.setProperty('--ss-dist', dist);
+    star.style.setProperty(
+      '--ss-tail',
+      useWarmTail ? 'rgba(254, 230, 134, 0.76)' : 'rgba(254, 197, 230, 0.76)'
+    );
+    star.style.setProperty(
+      '--ss-tail-end',
+      useWarmTail ? 'rgba(191, 174, 227, 0.46)' : 'rgba(191, 174, 227, 0.5)'
+    );
+
+    shootingStarsLayer.appendChild(star);
+    window.setTimeout(function () {
+      if (star.parentNode) star.parentNode.removeChild(star);
+    }, 1500);
+  }
+
+  function scheduleNextShootingStar(initialDelay) {
+    window.clearTimeout(shootingStarTimer);
+    if (
+      prefersReducedMotion ||
+      !shootingStarsLayer ||
+      document.documentElement.getAttribute('data-theme') !== 'night'
+    ) {
+      return;
+    }
+    const waitMs =
+      typeof initialDelay === 'number' ? initialDelay : Math.round(5000 + Math.random() * 2000);
+    shootingStarTimer = window.setTimeout(function () {
+      spawnShootingStar();
+      scheduleNextShootingStar();
+    }, waitMs);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      window.clearTimeout(shootingStarTimer);
+    } else if (document.documentElement.getAttribute('data-theme') === 'night') {
+      scheduleNextShootingStar(2600);
+    }
+  });
 
   function applyTheme(themeName, persist) {
     const isNight = themeName === 'night';
@@ -1694,6 +1826,68 @@
     }
 
     redrawBackdropOnScroll();
+
+    if (isNight) {
+      scheduleNextShootingStar(1800);
+    } else {
+      clearShootingStars();
+    }
+  }
+
+  function toggleThemeWithRipple() {
+    const currentIsNight = document.documentElement.getAttribute('data-theme') === 'night';
+    const nextTheme = currentIsNight ? 'light' : 'night';
+    triggerCatHop(true);
+
+    if (prefersReducedMotion || !themeToggleBtn) {
+      applyTheme(nextTheme, true);
+      return;
+    }
+
+    // Ưu tiên View Transitions API tạo hiệu ứng vòng tròn lan tỏa từ đúng nút Mặt trăng / Mặt trời (~0.55s)
+    if (typeof document.startViewTransition === 'function') {
+      const rect = themeToggleBtn.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + rect.height / 2;
+      const maxRadius = Math.hypot(
+        Math.max(originX, window.innerWidth - originX),
+        Math.max(originY, window.innerHeight - originY)
+      );
+
+      try {
+        const transition = document.startViewTransition(function () {
+          applyTheme(nextTheme, true);
+        });
+        transition.ready
+          .then(function () {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  'circle(0px at ' + originX.toFixed(1) + 'px ' + originY.toFixed(1) + 'px)',
+                  'circle(' + Math.ceil(maxRadius) + 'px at ' + originX.toFixed(1) + 'px ' + originY.toFixed(1) + 'px)'
+                ]
+              },
+              {
+                duration: 550,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)'
+              }
+            );
+          })
+          .catch(function () {});
+        return;
+      } catch (err) {
+        // Rơi về fallback mượt bằng CSS nếu trình duyệt từ chối startViewTransition
+      }
+    }
+
+    // Fallback chuyển mượt bằng CSS
+    document.documentElement.classList.add('theme-fallback-transition');
+    applyTheme(nextTheme, true);
+    window.clearTimeout(themeFallbackTimer);
+    themeFallbackTimer = window.setTimeout(function () {
+      document.documentElement.classList.remove('theme-fallback-transition');
+    }, 580);
   }
 
   if (themeToggleBtn) {
@@ -1702,11 +1896,118 @@
     applyTheme(initialTheme, false);
 
     themeToggleBtn.addEventListener('click', function () {
-      const currentIsNight = document.documentElement.getAttribute('data-theme') === 'night';
-      applyTheme(currentIsNight ? 'light' : 'night', true);
-      triggerCatHop(true);
+      toggleThemeWithRipple();
     });
   }
+
+  /* -----------------------------------------------------------------------
+     8F. HIỆU ỨNG NÚT BẤM "NAM CHÂM NHẸ" (3–4PX) & GỢN SÓNG PASTEL KHI CLICK
+     ----------------------------------------------------------------------- */
+  function spawnButtonRipple(btn, clientX, clientY) {
+    if (!btn || prefersReducedMotion) return;
+    const rect = btn.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const localX =
+      typeof clientX === 'number' && clientX > 0 ? clientX - rect.left : rect.width / 2;
+    const localY =
+      typeof clientY === 'number' && clientY > 0 ? clientY - rect.top : rect.height / 2;
+    const diameter = Math.max(rect.width, rect.height) * 2.2;
+
+    const wave = document.createElement('span');
+    wave.className = 'btn-ripple-wave';
+    wave.style.width = diameter.toFixed(0) + 'px';
+    wave.style.height = diameter.toFixed(0) + 'px';
+    wave.style.left = localX.toFixed(1) + 'px';
+    wave.style.top = localY.toFixed(1) + 'px';
+    btn.appendChild(wave);
+
+    window.setTimeout(function () {
+      if (wave.parentNode) wave.parentNode.removeChild(wave);
+    }, 600);
+  }
+
+  function initMagneticAndRippleButtons() {
+    const rippleAndMagButtons = Array.from(
+      document.querySelectorAll('.card-open-btn, .sheet-cta-pill, .js-print-btn, #theEndBtn')
+    );
+    const canMagnet =
+      !prefersReducedMotion &&
+      !isTouchDevice &&
+      window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    rippleAndMagButtons.forEach(function (btn) {
+      btn.classList.add('is-ripple-host');
+
+      btn.addEventListener('pointerdown', function (event) {
+        spawnButtonRipple(btn, event.clientX, event.clientY);
+      });
+
+      if (canMagnet) {
+        btn.classList.add('is-magnetic-btn');
+        const maxShift = 3.5;
+
+        btn.addEventListener(
+          'mousemove',
+          function (event) {
+            const rect = btn.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+            const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+            const dx = Math.max(-maxShift, Math.min(maxShift, nx * maxShift));
+            const dy = Math.max(-maxShift, Math.min(maxShift, ny * maxShift));
+            btn.classList.add('is-magnetic-active');
+            btn.style.setProperty('--mag-x', dx.toFixed(2) + 'px');
+            btn.style.setProperty('--mag-y', dy.toFixed(2) + 'px');
+          },
+          { passive: true }
+        );
+
+        btn.addEventListener('mouseleave', function () {
+          btn.classList.remove('is-magnetic-active');
+          btn.style.setProperty('--mag-x', '0px');
+          btn.style.setProperty('--mag-y', '0px');
+        });
+      }
+    });
+
+    // Áp dụng nam châm nhẹ & ripple cho nhãn "✦ BẤM ĐỂ MỞ ✦" thông qua phong bì (tránh cản click phong bì)
+    if (envOpenPrompt && envelopeVessel) {
+      envOpenPrompt.classList.add('is-ripple-host');
+      if (canMagnet) {
+        envOpenPrompt.classList.add('is-magnetic-btn');
+        envelopeVessel.addEventListener(
+          'mousemove',
+          function (event) {
+            if (!envelopeTheater || envelopeTheater.getAttribute('data-state') !== 'closed') return;
+            const rect = envOpenPrompt.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = (event.clientX - (rect.left + rect.width / 2)) / 140;
+            const ny = (event.clientY - (rect.top + rect.height / 2)) / 90;
+            const dx = Math.max(-3.5, Math.min(3.5, nx * 3.5));
+            const dy = Math.max(-3.5, Math.min(3.5, ny * 3.5));
+            envOpenPrompt.classList.add('is-magnetic-active');
+            envOpenPrompt.style.setProperty('--mag-x', dx.toFixed(2) + 'px');
+            envOpenPrompt.style.setProperty('--mag-y', dy.toFixed(2) + 'px');
+          },
+          { passive: true }
+        );
+        envelopeVessel.addEventListener('mouseleave', function () {
+          envOpenPrompt.classList.remove('is-magnetic-active');
+          envOpenPrompt.style.setProperty('--mag-x', '0px');
+          envOpenPrompt.style.setProperty('--mag-y', '0px');
+        });
+      }
+      envelopeVessel.addEventListener('pointerdown', function (event) {
+        if (envelopeTheater && envelopeTheater.getAttribute('data-state') === 'closed') {
+          spawnButtonRipple(envOpenPrompt, event.clientX, event.clientY);
+        }
+      });
+    }
+  }
+
+  initMagneticAndRippleButtons();
 
   /* -----------------------------------------------------------------------
      8E. NÚT "✦ THE END ✦" BẮN PHÁO GIẤY & SAO PASTEL Ở CUỐI TRANG TỔNG KẾT
@@ -1832,12 +2133,12 @@
      9. LINH VẬT MÈO HOẠT HÌNH SVG: LIẾC MẮT, VẪY TAY & 6 CÂU THOẠI THEO TRẠNG THÁI
      ----------------------------------------------------------------------- */
   const CAT_DIALOGUES = {
-    heroClosed: 'Bấm mở thư để xem các phần trong portfolio (˵ •̀ ᴗ - ˵ ) ✧!',
-    heroOpened: 'Bấm vào từng lá thư để chuyển sang các phần tương ứng (˵ •̀ ᴗ - ˵ ) ✧!',
-    aboutFront: 'Bấm vào ảnh đại diện để lật mở mặt sau (˵ •̀ ᴗ - ˵ ) ✧!',
-    aboutBack: 'Bấm vào ảnh đại diện để lật mở về mặt trước (˵ •̀ ᴗ - ˵ ) ✧!',
-    projects: 'Bấm MỞ BÀI để xem chi tiết các bài tập dự án (˵ •̀ ᴗ - ˵ ) ✧!',
-    reflection: 'Em cảm ơn thầy cô đã xem hết portfolio (˵ •̀ ᴗ - ˵ ) ✧!'
+    heroClosed: 'Bấm mở thư để xem các phần trong portfolio!',
+    heroOpened: 'Bấm vào từng lá thư để chuyển sang các phần tương ứng!',
+    aboutFront: 'Bấm vào ảnh đại diện để lật mở mặt sau!',
+    aboutBack: 'Bấm vào ảnh đại diện để lật mở về mặt trước!',
+    projects: 'Bấm MỞ BÀI để xem chi tiết các bài tập dự án!',
+    reflection: 'Em cảm ơn thầy cô đã xem hết portfolio!'
   };
   let catBubbleTimer = null;
 
