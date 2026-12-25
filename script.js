@@ -16,6 +16,20 @@
 
   const header = document.getElementById('siteHeader');
   const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const qrButtons = Array.from(document.querySelectorAll('.js-qr-btn'));
+  const qrModal = document.getElementById('qrModal');
+  const qrModalClose = document.getElementById('qrModalClose');
+  const qrCodeMount = document.getElementById('qrCodeMount');
+  const copyPortfolioLinkBtn = document.getElementById('copyPortfolioLinkBtn');
+  const copyLinkBtnText = document.getElementById('copyLinkBtnText');
+  const radarCard = document.getElementById('competencyRadarCard');
+  const radarNodes = Array.from(document.querySelectorAll('.radar-node'));
+  const radarLabels = Array.from(document.querySelectorAll('.radar-axis-label'));
+  const radarTooltip = document.getElementById('radarTooltip');
+  const radarTipBadge = document.getElementById('radarTipBadge');
+  const radarTipTitle = document.getElementById('radarTipTitle');
+  const radarTipDesc = document.getElementById('radarTipDesc');
+  const journeyStops = Array.from(document.querySelectorAll('.journey-stop[data-journey-index]'));
   const avatarPolaroid = document.getElementById('avatarPolaroid');
   const polaroidWaxSeal = document.getElementById('polaroidWaxSeal');
   const theEndBtn = document.getElementById('theEndBtn');
@@ -522,6 +536,7 @@
     const viewReveals = Array.from(viewEl.querySelectorAll('.reveal-item'));
     const viewHighlights = Array.from(viewEl.querySelectorAll('.hl'));
     const viewSeal = viewEl.querySelector('#polaroidWaxSeal');
+    const viewRadar = viewEl.querySelector('#competencyRadarCard');
 
     if (prefersReducedMotion) {
       viewReveals.forEach(function (el) {
@@ -532,6 +547,9 @@
       });
       if (viewSeal) {
         viewSeal.classList.add('is-stamped', 'stamp-done');
+      }
+      if (viewRadar) {
+        viewRadar.classList.add('is-bloomed');
       }
       return;
     }
@@ -547,6 +565,9 @@
     });
     if (viewSeal) {
       viewSeal.classList.remove('is-stamped', 'stamp-done');
+    }
+    if (viewRadar) {
+      viewRadar.classList.remove('is-bloomed');
     }
 
     window.requestAnimationFrame(function () {
@@ -572,6 +593,12 @@
             viewSeal.classList.add('stamp-done');
           }, 760);
         }, 240);
+      }
+
+      if (viewRadar) {
+        scheduleViewTimer(function () {
+          viewRadar.classList.add('is-bloomed');
+        }, 280);
       }
     });
   }
@@ -851,6 +878,7 @@
 
     setMobileMenu(false);
     closeModal();
+    closeQrModal();
 
     if (targetViewName === currentViewName) {
       setActiveNav(targetViewName);
@@ -1081,6 +1109,9 @@
     if (polaroidWaxSeal) {
       polaroidWaxSeal.classList.add('is-stamped', 'stamp-done');
     }
+    if (radarCard) {
+      radarCard.classList.add('is-bloomed');
+    }
   }
 
   if (!prefersReducedMotion && 'IntersectionObserver' in window) {
@@ -1170,6 +1201,21 @@
       );
 
       stampObserver.observe(polaroidWaxSeal);
+    }
+
+    // Biểu đồ Radar tự bung nở mượt từ tâm ra khi cuộn tới
+    if (radarCard) {
+      const radarObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              radarCard.classList.add('is-bloomed');
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      radarObserver.observe(radarCard);
     }
   }
 
@@ -2130,6 +2176,223 @@
   }
 
   /* -----------------------------------------------------------------------
+     8G. BIỂU ĐỒ RADAR TƯƠNG TÁC, BẢN ĐỒ HÀNH TRÌNH 6 BÀI & POPUP MÃ QR THẬT
+     ----------------------------------------------------------------------- */
+  // 1. Biểu đồ Radar 6 trục: làm nổi bật đỉnh/trục + hiện tooltip tên kỹ năng & bài tập tương ứng
+  if (radarCard && radarNodes.length > 0) {
+    const skillPillsByAxis = Array.from(document.querySelectorAll('.skill-pill[data-skill-axis]'));
+
+    function setActiveRadarAxis(axisIdx, nodeEl) {
+      radarNodes.forEach(function (n) {
+        n.classList.toggle('is-active', n === nodeEl);
+      });
+      radarLabels.forEach(function (lbl) {
+        lbl.classList.toggle('is-active', lbl.getAttribute('data-axis-label') === String(axisIdx));
+      });
+      skillPillsByAxis.forEach(function (pill) {
+        pill.classList.toggle('is-radar-linked', pill.getAttribute('data-skill-axis') === String(axisIdx));
+      });
+
+      if (radarTooltip && nodeEl) {
+        if (radarTipBadge) radarTipBadge.textContent = nodeEl.getAttribute('data-lesson') || '';
+        if (radarTipTitle) radarTipTitle.textContent = nodeEl.getAttribute('data-skill') || '';
+        if (radarTipDesc) radarTipDesc.textContent = nodeEl.getAttribute('data-desc') || '';
+        radarTooltip.hidden = false;
+      }
+    }
+
+    function clearActiveRadarAxis() {
+      radarNodes.forEach(function (n) {
+        n.classList.remove('is-active');
+      });
+      radarLabels.forEach(function (lbl) {
+        lbl.classList.remove('is-active');
+      });
+      skillPillsByAxis.forEach(function (pill) {
+        pill.classList.remove('is-radar-linked');
+      });
+      if (radarTooltip) {
+        radarTooltip.hidden = true;
+      }
+    }
+
+    radarNodes.forEach(function (node) {
+      const axisIdx = node.getAttribute('data-axis');
+      node.addEventListener('mouseenter', function () {
+        setActiveRadarAxis(axisIdx, node);
+      });
+      node.addEventListener('focus', function () {
+        setActiveRadarAxis(axisIdx, node);
+      });
+      node.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setActiveRadarAxis(axisIdx, node);
+      });
+      node.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          const projIdx = parseInt(node.getAttribute('data-project-index') || '-1', 10);
+          if (projIdx >= 0) openModal(projIdx, node);
+        }
+      });
+    });
+
+    radarCard.addEventListener('mouseleave', clearActiveRadarAxis);
+  }
+
+  // 2. Bản đồ hành trình 6 bài tập: bấm trực tiếp vào bất kỳ mốc nào -> mở ngay Modal PDF bài đó
+  journeyStops.forEach(function (stopBtn) {
+    stopBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      const idx = parseInt(stopBtn.getAttribute('data-journey-index') || '-1', 10);
+      if (idx >= 0 && idx < projectCards.length) {
+        openModal(idx, stopBtn);
+      }
+    });
+  });
+
+  // 3. Popup Mã QR thật (tạo trực tiếp SVG bằng qrcode-generator + fallback ảnh QR) & nút Sao chép link
+  const PORTFOLIO_LIVE_URL = 'https://nguyen-thi-chuc.github.io/digital-portfolio/';
+  let qrRendered = false;
+  let copyResetTimer = null;
+
+  function renderRealQrCode() {
+    if (qrRendered || !qrCodeMount) return;
+    if (typeof window.qrcode === 'function') {
+      try {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(PORTFOLIO_LIVE_URL);
+        qr.make();
+        const count = qr.getModuleCount();
+        const quiet = 2;
+        const size = count + quiet * 2;
+        let rects = '';
+        for (let r = 0; r < count; r += 1) {
+          for (let c = 0; c < count; c += 1) {
+            if (qr.isDark(r, c)) {
+              rects +=
+                '<rect x="' + (c + quiet) + '" y="' + (r + quiet) + '" width="1.02" height="1.02" rx="0.18" fill="#252038" />';
+            }
+          }
+        }
+        qrCodeMount.innerHTML =
+          '<svg viewBox="0 0 ' +
+          size +
+          ' ' +
+          size +
+          '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mã QR dẫn tới ' +
+          PORTFOLIO_LIVE_URL +
+          '"><rect width="' +
+          size +
+          '" height="' +
+          size +
+          '" fill="#FFFFFF" />' +
+          rects +
+          '</svg>';
+        qrRendered = true;
+        return;
+      } catch (err) {
+        // Rơi về ảnh QR dự phòng bên dưới
+      }
+    }
+
+    qrCodeMount.innerHTML =
+      '<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&color=252038&bgcolor=FFFFFF&data=' +
+      encodeURIComponent(PORTFOLIO_LIVE_URL) +
+      '" alt="Mã QR dẫn tới ' +
+      PORTFOLIO_LIVE_URL +
+      '" />';
+    qrRendered = true;
+  }
+
+  function openQrModal() {
+    if (!qrModal) return;
+    setMobileMenu(false);
+    renderRealQrCode();
+    qrModal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (qrModalClose) qrModalClose.focus();
+  }
+
+  function closeQrModal() {
+    if (!qrModal || qrModal.hidden) return;
+    qrModal.hidden = true;
+    if (!modal || modal.hidden) {
+      document.body.classList.remove('modal-open');
+    }
+  }
+
+  qrButtons.forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      openQrModal();
+    });
+  });
+
+  if (qrModalClose) {
+    qrModalClose.addEventListener('click', closeQrModal);
+  }
+
+  if (qrModal) {
+    qrModal.addEventListener('click', function (event) {
+      if (event.target === qrModal) {
+        closeQrModal();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && qrModal && !qrModal.hidden) {
+      closeQrModal();
+    }
+  });
+
+  if (copyPortfolioLinkBtn) {
+    copyPortfolioLinkBtn.addEventListener('click', function () {
+      function showCopiedFeedback() {
+        copyPortfolioLinkBtn.classList.add('is-copied');
+        if (copyLinkBtnText) copyLinkBtnText.textContent = '✓ Đã sao chép!';
+        window.clearTimeout(copyResetTimer);
+        copyResetTimer = window.setTimeout(function () {
+          copyPortfolioLinkBtn.classList.remove('is-copied');
+          if (copyLinkBtnText) copyLinkBtnText.textContent = 'Sao chép link';
+        }, 2000);
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard
+          .writeText(PORTFOLIO_LIVE_URL)
+          .then(showCopiedFeedback)
+          .catch(function () {
+            const tmp = document.createElement('textarea');
+            tmp.value = PORTFOLIO_LIVE_URL;
+            tmp.style.position = 'fixed';
+            tmp.style.opacity = '0';
+            document.body.appendChild(tmp);
+            tmp.select();
+            try {
+              document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(tmp);
+            showCopiedFeedback();
+          });
+      } else {
+        const tmp = document.createElement('textarea');
+        tmp.value = PORTFOLIO_LIVE_URL;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(tmp);
+        showCopiedFeedback();
+      }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
      9. LINH VẬT MÈO HOẠT HÌNH SVG: LIẾC MẮT, VẪY TAY & 6 CÂU THOẠI THEO TRẠNG THÁI
      ----------------------------------------------------------------------- */
   const CAT_DIALOGUES = {
@@ -2215,13 +2478,8 @@
     window.clearTimeout(catBubbleTimer);
   }
 
-  function toggleCatSpeech() {
+  function showCatSpeech(durationMs) {
     if (!catSpeechBubble || !catSpeechText) return;
-    if (!catSpeechBubble.hidden) {
-      hideCatSpeech();
-      return;
-    }
-
     catSpeechText.textContent = getCurrentCatDialogue();
     catSpeechBubble.hidden = false;
     spawnCatLoveParticles();
@@ -2230,7 +2488,16 @@
     window.clearTimeout(catBubbleTimer);
     catBubbleTimer = window.setTimeout(function () {
       hideCatSpeech();
-    }, 4500);
+    }, typeof durationMs === 'number' ? durationMs : 4500);
+  }
+
+  function toggleCatSpeech() {
+    if (!catSpeechBubble || !catSpeechText) return;
+    if (!catSpeechBubble.hidden) {
+      hideCatSpeech();
+      return;
+    }
+    showCatSpeech(4500);
   }
 
   if (catTrigger) {
@@ -2246,6 +2513,46 @@
       hideCatSpeech();
     });
   }
+
+  // Bấm vào vùng khoảng trống màn hình -> chú mèo tự nhún nhẹ & hiện bong bóng thoại đúng trạng thái (~4s)
+  const NON_EMPTY_CLICK_SELECTOR = [
+    'a',
+    'button',
+    'input',
+    'textarea',
+    'select',
+    'label',
+    '[role="button"]',
+    '.site-header',
+    '.main-nav',
+    '.envelope-vessel',
+    '.fan-sheet',
+    '.avatar-polaroid',
+    '.vintage-library-card',
+    '.project-card',
+    '.journey-stop',
+    '.radar-node',
+    '.radar-card',
+    '.modal-overlay',
+    '.modal-dialog',
+    '.qr-modal-overlay',
+    '.qr-modal-card',
+    '.cat-mascot',
+    '.site-footer'
+  ].join(', ');
+
+  document.addEventListener('click', function (event) {
+    if (isViewTransitioning) return;
+    if (modal && !modal.hidden) return;
+    if (qrModal && !qrModal.hidden) return;
+    if (mainNav && mainNav.classList.contains('open')) return;
+    if (event.target && event.target.closest(NON_EMPTY_CLICK_SELECTOR)) return;
+
+    const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+    if (sel.length > 0) return;
+
+    showCatSpeech(4000);
+  });
 
   function triggerCatHop(forceRestart) {
     if (!catMascot || prefersReducedMotion) return;
@@ -2387,6 +2694,7 @@
   function prepareForPrint() {
     setMobileMenu(false);
     closeModal();
+    closeQrModal();
     revealAllImmediately();
   }
 

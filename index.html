@@ -35,6 +35,55 @@
       <span class="wc-blob wc-mint"></span>
     </div>
     <canvas class="dot-grid-canvas" id="dotGridCanvas"></canvas>
+    <!-- Đồ họa bầu trời đêm mộng mơ: Trăng lưỡi liềm, chòm sao nét đứt & mây đêm (chỉ hiện ở Chế độ Tối · ẩn khi in PDF) -->
+    <div class="night-sky-decor" id="nightSkyDecor" aria-hidden="true">
+      <!-- Vầng trăng lưỡi liềm vàng bơ phát sáng dịu ở góc trên bên phải -->
+      <svg class="night-crescent-moon" viewBox="0 0 120 120" fill="none">
+        <defs>
+          <radialGradient id="nightMoonHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FEE686" stop-opacity="0.34" />
+            <stop offset="60%" stop-color="#FFD273" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#FFD273" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="nightMoonBody" x1="28" y1="22" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFBE4" />
+            <stop offset="52%" stop-color="#FEE686" />
+            <stop offset="100%" stop-color="#F7C766" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="56" fill="url(#nightMoonHalo)" />
+        <path d="M74 25 C55 24 39 39 39 59 C39 79 55 95 75 95 C83 95 90 92 95 87 C85 89 74 86 67 78 C58 68 58 51 67 41 C72 35 79 31 86 30 C82 27 78 25 74 25 Z" fill="url(#nightMoonBody)" />
+        <path d="M90 36 L91.8 40.2 L96 42 L91.8 43.8 L90 48 L88.2 43.8 L84 42 L88.2 40.2 Z" fill="#FFFBE4" opacity="0.92" />
+        <circle cx="99" cy="54" r="2" fill="#FEC5E6" opacity="0.85" />
+      </svg>
+
+      <!-- Chòm sao nét đứt mảnh bên trái trên -->
+      <svg class="night-constellation night-constellation-left" viewBox="0 0 220 150" fill="none">
+        <polyline points="22,94 64,54 114,68 158,32 198,64" stroke="#CBB7FA" stroke-width="1.1" stroke-dasharray="4 5" stroke-opacity="0.48" />
+        <line x1="114" y1="68" x2="128" y2="118" stroke="#FEC5E6" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.42" />
+        <circle class="const-star const-star-a" cx="22" cy="94" r="2.6" fill="#FFFDF5" />
+        <circle class="const-star const-star-b" cx="64" cy="54" r="3.2" fill="#FEE686" />
+        <circle class="const-star const-star-c" cx="114" cy="68" r="2.8" fill="#FEC5E6" />
+        <circle class="const-star const-star-a" cx="158" cy="32" r="3.4" fill="#FFFDF5" />
+        <circle class="const-star const-star-b" cx="198" cy="64" r="2.4" fill="#A4ECDA" />
+        <circle class="const-star const-star-c" cx="128" cy="118" r="2.2" fill="#CBB7FA" />
+      </svg>
+
+      <!-- Chòm sao nét đứt mảnh bên phải dưới -->
+      <svg class="night-constellation night-constellation-right" viewBox="0 0 210 135" fill="none">
+        <polyline points="20,40 72,28 110,64 166,46 190,94 128,112 110,64" stroke="#CBB7FA" stroke-width="1.1" stroke-dasharray="4 5" stroke-opacity="0.44" />
+        <circle class="const-star const-star-b" cx="20" cy="40" r="2.3" fill="#FEE686" />
+        <circle class="const-star const-star-a" cx="72" cy="28" r="3" fill="#FFFDF5" />
+        <circle class="const-star const-star-c" cx="110" cy="64" r="3.2" fill="#FEC5E6" />
+        <circle class="const-star const-star-a" cx="166" cy="46" r="2.6" fill="#A4ECDA" />
+        <circle class="const-star const-star-b" cx="190" cy="94" r="2.4" fill="#FFFDF5" />
+        <circle class="const-star const-star-c" cx="128" cy="112" r="2.8" fill="#FEE686" />
+      </svg>
+
+      <!-- Dải mây đêm pastel siêu mờ -->
+      <span class="night-cloud night-cloud-1"></span>
+      <span class="night-cloud night-cloud-2"></span>
+    </div>
     <!-- Lớp sao băng mảnh chỉ kích hoạt ở chế độ Sổ tay ban đêm (ẩn khi in PDF) -->
     <div class="shooting-stars-layer" id="shootingStarsLayer" aria-hidden="true"></div>
     <div class="floating-doodles" id="floatingDoodles">
@@ -131,6 +180,24 @@
       </nav>
 
       <div class="nav-actions">
+        <button
+          type="button"
+          class="theme-toggle-btn js-qr-btn"
+          id="navQrBtn"
+          aria-label="Mở mã QR chia sẻ Portfolio"
+          title="Mã QR chia sẻ nhanh"
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M18 18h3v3h-3z"></path>
+            <path d="M21 14v1"></path>
+            <path d="M14 21h1"></path>
+          </svg>
+        </button>
+
         <button
           type="button"
           class="theme-toggle-btn"
@@ -737,6 +804,35 @@
                 </div>
               </figure>
             </div>
+
+            <!-- Phiếu thư viện cổ điển (Vintage Library Card — đậm bản sắc ngành Quản lý thông tin & sở thích Đọc sách) -->
+            <aside class="vintage-library-card reveal-item" aria-label="Phiếu thư viện cổ điển học phần VNU1001">
+              <div class="lib-card-eyelet" aria-hidden="true"></div>
+              <div class="lib-card-head">
+                <span class="lib-card-title">LIBRARY RECORD · VNU-USSH</span>
+                <span class="lib-card-code">VNU1001</span>
+              </div>
+              <div class="lib-card-rule-double" aria-hidden="true"></div>
+              <dl class="lib-card-lines">
+                <div class="lib-line">
+                  <dt>Học phần</dt>
+                  <dd>VNU1001 · Công nghệ số &amp; AI</dd>
+                </div>
+                <div class="lib-line">
+                  <dt>Sinh viên</dt>
+                  <dd><strong>Nguyễn Thị Chúc</strong></dd>
+                </div>
+                <div class="lib-line">
+                  <dt>Lớp / Ngành</dt>
+                  <dd>K70 QLTT.B · Quản lý thông tin</dd>
+                </div>
+                <div class="lib-line">
+                  <dt>Số lưu trữ</dt>
+                  <dd class="lib-mono">MSV-25031436 · 06 HỒ SƠ</dd>
+                </div>
+              </dl>
+              <span class="lib-complete-stamp" aria-label="Hoàn thành tháng 12 năm 2026">HOÀN THÀNH · 12/2026</span>
+            </aside>
           </div>
         </div>
       </div>
@@ -1310,7 +1406,7 @@
             </div>
           </article>
 
-          <!-- Hàng 2: 02. KIẾN THỨC VÀ KỸ NĂNG QUAN TRỌNG ĐÃ HỌC ĐƯỢC -->
+          <!-- Hàng 2: 02. KIẾN THỨC VÀ KỸ NĂNG QUAN TRỌNG ĐÃ HỌC ĐƯỢC + BIỂU ĐỒ RADAR NĂNG LỰC SỐ -->
           <article class="reflection-row reveal-item">
             <div class="reflection-row-head">
               <span class="reflection-index">02.</span>
@@ -1320,13 +1416,120 @@
               <p>
                 Học phần trang bị hệ thống năng lực công nghệ số nền tảng thiết yếu cho sinh viên ngành Quản lý thông tin:
               </p>
-              <div class="skills-grid">
-                <div class="skill-pill interactive-card card-glow-lavender reveal-item"><strong>TỔ CHỨC TỆP KHOA HỌC</strong><span>Chuẩn hóa cây thư mục &amp; quy tắc đặt tên tệp</span></div>
-                <div class="skill-pill interactive-card card-glow-pink reveal-item"><strong>TÌM KIẾM HỌC THUẬT</strong><span>Ứng dụng toán tử nâng cao &amp; thẩm định nguồn tin</span></div>
-                <div class="skill-pill interactive-card card-glow-honey reveal-item"><strong>KỸ THUẬT VIẾT PROMPT</strong><span>Tối ưu cấu trúc câu lệnh cho tác vụ học tập</span></div>
-                <div class="skill-pill interactive-card card-glow-lavender reveal-item"><strong>HỢP TÁC TRỰC TUYẾN</strong><span>Quản lý tiến độ &amp; đồng biên tập trong nhóm số</span></div>
-                <div class="skill-pill interactive-card card-glow-pink reveal-item"><strong>AI TẠO SINH SÁNG TẠO</strong><span>Kết hợp công cụ AI &amp; biên tập nội dung chuẩn xác</span></div>
-                <div class="skill-pill interactive-card card-glow-honey reveal-item"><strong>ĐẠO ĐỨC &amp; TRÁCH NHIỆM AI</strong><span>Minh bạch trích dẫn, kiểm chứng &amp; bảo mật dữ liệu</span></div>
+
+              <div class="skills-radar-layout">
+                <!-- Biểu đồ Radar năng lực số 6 trục tương tác (SVG) -->
+                <div class="radar-card" id="competencyRadarCard">
+                  <div class="radar-card-head">
+                    <span class="radar-card-tag">BIỂU ĐỒ NĂNG LỰC SỐ</span>
+                    <span class="radar-card-hint print-hide">Rê chuột vào từng đỉnh</span>
+                  </div>
+                  <div class="radar-svg-wrap">
+                    <svg class="radar-svg" id="competencyRadarSvg" viewBox="0 0 380 340" role="img" aria-label="Biểu đồ Radar 6 năng lực số cốt lõi từ Bài 1 đến Bài 6">
+                      <defs>
+                        <linearGradient id="radarPolyFill" x1="60" y1="50" x2="320" y2="290" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#BFAEE3" stop-opacity="0.58" />
+                          <stop offset="52%" stop-color="#FEC5E6" stop-opacity="0.52" />
+                          <stop offset="100%" stop-color="#FEE686" stop-opacity="0.56" />
+                        </linearGradient>
+                        <linearGradient id="radarPolyStroke" x1="60" y1="50" x2="320" y2="290" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#8B72CE" />
+                          <stop offset="52%" stop-color="#E27BB4" />
+                          <stop offset="100%" stop-color="#E8A938" />
+                        </linearGradient>
+                      </defs>
+
+                      <!-- 4 vòng lục giác đồng tâm (25%, 50%, 75%, 100%) -->
+                      <g class="radar-grid-rings">
+                        <polygon class="radar-ring" points="190,143.5 212.95,156.75 212.95,183.25 190,196.5 167.05,183.25 167.05,156.75" />
+                        <polygon class="radar-ring" points="190,117 235.9,143.5 235.9,196.5 190,223 144.1,196.5 144.1,143.5" />
+                        <polygon class="radar-ring" points="190,90.5 258.85,130.25 258.85,209.75 190,249.5 121.15,209.75 121.15,130.25" />
+                        <polygon class="radar-ring radar-ring-outer" points="190,64 281.8,117 281.8,223 190,276 98.2,223 98.2,117" />
+                      </g>
+
+                      <!-- 6 đường trục nối từ tâm ra đỉnh -->
+                      <g class="radar-axes">
+                        <line x1="190" y1="170" x2="190" y2="64" />
+                        <line x1="190" y1="170" x2="281.8" y2="117" />
+                        <line x1="190" y1="170" x2="281.8" y2="223" />
+                        <line x1="190" y1="170" x2="190" y2="276" />
+                        <line x1="190" y1="170" x2="98.2" y2="223" />
+                        <line x1="190" y1="170" x2="98.2" y2="117" />
+                      </g>
+
+                      <!-- Vùng đa giác dữ liệu pastel (bung nở mượt từ tâm ra khi cuộn tới) -->
+                      <g class="radar-data-group">
+                        <polygon
+                          class="radar-data-poly"
+                          points="190,72.48 272.62,122.3 276.29,219.82 190,263.28 106.46,218.23 102.79,119.65"
+                          fill="url(#radarPolyFill)"
+                          stroke="url(#radarPolyStroke)"
+                          stroke-width="2.4"
+                          stroke-linejoin="round"
+                        />
+
+                        <!-- 6 đỉnh tương tác (hiện tooltip chi tiết & làm nổi bật khi rê chuột) -->
+                        <g class="radar-node" data-axis="0" data-project-index="0" data-skill="Tổ chức tệp" data-lesson="Bài 1 · Mục 1.4" data-desc="Cấu trúc cây thư mục &amp; quy tắc đặt tên chuẩn hóa" tabindex="0" role="button" aria-label="Tổ chức tệp — Bài 1">
+                          <circle class="radar-hit" cx="190" cy="72.48" r="17" />
+                          <circle class="radar-halo" cx="190" cy="72.48" r="10.5" />
+                          <circle class="radar-dot" cx="190" cy="72.48" r="5.2" />
+                        </g>
+                        <g class="radar-node" data-axis="1" data-project-index="1" data-skill="Tìm kiếm học thuật" data-lesson="Bài 2 · Mục 2.4" data-desc="Toán tử tìm kiếm nâng cao &amp; tiêu chí đánh giá nguồn tin" tabindex="0" role="button" aria-label="Tìm kiếm học thuật — Bài 2">
+                          <circle class="radar-hit" cx="272.62" cy="122.3" r="17" />
+                          <circle class="radar-halo" cx="272.62" cy="122.3" r="10.5" />
+                          <circle class="radar-dot" cx="272.62" cy="122.3" r="5.2" />
+                        </g>
+                        <g class="radar-node" data-axis="2" data-project-index="2" data-skill="Viết Prompt" data-lesson="Bài 3 · Mục 3.4" data-desc="Cấu trúc hóa &amp; tối ưu câu lệnh Prompt cho học tập" tabindex="0" role="button" aria-label="Viết Prompt — Bài 3">
+                          <circle class="radar-hit" cx="276.29" cy="219.82" r="17" />
+                          <circle class="radar-halo" cx="276.29" cy="219.82" r="10.5" />
+                          <circle class="radar-dot" cx="276.29" cy="219.82" r="5.2" />
+                        </g>
+                        <g class="radar-node" data-axis="3" data-project-index="3" data-skill="Hợp tác số" data-lesson="Bài 4 · Mục 4.4" data-desc="Quản lý tiến độ &amp; phối hợp trực tuyến trong dự án nhóm" tabindex="0" role="button" aria-label="Hợp tác số — Bài 4">
+                          <circle class="radar-hit" cx="190" cy="263.28" r="17" />
+                          <circle class="radar-halo" cx="190" cy="263.28" r="10.5" />
+                          <circle class="radar-dot" cx="190" cy="263.28" r="5.2" />
+                        </g>
+                        <g class="radar-node" data-axis="4" data-project-index="4" data-skill="AI sáng tạo" data-lesson="Bài 5 · Mục 5.4" data-desc="Ứng dụng AI tạo sinh sáng tạo nội dung đa phương tiện" tabindex="0" role="button" aria-label="AI sáng tạo — Bài 5">
+                          <circle class="radar-hit" cx="106.46" cy="218.23" r="17" />
+                          <circle class="radar-halo" cx="106.46" cy="218.23" r="10.5" />
+                          <circle class="radar-dot" cx="106.46" cy="218.23" r="5.2" />
+                        </g>
+                        <g class="radar-node" data-axis="5" data-project-index="5" data-skill="Đạo đức AI" data-lesson="Bài 6 · Mục 6.4" data-desc="Bộ nguyên tắc minh bạch, kiểm chứng &amp; liêm chính học thuật" tabindex="0" role="button" aria-label="Đạo đức AI — Bài 6">
+                          <circle class="radar-hit" cx="102.79" cy="119.65" r="17" />
+                          <circle class="radar-halo" cx="102.79" cy="119.65" r="10.5" />
+                          <circle class="radar-dot" cx="102.79" cy="119.65" r="5.2" />
+                        </g>
+                      </g>
+
+                      <!-- Nhãn 6 trục năng lực -->
+                      <g class="radar-labels">
+                        <text class="radar-axis-label" data-axis-label="0" x="190" y="45" text-anchor="middle">Tổ chức tệp</text>
+                        <text class="radar-axis-label" data-axis-label="1" x="292" y="109" text-anchor="start">Tìm kiếm</text>
+                        <text class="radar-axis-label" data-axis-label="1" x="292" y="123" text-anchor="start">học thuật</text>
+                        <text class="radar-axis-label" data-axis-label="2" x="292" y="229" text-anchor="start">Viết Prompt</text>
+                        <text class="radar-axis-label" data-axis-label="3" x="190" y="302" text-anchor="middle">Hợp tác số</text>
+                        <text class="radar-axis-label" data-axis-label="4" x="88" y="229" text-anchor="end">AI sáng tạo</text>
+                        <text class="radar-axis-label" data-axis-label="5" x="88" y="116" text-anchor="end">Đạo đức AI</text>
+                      </g>
+                    </svg>
+
+                    <!-- Tooltip pastel hiện khi rê chuột / chạm từng đỉnh Radar -->
+                    <div class="radar-tooltip" id="radarTooltip" role="status" aria-live="polite" hidden>
+                      <span class="radar-tooltip-badge" id="radarTipBadge">Bài 1 · Mục 1.4</span>
+                      <strong class="radar-tooltip-title" id="radarTipTitle">Tổ chức tệp</strong>
+                      <span class="radar-tooltip-desc" id="radarTipDesc">Cấu trúc cây thư mục &amp; quy tắc đặt tên chuẩn hóa</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="skills-grid">
+                  <div class="skill-pill interactive-card card-glow-lavender reveal-item" data-skill-axis="0"><strong>TỔ CHỨC TỆP KHOA HỌC</strong><span>Chuẩn hóa cây thư mục &amp; quy tắc đặt tên tệp</span></div>
+                  <div class="skill-pill interactive-card card-glow-pink reveal-item" data-skill-axis="1"><strong>TÌM KIẾM HỌC THUẬT</strong><span>Ứng dụng toán tử nâng cao &amp; thẩm định nguồn tin</span></div>
+                  <div class="skill-pill interactive-card card-glow-honey reveal-item" data-skill-axis="2"><strong>KỸ THUẬT VIẾT PROMPT</strong><span>Tối ưu cấu trúc câu lệnh cho tác vụ học tập</span></div>
+                  <div class="skill-pill interactive-card card-glow-lavender reveal-item" data-skill-axis="3"><strong>HỢP TÁC TRỰC TUYẾN</strong><span>Quản lý tiến độ &amp; đồng biên tập trong nhóm số</span></div>
+                  <div class="skill-pill interactive-card card-glow-pink reveal-item" data-skill-axis="4"><strong>AI TẠO SINH SÁNG TẠO</strong><span>Kết hợp công cụ AI &amp; biên tập nội dung chuẩn xác</span></div>
+                  <div class="skill-pill interactive-card card-glow-honey reveal-item" data-skill-axis="5"><strong>ĐẠO ĐỨC &amp; TRÁCH NHIỆM AI</strong><span>Minh bạch trích dẫn, kiểm chứng &amp; bảo mật dữ liệu</span></div>
+                </div>
               </div>
             </div>
           </article>
@@ -1367,6 +1570,118 @@
           </article>
         </div>
 
+        <!-- Bản đồ hành trình 6 bài tập (Visual Learning Journey — bấm từng mốc mở ngay Modal PDF) -->
+        <section class="journey-map-card reveal-item" aria-label="Bản đồ hành trình 6 bài tập học phần">
+          <div class="journey-map-header">
+            <span class="journey-eyebrow">LEARNING JOURNEY · BÀI 1 &rarr; BÀI 6</span>
+            <h3 class="journey-title">BẢN ĐỒ HÀNH TRÌNH 6 BÀI THỰC HÀNH</h3>
+            <p class="journey-sub print-hide">Bấm trực tiếp vào từng mốc trên lộ trình để mở nhanh hồ sơ PDF của bài tập tương ứng.</p>
+          </div>
+
+          <div class="journey-track">
+            <!-- Đường cong nét đứt pastel nối 6 mốc trên màn hình lớn -->
+            <svg class="journey-curve-svg" viewBox="0 0 1000 130" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="journeyPathGrad" x1="0" y1="65" x2="1000" y2="65" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#BFAEE3" />
+                  <stop offset="35%" stop-color="#DEB5D7" />
+                  <stop offset="68%" stop-color="#FEC5E6" />
+                  <stop offset="100%" stop-color="#FFD273" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 55 46 C 140 46, 155 96, 235 96 C 315 96, 330 42, 415 42 C 495 42, 515 96, 595 96 C 675 96, 695 42, 775 42 C 855 42, 875 92, 945 92"
+                stroke="url(#journeyPathGrad)"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-dasharray="8 8"
+              />
+            </svg>
+
+            <ol class="journey-stops">
+              <li class="journey-item journey-item-high">
+                <button type="button" class="journey-stop journey-tone-lavender" data-journey-index="0" aria-label="Mở Bài 1: Thao tác tệp tin và thư mục">
+                  <span class="journey-node">
+                    <span class="journey-step-num">01</span>
+                    <svg class="journey-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                  </span>
+                  <span class="journey-label"><strong>BÀI 1</strong><span>Tổ chức tệp</span></span>
+                </button>
+              </li>
+
+              <li class="journey-item journey-item-low">
+                <button type="button" class="journey-stop journey-tone-pink" data-journey-index="1" aria-label="Mở Bài 2: Tìm kiếm và đánh giá thông tin học thuật">
+                  <span class="journey-node">
+                    <span class="journey-step-num">02</span>
+                    <svg class="journey-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                  </span>
+                  <span class="journey-label"><strong>BÀI 2</strong><span>Tìm kiếm tin</span></span>
+                </button>
+              </li>
+
+              <li class="journey-item journey-item-high">
+                <button type="button" class="journey-stop journey-tone-honey" data-journey-index="2" aria-label="Mở Bài 3: Viết Prompt hiệu quả cho học tập">
+                  <span class="journey-node">
+                    <span class="journey-step-num">03</span>
+                    <svg class="journey-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path>
+                      <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"></path>
+                    </svg>
+                  </span>
+                  <span class="journey-label"><strong>BÀI 3</strong><span>Viết Prompt</span></span>
+                </button>
+              </li>
+
+              <li class="journey-item journey-item-low">
+                <button type="button" class="journey-stop journey-tone-lavender" data-journey-index="3" aria-label="Mở Bài 4: Hợp tác trực tuyến cho dự án nhóm">
+                  <span class="journey-node">
+                    <span class="journey-step-num">04</span>
+                    <svg class="journey-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                  </span>
+                  <span class="journey-label"><strong>BÀI 4</strong><span>Hợp tác số</span></span>
+                </button>
+              </li>
+
+              <li class="journey-item journey-item-high">
+                <button type="button" class="journey-stop journey-tone-pink" data-journey-index="4" aria-label="Mở Bài 5: AI tạo sinh sáng tạo nội dung">
+                  <span class="journey-node">
+                    <span class="journey-step-num">05</span>
+                    <svg class="journey-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                      <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                      <circle cx="11" cy="11" r="1.5"></circle>
+                    </svg>
+                  </span>
+                  <span class="journey-label"><strong>BÀI 5</strong><span>AI sáng tạo</span></span>
+                </button>
+              </li>
+
+              <li class="journey-item journey-item-low">
+                <button type="button" class="journey-stop journey-tone-honey" data-journey-index="5" aria-label="Mở Bài 6: Sử dụng AI có trách nhiệm">
+                  <span class="journey-node">
+                    <span class="journey-step-num">06</span>
+                    <svg class="journey-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                  </span>
+                  <span class="journey-label"><strong>BÀI 6</strong><span>Đạo đức AI</span></span>
+                </button>
+              </li>
+            </ol>
+          </div>
+        </section>
+
         <!-- Lời cảm ơn trang trọng & nút THE END ở cuối trang 03 / Tổng kết -->
         <div class="reflection-gratitude reveal-item">
           <span class="reflection-gratitude-ornament" aria-hidden="true">&#10022; &#10023; &#10022;</span>
@@ -1400,6 +1715,18 @@
         </div>
       </div>
       <div class="footer-actions print-hide">
+        <button type="button" class="btn btn-soft-outline btn-sm js-qr-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M18 18h3v3h-3z"></path>
+            <path d="M21 14v1"></path>
+            <path d="M14 21h1"></path>
+          </svg>
+          MÃ QR
+        </button>
         <button type="button" class="btn btn-honey btn-sm js-print-btn">XUẤT PDF</button>
         <a href="#hero" class="btn btn-soft-outline btn-sm" data-view-target="hero">VỀ BỨC THƯ</a>
         <a href="#top" class="btn btn-soft-outline btn-sm js-scroll-top">LÊN ĐẦU TRANG &uarr;</a>
@@ -1622,9 +1949,43 @@
   <!-- Lớp Canvas bắn pháo giấy / sao pastel khi bấm nút THE END (ẩn khi in PDF) -->
   <canvas class="confetti-burst-canvas" id="confettiBurstCanvas" aria-hidden="true"></canvas>
 
+  <!-- Popup chia sẻ nhanh bằng Mã QR thật & Sao chép link (ẩn khi in PDF) -->
+  <div class="qr-modal-overlay print-hide" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" hidden>
+    <div class="qr-modal-card" role="document">
+      <button type="button" class="modal-close qr-modal-close" id="qrModalClose" aria-label="Đóng cửa sổ Mã QR">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <span class="qr-modal-badge">CHIA SẺ NHANH · PORTFOLIO</span>
+      <h3 class="qr-modal-title" id="qrModalTitle">QUÉT MÃ QR MỞ TRANG WEB</h3>
+      <p class="qr-modal-desc">Dùng camera điện thoại để mở trực tiếp Digital Portfolio của Nguyễn Thị Chúc.</p>
+
+      <div class="qr-code-frame">
+        <div class="qr-code-mount" id="qrCodeMount" aria-label="Mã QR dẫn tới https://nguyen-thi-chuc.github.io/digital-portfolio/"></div>
+      </div>
+
+      <div class="qr-link-box">
+        <code class="qr-link-url" id="qrLinkUrl">https://nguyen-thi-chuc.github.io/digital-portfolio/</code>
+      </div>
+
+      <button type="button" class="btn btn-lavender qr-copy-btn" id="copyPortfolioLinkBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span id="copyLinkBtnText">Sao chép link</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Thông báo nhỏ (Toast) khi bấm vào liên kết giữ chỗ chưa gắn URL thật -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- QRCode Generator (CDN nhẹ) tạo mã QR SVG thật sắc nét, luôn quét được chính xác -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <!-- PDF.js (CDN) để hiển thị trực tiếp mọi trang PDF sắc nét trên cả Điện thoại, iPad & Máy tính -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="script.js"></script>
