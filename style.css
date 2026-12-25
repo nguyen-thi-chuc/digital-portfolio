@@ -2906,151 +2906,12 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   color: var(--lavender-deep);
 }
 
-/* Cột phải: Polaroid trắng 2 mặt + Phiếu thư viện cổ điển (Vintage Library Card) */
+/* Cột phải: Polaroid trắng 2 mặt + kẹp giấy kim loại + con dấu sáp 3D vàng mật */
 .about-right {
   padding-left: 48px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 28px;
-}
-
-/* Phiếu thư viện cổ điển (Vintage Library Card — bản sắc ngành Quản lý thông tin & Đọc sách) */
-.vintage-library-card {
-  position: relative;
-  width: min(100%, 306px);
-  background: linear-gradient(170deg, #FFFDF5 0%, #FBF4E4 62%, #F8F0F8 100%);
-  border: 1.5px solid rgba(168, 138, 108, 0.38);
-  border-radius: 10px;
-  padding: 20px 18px 20px;
-  box-shadow:
-    0 16px 34px rgba(37, 32, 56, 0.1),
-    inset 0 0 0 4px rgba(255, 255, 255, 0.56);
-  transform: rotate(-1.4deg);
-  transition: transform 0.36s var(--ease-smooth), box-shadow 0.36s ease;
-}
-
-.vintage-library-card:hover {
-  transform: rotate(0deg) translateY(-3px);
-  box-shadow:
-    0 22px 42px rgba(37, 32, 56, 0.14),
-    inset 0 0 0 4px rgba(255, 255, 255, 0.7);
-}
-
-.lib-card-eyelet {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--bg-soft);
-  border: 1.5px solid rgba(168, 138, 108, 0.45);
-  box-shadow: inset 0 1px 2px rgba(37, 32, 56, 0.18);
-}
-
-.lib-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.lib-card-title {
-  font-family: var(--font-sub);
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #6B5B8E;
-}
-
-.lib-card-code {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 1px 8px;
-  border-radius: 4px;
-  background: rgba(254, 230, 134, 0.72);
-  color: #252038;
-  border: 1px solid rgba(212, 148, 45, 0.32);
-}
-
-.lib-card-rule-double {
-  height: 4px;
-  margin: 8px 0 10px;
-  border-top: 1.5px solid rgba(226, 123, 180, 0.62);
-  border-bottom: 1px solid rgba(126, 107, 181, 0.42);
-}
-
-.lib-card-lines {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.lib-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid rgba(126, 107, 181, 0.22);
-}
-
-.lib-line:last-child {
-  border-bottom: 1px dashed rgba(126, 107, 181, 0.28);
-}
-
-.lib-line dt {
-  font-family: var(--font-sub);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  flex-shrink: 0;
-}
-
-.lib-line dd {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: right;
-}
-
-.lib-mono {
-  font-family: var(--font-mono);
-  font-size: 0.7rem !important;
-  letter-spacing: 0.03em;
-}
-
-.lib-complete-stamp {
-  display: inline-block;
-  margin-top: 12px;
-  margin-left: auto;
-  float: right;
-  padding: 4px 11px;
-  border-radius: 6px;
-  border: 1.8px double rgba(186, 86, 146, 0.72);
-  background: rgba(254, 197, 230, 0.34);
-  color: #8D326B;
-  font-family: var(--font-sub);
-  font-size: 0.63rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  transform: rotate(-7deg);
-  box-shadow: 0 3px 10px rgba(226, 123, 180, 0.18);
-}
-
-.vintage-library-card::after {
-  content: "";
-  display: block;
-  clear: both;
 }
 
 .polaroid-stage {
@@ -4441,24 +4302,16 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
 .radar-card-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
   margin-bottom: 4px;
 }
 
 .radar-card-tag {
   font-family: var(--font-sub);
-  font-size: 0.64rem;
+  font-size: 0.66rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--lavender-deep);
-}
-
-.radar-card-hint {
-  font-family: var(--font-sub);
-  font-size: 0.62rem;
-  font-weight: 600;
-  color: var(--ink-muted);
 }
 
 .radar-svg-wrap {
@@ -7133,28 +6986,7 @@ html[data-theme="night"] .sheet-zoom-badge {
   color: #252038;
 }
 
-/* Đồ họa mới ở Chế độ Sổ tay ban đêm: Phiếu thư viện, Biểu đồ Radar, Bản đồ hành trình & Popup QR */
-html[data-theme="night"] .vintage-library-card {
-  background: linear-gradient(170deg, #2B2444 0%, #241D3A 64%, #30254B 100%);
-  border-color: rgba(214, 198, 255, 0.28);
-  box-shadow: 0 20px 44px rgba(4, 2, 12, 0.54), inset 0 0 0 4px rgba(255, 255, 255, 0.04);
-}
-
-html[data-theme="night"] .lib-card-title {
-  color: #D2C1FC;
-}
-
-html[data-theme="night"] .lib-card-eyelet {
-  background: #1A152B;
-  border-color: rgba(214, 198, 255, 0.34);
-}
-
-html[data-theme="night"] .lib-complete-stamp {
-  background: rgba(254, 197, 230, 0.16);
-  border-color: rgba(254, 197, 230, 0.65);
-  color: #FFD0EA;
-}
-
+/* Đồ họa mới ở Chế độ Sổ tay ban đêm: Biểu đồ Radar, Bản đồ hành trình & Popup QR */
 html[data-theme="night"] .radar-card,
 html[data-theme="night"] .journey-map-card {
   background: #241E38;
@@ -7297,7 +7129,6 @@ html[data-theme="night"] .qr-copy-btn {
 
   .polaroid-face-front,
   html[data-theme="night"] .polaroid-face-front,
-  html[data-theme="night"] .vintage-library-card,
   html[data-theme="night"] .radar-card,
   html[data-theme="night"] .journey-map-card,
   html[data-theme="night"] .goal-card,
@@ -7536,17 +7367,6 @@ html[data-theme="night"] .qr-copy-btn {
     box-shadow: none !important;
     border: 1px solid rgba(37, 32, 56, 0.22);
     padding: 6px 20px;
-  }
-
-  .vintage-library-card {
-    transform: none !important;
-    box-shadow: none !important;
-    background: #FFFFFF !important;
-    border: 1px solid rgba(37, 32, 56, 0.22);
-    margin-top: 12px;
-    padding: 12px 14px;
-    break-inside: avoid;
-    page-break-inside: avoid;
   }
 
   .skills-radar-layout {

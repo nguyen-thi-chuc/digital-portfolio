@@ -2528,7 +2528,6 @@
     '.envelope-vessel',
     '.fan-sheet',
     '.avatar-polaroid',
-    '.vintage-library-card',
     '.project-card',
     '.journey-stop',
     '.radar-node',
