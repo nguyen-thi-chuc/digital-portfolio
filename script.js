@@ -48,6 +48,7 @@
 
   const envelopeTheater = document.getElementById('envelopeTheater');
   const envelopeVessel = document.getElementById('envelopeVessel');
+  const env3dTiltStage = document.getElementById('env3dTiltStage');
   const sealBurstLayer = document.getElementById('sealBurstLayer');
   const letterFan = document.getElementById('letterFan');
   const fanSheets = Array.from(document.querySelectorAll('.fan-sheet'));
@@ -670,18 +671,36 @@
     }, 950);
   }
 
-  function resetEnvelopeToClosed() {
+  function triggerEnvelopeFlyIn() {
+    if (!envelopeTheater || prefersReducedMotion) return;
+    envelopeTheater.classList.remove('is-flying-in');
+    void envelopeTheater.offsetWidth;
+    envelopeTheater.classList.add('is-flying-in');
+    scheduleEnvelopeTimer(function () {
+      if (envelopeTheater) {
+        envelopeTheater.classList.remove('is-flying-in');
+      }
+    }, 1050);
+  }
+
+  function resetEnvelopeToClosed(playFlyIn) {
     clearTimerList(envelopeTimers);
     if (!envelopeTheater) return;
 
     envelopeTheater.setAttribute('data-state', 'closed');
     envelopeTheater.classList.remove(
+      'is-flying-in',
       'is-anticipation',
       'is-seal-popped',
       'is-flap-open',
       'is-flap-behind',
       'is-sheets-fanned'
     );
+
+    if (env3dTiltStage) {
+      env3dTiltStage.style.setProperty('--env-rx', '0deg');
+      env3dTiltStage.style.setProperty('--env-ry', '0deg');
+    }
 
     if (sealBurstLayer) {
       sealBurstLayer.innerHTML = '';
@@ -699,6 +718,9 @@
     }
     if (envelopeVessel) {
       envelopeVessel.setAttribute('tabindex', '0');
+    }
+    if (playFlyIn) {
+      triggerEnvelopeFlyIn();
     }
     syncCatSpeechIfOpen();
   }
@@ -745,41 +767,46 @@
       return;
     }
 
-    // Nhịp 1 (0s -> 0.25s): Phong bì nhún nhẹ tạo đà + dấu sáp bật tung chùm sao vàng – hồng – tím
+    // Nhịp 1 (0s -> 0.25s): Phong bì 3D nhún nhẹ tạo đà + nhãn BẤM ĐỂ MỞ mờ tan + chùm sao vàng–hồng bung từ dấu sáp C
+    envelopeTheater.classList.remove('is-flying-in');
     envelopeTheater.setAttribute('data-state', 'opening');
     envelopeTheater.classList.add('is-anticipation', 'is-seal-popped');
+    if (env3dTiltStage) {
+      env3dTiltStage.style.setProperty('--env-rx', '0deg');
+      env3dTiltStage.style.setProperty('--env-ry', '0deg');
+    }
     spawnWaxSealBurst();
     triggerCatHop(true);
     syncCatSpeechIfOpen();
 
-    // Đo tọa độ gốc tại miệng phong bì sau khi theater nhận chiều cao mở rộng trên mọi thiết bị
+    // Đo tọa độ gốc tại khe mở của phong bì 3D sau khi theater nhận chiều cao mở rộng
     computeSheetOriginsFromEnvelope();
 
-    // Nhịp 2 (0.20s -> 0.75s): Nắp phong bì lật mở 3D ngược 180° lên trên để lộ mặt lót chấm bi/sọc
+    // Nhịp 2 (0.20s -> 0.65s): Lớp nắp trên ảnh phong bì 3D lật mở ngược 170° + thân phong bì trượt nhẹ xuống dưới
     scheduleEnvelopeTimer(function () {
       envelopeTheater.classList.remove('is-anticipation');
       envelopeTheater.classList.add('is-flap-open');
     }, 200);
 
-    // Khi nắp vừa qua góc 90° (~0.46s): đưa nắp ra sau khe để 3 tờ giấy trồi ra phía trước
+    // Đúng lúc nắp đi qua góc 90° (~0.42s): đưa nắp ra sau khe để 3 tờ giấy trồi ra phía trước
     scheduleEnvelopeTimer(function () {
       envelopeTheater.classList.add('is-flap-behind');
-    }, 460);
+    }, 420);
 
-    // Nhịp 3 (0.55s -> 1.30s): 3 tờ giấy trồi cao khỏi khe và bung xòe ra 3 hướng kiểu xòe thư đàn hồi
+    // Nhịp 3 (0.45s -> 1.15s): 3 tờ giấy trượt trồi từ đúng khe mở của phong bì 3D rồi tách xòe mượt ra 3 hướng
     scheduleEnvelopeTimer(function () {
       envelopeTheater.classList.add('is-sheets-fanned');
       if (letterFan) letterFan.setAttribute('aria-hidden', 'false');
-    }, 550);
+    }, 450);
 
-    // Ổn định hoàn toàn (~1.30s): mở khóa hover phát sáng & bấm chọn từng tờ giấy
+    // Ổn định hoàn toàn (~1.15s): mở khóa hover & bấm phóng to từng tờ giấy
     scheduleEnvelopeTimer(function () {
       envelopeTheater.setAttribute('data-state', 'opened');
       fanSheets.forEach(function (sheet) {
         sheet.setAttribute('tabindex', '0');
       });
       syncCatSpeechIfOpen();
-    }, 1300);
+    }, 1150);
   }
 
   function cleanupTransitionOverlays() {
@@ -807,7 +834,7 @@
     });
 
     if (targetViewName === 'hero') {
-      resetEnvelopeToClosed();
+      resetEnvelopeToClosed(true);
     }
 
     nextEl.classList.add('is-active');
@@ -885,7 +912,7 @@
     if (targetViewName === currentViewName) {
       setActiveNav(targetViewName);
       if (targetViewName === 'hero' && envelopeTheater && envelopeTheater.getAttribute('data-state') !== 'closed') {
-        resetEnvelopeToClosed();
+        resetEnvelopeToClosed(true);
       }
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       return;
@@ -984,7 +1011,7 @@
     }, 740);
   }
 
-  // Gắn sự kiện mở phong bì trực tiếp trên bức thư
+  // Gắn sự kiện mở phong bì 3D & nghiêng 3D tinh tế khi rê chuột trên máy tính
   if (envelopeVessel) {
     envelopeVessel.addEventListener('click', function () {
       openEnvelopeSequence();
@@ -995,6 +1022,28 @@
         openEnvelopeSequence();
       }
     });
+
+    if (!prefersReducedMotion && !isTouchDevice && env3dTiltStage) {
+      envelopeVessel.addEventListener(
+        'mousemove',
+        function (event) {
+          if (!envelopeTheater || envelopeTheater.getAttribute('data-state') !== 'closed') return;
+          if (envelopeTheater.classList.contains('is-flying-in')) return;
+          const rect = envelopeVessel.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = (event.clientX - rect.left) / rect.width - 0.5;
+          const ny = (event.clientY - rect.top) / rect.height - 0.5;
+          env3dTiltStage.style.setProperty('--env-rx', (-ny * 9).toFixed(2) + 'deg');
+          env3dTiltStage.style.setProperty('--env-ry', (nx * 11).toFixed(2) + 'deg');
+        },
+        { passive: true }
+      );
+
+      envelopeVessel.addEventListener('mouseleave', function () {
+        env3dTiltStage.style.setProperty('--env-rx', '0deg');
+        env3dTiltStage.style.setProperty('--env-ry', '0deg');
+      });
+    }
   }
 
   // Gắn sự kiện bấm từng tờ giấy trong 3 tờ bay ra
@@ -1048,14 +1097,15 @@
   window.addEventListener('scroll', handleScroll, { passive: true });
   handleScroll();
 
-  // Khởi tạo trạng thái ban đầu: luôn mở ở Trang chủ phong bì đóng kín + thư 3D bay tới giữa màn hình (~1.25s, chỉ 1 lần)
+  // Khởi tạo trạng thái ban đầu: mở ở Trang bìa + phong bì 3D bay lượn theo đường cong từ góc trên phải đáp xuống giữa màn hình (~1.0s)
   setActiveNav('hero');
 
   if (!prefersReducedMotion && viewsByName.hero) {
     viewsByName.hero.classList.add('intro-animate');
+    triggerEnvelopeFlyIn();
     window.setTimeout(function () {
       viewsByName.hero.classList.remove('intro-animate');
-    }, 1550);
+    }, 1150);
   }
 
   /* -----------------------------------------------------------------------

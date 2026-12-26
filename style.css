@@ -352,14 +352,9 @@ html.theme-fallback-transition .site-footer {
   transition: background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s ease, border-color 0.42s ease !important;
 }
 
-/* Màn chào mở đầu 3D: tấm thư bay từ chiều sâu đáp êm vào giữa màn hình (~1.25s, nhẹ nhàng không quá nhanh) */
+/* Màn chào mở đầu: Tiêu đề trượt nhẹ, còn phong bì 3D bay theo đường cong êm ái từ góc trên phải vào đáp giữa màn hình */
 .section-hero.intro-animate .hero-masthead {
-  animation: introMastheadRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.section-hero.intro-animate .envelope-theater {
-  animation: introEnvelopeLand 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
-  transform-style: preserve-3d;
+  animation: introMastheadRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Hiệu ứng Nút bấm nam châm nhẹ (tối đa 3-4px, độc lập với transform) & gợn sóng pastel khi click */
@@ -2079,8 +2074,8 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   opacity: 0;
   transform: translate3d(var(--origin-x), var(--origin-y), 0) scale(0.32) rotate(0deg);
   transition:
-    transform 0.76s cubic-bezier(0.34, 1.56, 0.64, 1) var(--flight-delay, 0ms),
-    opacity 0.38s ease var(--flight-delay, 0ms),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--flight-delay, 0ms),
+    opacity 0.36s ease var(--flight-delay, 0ms),
     filter 0.32s ease;
   will-change: transform, opacity;
   -webkit-tap-highlight-color: transparent;
@@ -8491,6 +8486,360 @@ html[data-theme="night"] .ethics-back-ref {
   .integrity-badge {
     font-size: 0.65rem;
     padding: 5px 11px;
+  }
+}
+
+/* =========================================================================
+   PHONG BÌ 3D NỀN TRONG SUỐT (envelope-3d.png) — BAY CONG ĐÁP BÀN & TÁCH NẮP 3D
+   ========================================================================= */
+.env-landing-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: min(440px, 76vw);
+  height: 28px;
+  transform: translateX(-50%) scale(1);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(37, 32, 56, 0.24) 0%,
+    rgba(126, 107, 181, 0.12) 48%,
+    transparent 74%
+  );
+  filter: blur(7px);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-theater.is-flying-in .env-landing-shadow {
+  animation: shadowLandGrow 1.0s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.envelope-theater[data-state="opening"] .env-landing-shadow,
+.envelope-theater[data-state="opened"] .env-landing-shadow,
+.envelope-theater[data-state="expanding"] .env-landing-shadow {
+  opacity: 0.32;
+  transform: translateX(-50%) translateY(72px) scale(0.76);
+}
+
+.envelope-vessel.envelope-vessel-3d {
+  width: 506px;
+  height: 301px;
+  border-radius: 24px;
+  filter: drop-shadow(0 20px 30px rgba(37, 32, 56, 0.16));
+  perspective: 1200px;
+}
+
+.envelope-vessel.envelope-vessel-3d::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* Hiệu ứng phong bì 3D bay lượn đường cong từ góc trên phải vào giữa màn hình & hạ cánh êm (~1.0s) */
+.envelope-theater.is-flying-in .envelope-vessel.envelope-vessel-3d {
+  animation: envelopeFlyInArc 1.0s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.envelope-theater[data-state="closed"]:not(.is-flying-in) .envelope-vessel.envelope-vessel-3d {
+  animation: envelopeIdleFloat 5.6s ease-in-out infinite;
+}
+
+.envelope-theater[data-state="closed"]:not(.is-flying-in) .envelope-vessel.envelope-vessel-3d:hover,
+.envelope-theater[data-state="closed"]:not(.is-flying-in) .envelope-vessel.envelope-vessel-3d:focus-visible {
+  animation-play-state: paused;
+  transform: translateY(-8px) scale(1.025);
+  filter: drop-shadow(0 26px 38px rgba(37, 32, 56, 0.2));
+}
+
+.envelope-theater.is-flap-open .envelope-vessel.envelope-vessel-3d {
+  animation: none;
+  transform: translateY(112px) scale(0.9);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease, filter 0.42s ease;
+}
+
+.envelope-theater.is-sheets-fanned .envelope-vessel.envelope-vessel-3d,
+.envelope-theater[data-state="opened"] .envelope-vessel.envelope-vessel-3d {
+  animation: none;
+  z-index: 3;
+  transform: translateY(116px) scale(0.76);
+  opacity: 0.7;
+  filter: drop-shadow(0 14px 22px rgba(37, 32, 56, 0.14));
+}
+
+.envelope-theater[data-state="expanding"] .envelope-vessel.envelope-vessel-3d {
+  animation: none;
+  z-index: 3;
+  transform: translateY(124px) scale(0.7);
+  opacity: 0;
+  transition: transform 0.34s ease, opacity 0.28s ease;
+}
+
+/* Sân khấu nghiêng 3D tinh tế khi rê chuột lên phong bì đóng kín */
+.env-3d-tilt-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  perspective: 1200px;
+  transform: rotateX(var(--env-rx, 0deg)) rotateY(var(--env-ry, 0deg));
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-theater:not([data-state="closed"]) .env-3d-tilt-stage {
+  transform: rotateX(0deg) rotateY(0deg) !important;
+}
+
+/* Lòng phong bì bên trong (lộ ra khi nắp tam giác 3D lật ngược lên 170°) */
+.env-3d-interior {
+  position: absolute;
+  inset: 7px 8px 10px 8px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FFEBF5 0%, #FFF7FA 55%, #F7EFFD 100%);
+  border: 1px solid rgba(191, 174, 227, 0.42);
+  overflow: hidden;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.envelope-theater.is-flap-open .env-3d-interior,
+.envelope-theater[data-state="opened"] .env-3d-interior {
+  opacity: 1;
+}
+
+.env-3d-lining {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(191, 174, 227, 0.36) 1.6px, transparent 2px) 0 0 / 16px 16px,
+    repeating-linear-gradient(
+      -45deg,
+      rgba(254, 230, 134, 0.22) 0 8px,
+      rgba(255, 253, 249, 0.72) 8px 16px
+    );
+}
+
+.env-3d-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Lớp thân dưới của ảnh phong bì 3D (clip-path khớp nếp gấp chữ V phía dưới) */
+.env-3d-body {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  clip-path: polygon(0 0, 50% 51.8%, 100% 0, 100% 100%, 0 100%);
+  -webkit-clip-path: polygon(0 0, 50% 51.8%, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+/* Lớp nắp tam giác 3D phía trên (clip-path khớp nếp gấp chữ V trên -> lật rotateX(170deg)) */
+.env-3d-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  transform-origin: center top;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.env-3d-flap-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  clip-path: polygon(0 0, 100% 0, 50% 52.6%);
+  -webkit-clip-path: polygon(0 0, 100% 0, 50% 52.6%);
+}
+
+.env-3d-flap-front {
+  transform: rotateX(0deg) translateZ(1px);
+}
+
+.env-3d-flap-back {
+  transform: rotateY(180deg) translateZ(1px);
+  background: linear-gradient(180deg, #FFE4F2 0%, #FFF4FA 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.env-3d-flap-lining {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(235, 134, 186, 0.38) 1.8px, transparent 2.2px) 0 0 / 15px 15px,
+    repeating-linear-gradient(
+      45deg,
+      rgba(254, 230, 134, 0.34) 0 8px,
+      rgba(255, 253, 249, 0.9) 8px 16px
+    );
+}
+
+.envelope-theater.is-flap-open .env-3d-flap {
+  transform: rotateX(170deg);
+}
+
+.envelope-theater.is-flap-behind .env-3d-flap {
+  z-index: 1;
+}
+
+/* Vầng hào quang vàng dịu tỏa quanh con dấu sáp chữ C (tâm 50%, 52.2%) khi rê chuột */
+.env-seal-glow {
+  position: absolute;
+  left: 50%;
+  top: 52.2%;
+  width: 112px;
+  height: 112px;
+  transform: translate(-50%, -50%) scale(0.84);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 238, 156, 0.72) 0%,
+    rgba(255, 210, 115, 0.36) 44%,
+    rgba(254, 197, 230, 0.16) 68%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  z-index: 8;
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-theater[data-state="closed"] .envelope-vessel-3d:hover .env-seal-glow,
+.envelope-theater[data-state="closed"] .envelope-vessel-3d:focus-visible .env-seal-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.envelope-theater:not([data-state="closed"]) .env-seal-glow {
+  opacity: 0 !important;
+}
+
+.envelope-vessel-3d .seal-burst-layer {
+  left: 50%;
+  top: 52.2%;
+  z-index: 15;
+}
+
+.envelope-vessel-3d .env-open-prompt {
+  bottom: 22px;
+  z-index: 11;
+  padding: 8px 24px;
+  background: linear-gradient(100deg, #FFF7D1 0%, #FEE686 55%, #FFE0F0 100%);
+  border: 1.8px solid rgba(196, 128, 28, 0.58);
+  box-shadow:
+    0 10px 24px rgba(196, 128, 28, 0.32),
+    0 4px 10px rgba(37, 32, 56, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Chế độ đêm cho phong bì 3D */
+html[data-theme="night"] .envelope-vessel.envelope-vessel-3d {
+  filter:
+    drop-shadow(0 24px 38px rgba(4, 2, 12, 0.56))
+    drop-shadow(0 0 22px rgba(191, 174, 227, 0.24));
+}
+
+html[data-theme="night"] .env-landing-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 3, 18, 0.62) 0%,
+    rgba(191, 174, 227, 0.16) 50%,
+    transparent 76%
+  );
+}
+
+/* Keyframes bay cong 3D từ góc trên phải vào giữa màn hình & hạ cánh êm (~1.0s) */
+@keyframes envelopeFlyInArc {
+  0% {
+    opacity: 0;
+    transform: translate3d(38vw, -22vh, 0) scale(0.55) rotate(12deg);
+  }
+  44% {
+    opacity: 1;
+    transform: translate3d(9vw, -8vh, 0) scale(0.86) rotate(4.2deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate3d(-1.2vw, 5px, 0) scale(1.016) rotate(-0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes shadowLandGrow {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.32);
+  }
+  48% {
+    opacity: 0.34;
+    transform: translateX(-50%) scale(0.68);
+  }
+  82% {
+    opacity: 0.95;
+    transform: translateX(-50%) scale(1.04);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+/* Responsive phong bì 3D cho iPad & Điện thoại */
+@media (max-width: 820px) {
+  .envelope-vessel.envelope-vessel-3d {
+    width: min(92vw, 416px);
+    height: auto;
+    aspect-ratio: 947 / 563;
+  }
+
+  .envelope-vessel-3d .env-open-prompt {
+    bottom: 14px;
+    padding: 6px 16px;
+    font-size: 0.7rem;
+  }
+
+  .env-seal-glow {
+    width: 86px;
+    height: 86px;
+  }
+}
+
+@media (max-width: 400px) {
+  .envelope-vessel.envelope-vessel-3d {
+    width: min(92vw, 316px);
+    height: auto;
+    aspect-ratio: 947 / 563;
+  }
+
+  .envelope-vessel-3d .env-open-prompt {
+    bottom: 10px;
+    padding: 5px 13px;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-theater.is-flying-in .envelope-vessel.envelope-vessel-3d,
+  .envelope-theater.is-flying-in .env-landing-shadow {
+    animation: none !important;
   }
 }
 

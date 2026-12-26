@@ -288,146 +288,66 @@
             <path d="M19 32 C19 32 5 23.2 5 13.5 C5 9 8.5 6 12.6 6 C15.3 6 17.7 7.5 19 9.7 C20.3 7.5 22.7 6 25.4 6 C29.5 6 33 9 33 13.5 C33 23.2 19 32 19 32 Z" fill="#FFD273" stroke="#252038" stroke-width="1.5" stroke-linejoin="round" />
           </svg>
 
-          <!-- CHIẾC PHONG BÌ STATIONERY CAO CẤP (VIỀN SỌC PASTEL, TEM BƯU CHÍNH, DẤU BƯU ĐIỆN, DẤU SÁP 3D & CHỮ BẤM ĐỂ MỞ) -->
+          <!-- Bóng đổ mềm dưới mặt bàn đậm dần khi phong bì 3D hạ cánh -->
+          <div class="env-landing-shadow" id="envLandingShadow" aria-hidden="true"></div>
+
+          <!-- CHIẾC PHONG BÌ 3D NỀN TRONG SUỐT (TÁCH 2 LỚP CLIP-PATH KHỚP NẾP GẤP CHỮ V ĐỂ MỞ 3D CHÂN THỰC) -->
           <div
-            class="envelope-vessel"
+            class="envelope-vessel envelope-vessel-3d"
             id="envelopeVessel"
             role="button"
             tabindex="0"
-            aria-label="Phong bì thư Digital Portfolio — Bấm để mở"
+            aria-label="Phong bì thư 3D Digital Portfolio — Bấm để mở"
             title="Bấm để mở thư"
           >
-            <!-- Mép khung sọc chéo pastel quanh bì thư & lớp nền sâu -->
-            <div class="env-back" aria-hidden="true">
-              <div class="env-back-lining"></div>
-            </div>
-
-            <!-- Khe giấy lấp ló bên trong phong bì khi nắp mở -->
-            <div class="env-inner-peek" aria-hidden="true">
-              <span class="peek-line peek-line-1"></span>
-              <span class="peek-line peek-line-2"></span>
-            </div>
-
-            <!-- Mặt túi trước phong bì với đường chỉ khâu mảnh, đổ bóng nếp gấp & dòng BẤM ĐỂ MỞ -->
-            <div class="env-pocket" aria-hidden="true">
-              <svg class="env-pocket-svg" viewBox="0 0 430 268" preserveAspectRatio="none" fill="none">
-                <defs>
-                  <linearGradient id="envSideL" x1="0" y1="0" x2="215" y2="268" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FCE4F0" />
-                    <stop offset="100%" stop-color="#EFCAE0" />
-                  </linearGradient>
-                  <linearGradient id="envSideR" x1="430" y1="0" x2="215" y2="268" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FCE4F0" />
-                    <stop offset="100%" stop-color="#EBC4DC" />
-                  </linearGradient>
-                  <linearGradient id="envBottom" x1="215" y1="118" x2="215" y2="268" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FFF5FA" />
-                    <stop offset="48%" stop-color="#FDE1EE" />
-                    <stop offset="100%" stop-color="#F6CBE0" />
-                  </linearGradient>
-                  <linearGradient id="envCreaseShade" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="rgba(122,74,116,0.16)" />
-                    <stop offset="100%" stop-color="rgba(122,74,116,0)" />
-                  </linearGradient>
-                </defs>
-                <!-- Cánh trái & cánh phải -->
-                <polygon points="0,0 215,148 0,268" fill="url(#envSideL)" />
-                <polygon points="430,0 215,148 430,268" fill="url(#envSideR)" />
-                <!-- Bóng đổ mềm dọc mép nếp gấp dưới -->
-                <polygon points="0,268 215,122 430,268 430,256 215,112 0,256" fill="url(#envCreaseShade)" />
-                <!-- Nếp gấp đáy trước -->
-                <polygon points="0,268 215,124 430,268" fill="url(#envBottom)" />
-                <!-- Đường gân sáng & bóng nếp gấp tạo độ dày giấy thật -->
-                <polyline points="0,0 215,148 430,0" stroke="rgba(116,66,110,0.18)" stroke-width="1.5" />
-                <polyline points="0,268 215,124 430,268" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
-                <polyline points="0,268 215,126 430,268" stroke="rgba(116,66,110,0.16)" stroke-width="1.2" />
-                <!-- Đường chỉ khâu mảnh (stitched inner border) quanh viền túi phong bì -->
-                <rect x="11" y="11" width="408" height="246" rx="10" stroke="rgba(146,84,132,0.34)" stroke-width="1.35" stroke-dasharray="6 4.5" />
-              </svg>
-
-              <!-- Nhãn hồ sơ niêm phong trên mặt phong bì: Tên sinh viên, MSV, USSH-VNU & Mã học phần -->
-              <div class="env-dossier-plate" aria-hidden="true">
-                <span class="env-dossier-name">NGUYỄN THỊ CHÚC · 25031436</span>
-                <span class="env-dossier-meta">USSH-VNU · MÃ HP: VNU1001 · K70 13</span>
+            <div class="env-3d-tilt-stage" id="env3dTiltStage">
+              <!-- Lòng phong bì bên trong (lộ ra khi nắp tam giác 3D lật ngược lên trên 170°) -->
+              <div class="env-3d-interior" aria-hidden="true">
+                <div class="env-3d-lining"></div>
+                <div class="env-inner-peek">
+                  <span class="peek-line peek-line-1"></span>
+                  <span class="peek-line peek-line-2"></span>
+                </div>
               </div>
 
-              <!-- Nhãn mời mở thư nổi bật đặt ngay trên mặt phong bì phía dưới con dấu sáp -->
+              <!-- Lớp thân phong bì 3D phía dưới (clip-path khớp nếp gấp chữ V) -->
+              <div class="env-3d-body" aria-hidden="true">
+                <img
+                  src="./assets/images/envelope-3d.png"
+                  alt=""
+                  class="env-3d-img env-3d-body-img"
+                  decoding="async"
+                />
+              </div>
+
+              <!-- Lớp nắp tam giác 3D phía trên (clip-path khớp nếp gấp chữ V -> lật rotateX(170deg)) -->
+              <div class="env-3d-flap" id="envelopeFlap3d" aria-hidden="true">
+                <div class="env-3d-flap-face env-3d-flap-front">
+                  <img
+                    src="./assets/images/envelope-3d.png"
+                    alt="Phong bì 3D Digital Portfolio có con dấu sáp vàng chữ C"
+                    class="env-3d-img env-3d-flap-img"
+                    decoding="async"
+                  />
+                </div>
+                <div class="env-3d-flap-face env-3d-flap-back">
+                  <div class="env-3d-flap-lining"></div>
+                </div>
+              </div>
+
+              <!-- Ánh sáng vàng kim nhẹ tỏa quanh con dấu sáp chữ C khi rê chuột -->
+              <span class="env-seal-glow" aria-hidden="true"></span>
+
+              <!-- Chùm tia sáng & ngôi sao pastel vàng - hồng bung từ tâm con dấu sáp C -->
+              <div class="seal-burst-layer" id="sealBurstLayer" aria-hidden="true"></div>
+
+              <!-- Nhãn nổi bật "✦ BẤM ĐỂ MỞ ✦" ngay phần thân dưới phong bì (dưới con dấu sáp vàng C) -->
               <span class="env-open-prompt" id="envOpenPrompt">
                 <span class="prompt-star" aria-hidden="true">&#10022;</span>
                 <span>BẤM ĐỂ MỞ</span>
                 <span class="prompt-star" aria-hidden="true">&#10022;</span>
               </span>
             </div>
-
-            <!-- Dấu bưu điện tròn nét mảnh USSH-VNU · VNU1001 ở góc trên bên trái mặt trước -->
-            <svg class="env-front-postmark" viewBox="0 0 132 72" fill="none" aria-hidden="true">
-              <defs>
-                <path id="envPmRing" d="M 36,36 m -25,0 a 25,25 0 1,1 50,0 a 25,25 0 1,1 -50,0" />
-              </defs>
-              <circle cx="36" cy="36" r="31" stroke="#7E6BB5" stroke-width="1.25" stroke-dasharray="3.5 2" />
-              <circle cx="36" cy="36" r="19" stroke="#7E6BB5" stroke-width="1" />
-              <text class="env-pm-ring-text"><textPath href="#envPmRing" startOffset="4%">USSH-VNU · VNU1001 ·</textPath></text>
-              <text x="36" y="39" text-anchor="middle" class="env-pm-center">K70 13</text>
-              <path d="M72 22 Q82 16 92 22 T112 22 T129 22" stroke="#7E6BB5" stroke-width="1.15" stroke-linecap="round" />
-              <path d="M72 34 Q82 28 92 34 T112 34 T129 34" stroke="#7E6BB5" stroke-width="1.15" stroke-linecap="round" />
-              <path d="M72 46 Q82 40 92 46 T112 46 T129 46" stroke="#7E6BB5" stroke-width="1.15" stroke-linecap="round" />
-            </svg>
-
-            <!-- Con tem bưu chính mini pastel răng cưa góc trên bên phải -->
-            <div class="env-postage-stamp" aria-hidden="true">
-              <div class="env-stamp-inner">
-                <svg viewBox="0 0 44 50" fill="none" width="44" height="50">
-                  <rect width="44" height="50" rx="2" fill="#FFFDF9" />
-                  <rect x="3" y="3" width="38" height="33" rx="2" fill="#F2EAFC" />
-                  <circle cx="30" cy="13" r="6" fill="#FEE686" />
-                  <path d="M5 33 Q16 21 25 27 T40 24 V36 H5 Z" fill="#FEC5E6" />
-                  <path d="M16 14 L17.6 18.2 L21.8 19.8 L17.6 21.4 L16 25.6 L14.4 21.4 L10.2 19.8 L14.4 18.2 Z" fill="#FFFFFF" stroke="#7E6BB5" stroke-width="0.9" />
-                  <text x="22" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="6.2" font-weight="800" letter-spacing="0.5" fill="#252038">VNU1001</text>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Nắp gập 3D thực thụ có đủ 2 mặt (mặt ngoài hồng phấn & mặt lót kẻ sọc chấm bi kem pastel) -->
-            <div class="env-flap-3d" id="envelopeFlap3d" aria-hidden="true">
-              <div class="env-flap-face env-flap-front">
-                <svg class="env-flap-svg" viewBox="0 0 430 134" preserveAspectRatio="none" fill="none">
-                  <defs>
-                    <linearGradient id="envFlapOuter" x1="215" y1="0" x2="215" y2="134" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFE6F2" />
-                      <stop offset="56%" stop-color="#FCCCE2" />
-                      <stop offset="100%" stop-color="#EBBAD9" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 0 H430 L226 127 C219 132 211 132 204 127 Z" fill="url(#envFlapOuter)" />
-                  <path d="M16 6 H414 L224 118 C218 122 212 122 206 118 Z" stroke="rgba(146,84,132,0.34)" stroke-width="1.35" stroke-dasharray="5.5 4.5" />
-                  <path d="M0 0 L204 127 C211 132 219 132 226 127 L430 0" stroke="rgba(116,66,110,0.22)" stroke-width="1.5" />
-                </svg>
-              </div>
-              <div class="env-flap-face env-flap-back">
-                <div class="env-flap-lining"></div>
-              </div>
-            </div>
-
-            <!-- Khu vực bắn hạt lấp lánh vàng - hồng - tím tỏa ra từ tâm con dấu sáp -->
-            <div class="seal-burst-layer" id="sealBurstLayer" aria-hidden="true"></div>
-
-            <!-- Con dấu sáp vàng 3D viền sáp tự nhiên & ánh kim lấp lánh -->
-            <span class="env-wax-seal" id="envelopeWaxSeal" aria-hidden="true">
-              <svg class="wax-blob-bg" viewBox="0 0 72 72" fill="none">
-                <defs>
-                  <radialGradient id="waxGold3d" cx="32%" cy="28%" r="72%">
-                    <stop offset="0%" stop-color="#FFFBE6" />
-                    <stop offset="28%" stop-color="#FEE686" />
-                    <stop offset="68%" stop-color="#F6BE52" />
-                    <stop offset="100%" stop-color="#C98524" />
-                  </radialGradient>
-                </defs>
-                <path d="M36 3 C42 2.5 48 5.5 53 7.5 C59 9.8 64.5 14 66.5 20.5 C68.5 26.8 70 33 68.5 39.5 C67.2 45.8 66 52.8 61 57.5 C56 62.4 50.5 66.5 43.8 68 C37.2 69.5 30.2 69.5 24 66.8 C17.5 64 11.2 60.5 8 54.2 C4.8 48 3 41 3.8 34 C4.5 27 5.2 19.5 10.2 14 C15.2 8.5 21.8 5.2 28.5 3.8 C31 3.3 33.5 3.2 36 3 Z" fill="url(#waxGold3d)" stroke="rgba(148,92,16,0.38)" stroke-width="1.4" />
-                <circle cx="36" cy="36" r="24" fill="none" stroke="rgba(255,252,235,0.68)" stroke-width="1.6" />
-                <circle cx="36" cy="36" r="21.5" fill="none" stroke="rgba(148,92,16,0.28)" stroke-width="1.2" stroke-dasharray="3 2" />
-              </svg>
-              <span class="env-wax-letter">C</span>
-            </span>
           </div>
 
           <!-- 3 TỜ GIẤY NẰM TRONG LÒNG PHONG BÌ -> BUNG XÒE RA 3 HƯỚNG RÕ TIÊU ĐỀ & NỘI DUNG -->
