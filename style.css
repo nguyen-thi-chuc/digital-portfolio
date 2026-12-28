@@ -8844,6 +8844,474 @@ html[data-theme="night"] .env-landing-shadow {
 }
 
 /* =========================================================================
+   13C. NÂNG CẤP ĐỒ HỌA 3D WEBGL + 3D CLAYMORPHISM & CHIỀU SÂU ĐA LỚP
+   - Sân khấu 3D nền toàn trang (#threeBgCanvas)
+   - Phong bì 3D: vệt sáng phản chiếu mềm (specular sheen) + bóng bàn dịch chuyển ngược chiều
+   - 3 tờ giấy bay ra: chiều sâu đa lớp preserve-3d + translateZ khi hover
+   - Polaroid 01/Giới thiệu: độ dày cạnh giấy 3D + con dấu sáp & kẹp giấy nổi khối 3D
+   - 6 thẻ bài tập 02/Dự án: 3D Tilt + glare + clay badge bật nổi translateZ
+   - Trang 03/Tổng kết: Khối Tri Thức Số 3D xoay 360° & nút cầu 3D glossy orb cho bản đồ hành trình
+   ========================================================================= */
+
+/* Lớp sân khấu 3D nền mềm mại đồng bộ với lưới chấm sổ tay pastel */
+.three-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  display: block;
+}
+
+.views-stage,
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Phong bì 3D: vệt sáng phản chiếu mềm (specular sheen) & bóng đổ ngược chiều góc nghiêng */
+.env-landing-shadow {
+  translate: var(--env-shadow-x, 0px) var(--env-shadow-y, 0px);
+  transition: translate 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, transform 0.5s ease;
+}
+
+.env-3d-sheen {
+  position: absolute;
+  inset: 4px;
+  border-radius: 22px;
+  z-index: 9;
+  pointer-events: none;
+  opacity: var(--env-glare-opacity, 0);
+  background: radial-gradient(
+    260px circle at var(--env-glare-x, 50%) var(--env-glare-y, 50%),
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(254, 230, 134, 0.16) 36%,
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.28s ease;
+}
+
+.envelope-theater:not([data-state="closed"]) .env-3d-sheen {
+  opacity: 0 !important;
+}
+
+/* 3 tờ giấy bay ra: chiều sâu 3D đa lớp preserve-3d + nổi tách khỏi mặt giấy khi hover */
+.letter-fan {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.fan-sheet,
+.sheet-float,
+.fan-profile-sheet,
+.mini-polaroid {
+  transform-style: preserve-3d;
+}
+
+.fan-profile-sheet,
+.mini-polaroid {
+  box-shadow:
+    0 24px 48px rgba(37, 32, 56, 0.16),
+    inset 0 2px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -3px 8px rgba(191, 174, 227, 0.18);
+}
+
+.mini-polaroid-photo,
+.sheet-part-badge,
+.fan-profile-inner .fan-main-heading,
+.fan-profile-inner .sheet-cta-pill,
+.fan-polaroid-foot .sheet-cta-pill {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease, box-shadow 0.32s ease;
+}
+
+.envelope-theater[data-state="opened"] .fan-sheet:hover .mini-polaroid-photo {
+  transform: translateZ(26px) scale(1.03);
+  box-shadow: 0 16px 30px rgba(37, 32, 56, 0.18);
+}
+
+.envelope-theater[data-state="opened"] .fan-sheet:hover .sheet-part-badge {
+  transform: translateZ(22px);
+}
+
+.envelope-theater[data-state="opened"] .fan-sheet:hover .fan-main-heading {
+  transform: translateZ(20px);
+}
+
+.envelope-theater[data-state="opened"] .fan-sheet:hover .sheet-cta-pill {
+  transform: translateZ(28px) translateY(-2px);
+}
+
+/* Trang 01 / Giới thiệu: Khung Polaroid có độ dày cạnh giấy 3D, con dấu sáp & kẹp giấy nổi khối 3D */
+.polaroid-stage {
+  perspective: 1400px;
+}
+
+.avatar-polaroid {
+  transform-style: preserve-3d;
+}
+
+.polaroid-face-front {
+  transform: rotateY(0deg) translateZ(3.5px);
+}
+
+.polaroid-face-back {
+  transform: rotateY(180deg) translateZ(3.5px);
+}
+
+.polaroid-edge-3d {
+  position: absolute;
+  inset: 2px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #EDE7F6 0%, #FFFFFF 45%, #E7DDF4 100%);
+  border: 1px solid rgba(126, 107, 181, 0.28);
+  transform: translateZ(0px);
+  box-shadow:
+    0 2px 0 rgba(191, 174, 227, 0.5),
+    0 4px 0 rgba(222, 181, 215, 0.35);
+  pointer-events: none;
+}
+
+.paperclip-avatar {
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  filter: drop-shadow(0 8px 12px rgba(37, 32, 56, 0.24));
+}
+
+.polaroid-stage:hover .paperclip-avatar {
+  transform: translateX(-50%) rotate(-5deg) translateY(-4px) translateZ(24px);
+  filter: drop-shadow(0 14px 18px rgba(37, 32, 56, 0.3));
+}
+
+.wax-seal {
+  transform-style: preserve-3d;
+  box-shadow:
+    0 12px 24px rgba(176, 114, 18, 0.36),
+    inset 0 3px 5px rgba(255, 255, 255, 0.72),
+    inset 0 -4px 8px rgba(168, 102, 12, 0.34);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.avatar-polaroid:hover .wax-seal {
+  transform: translateZ(26px) scale(1.07) rotate(-4deg);
+  box-shadow:
+    0 18px 30px rgba(176, 114, 18, 0.44),
+    inset 0 4px 6px rgba(255, 255, 255, 0.8),
+    inset 0 -4px 9px rgba(168, 102, 12, 0.38);
+}
+
+/* Trang 02 / Dự án: 6 thẻ bài tập 3D Claymorphism + Glare + Clay Badge bật nổi translateZ */
+.projects-grid {
+  perspective: 1400px;
+}
+
+.project-card {
+  box-shadow:
+    0 16px 34px rgba(37, 32, 56, 0.08),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -3px 10px rgba(191, 174, 227, 0.14);
+}
+
+.project-card::after {
+  background:
+    radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.62) 0%,
+      var(--card-spotlight, rgba(191, 174, 227, 0.32)) 38%,
+      transparent 72%
+    );
+}
+
+.project-card-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transform-style: preserve-3d;
+}
+
+.project-clay-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #252038;
+  flex-shrink: 0;
+  position: relative;
+  transform: translateZ(10px);
+  transition: transform 0.38s var(--ease-bounce), box-shadow 0.32s ease;
+}
+
+.project-clay-badge svg {
+  width: 19px;
+  height: 19px;
+  position: relative;
+  z-index: 2;
+}
+
+.project-clay-badge::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  width: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.clay-badge-lavender {
+  background: linear-gradient(145deg, #DDD2FA 0%, #BFAEE3 58%, #A28CD6 100%);
+  box-shadow:
+    0 8px 16px rgba(138, 114, 206, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 6px rgba(96, 74, 158, 0.28);
+}
+
+.clay-badge-pink {
+  background: linear-gradient(145deg, #FFE1F2 0%, #FEC5E6 58%, #EE9CC9 100%);
+  box-shadow:
+    0 8px 16px rgba(226, 123, 180, 0.36),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 6px rgba(188, 78, 138, 0.25);
+}
+
+.clay-badge-honey {
+  background: linear-gradient(145deg, #FFF3B8 0%, #FFD273 58%, #F0B443 100%);
+  box-shadow:
+    0 8px 16px rgba(226, 162, 46, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.88),
+    inset 0 -3px 6px rgba(186, 118, 18, 0.24);
+}
+
+.project-card:hover .project-clay-badge {
+  transform: translateZ(28px) translateY(-3px) scale(1.1) rotate(-6deg);
+}
+
+.project-card:hover .project-title {
+  transform: translateZ(14px);
+}
+
+.project-card:hover .card-open-btn {
+  transform: translateZ(20px) translateY(-2px);
+}
+
+/* Trang 03 / Tổng kết: Khối Tri Thức Số 3D tương tác xoay 360° */
+.interactive-3d-section {
+  margin-top: 28px;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 244, 255, 0.92) 55%, rgba(255, 248, 236, 0.92) 100%);
+  border: 1.5px solid rgba(191, 174, 227, 0.56);
+  box-shadow:
+    0 20px 44px rgba(37, 32, 56, 0.08),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -4px 12px rgba(191, 174, 227, 0.16);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.interactive-3d-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--lavender-deep);
+  background: rgba(191, 174, 227, 0.24);
+  border: 1px solid rgba(191, 174, 227, 0.5);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 10px;
+}
+
+.interactive-3d-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.22rem, 2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+
+.interactive-3d-desc {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  margin-bottom: 14px;
+}
+
+.interactive-3d-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.i3d-pill {
+  font-family: var(--font-sub);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  color: #252038;
+  border: 1px solid rgba(37, 32, 56, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.i3d-lavender { background: rgba(191, 174, 227, 0.45); }
+.i3d-pink { background: rgba(254, 197, 230, 0.52); }
+.i3d-honey { background: rgba(255, 210, 115, 0.48); }
+.i3d-mint { background: rgba(164, 236, 218, 0.48); }
+.i3d-orchid { background: rgba(222, 181, 215, 0.48); }
+.i3d-butter { background: rgba(254, 230, 134, 0.52); }
+
+.interactive-3d-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.interactive-3d-canvas {
+  width: min(100%, 310px);
+  height: 256px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 48%, rgba(254, 230, 134, 0.22) 0%, rgba(191, 174, 227, 0.14) 52%, transparent 76%);
+}
+
+.interactive-3d-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.interactive-3d-hint {
+  margin-top: 4px;
+  font-family: var(--font-sub);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  opacity: 0.88;
+}
+
+/* Trang 03 / Tổng kết: Nút mốc tròn 01 -> 06 nâng cấp thành cầu 3D nổi khối (3D Glossy Clay Orb) */
+.journey-node {
+  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, var(--j-orb-mid, #EFE9FB) 56%, var(--j-border, #BFAEE3) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 14px 26px var(--j-shadow, rgba(191, 174, 227, 0.46)),
+    0 4px 10px rgba(37, 32, 56, 0.1),
+    inset 0 4px 8px rgba(255, 255, 255, 0.92),
+    inset 0 -6px 10px var(--j-orb-deep, rgba(126, 107, 181, 0.28));
+}
+
+.journey-node::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 11px;
+  width: 16px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.journey-tone-lavender {
+  --j-orb-mid: #ECE4FC;
+  --j-orb-deep: rgba(114, 92, 182, 0.34);
+}
+
+.journey-tone-pink {
+  --j-orb-mid: #FFE6F5;
+  --j-orb-deep: rgba(204, 104, 162, 0.32);
+}
+
+.journey-tone-honey {
+  --j-orb-mid: #FFF4CC;
+  --j-orb-deep: rgba(206, 138, 28, 0.3);
+}
+
+.journey-stop:hover .journey-node,
+.journey-stop:focus-visible .journey-node {
+  background: radial-gradient(circle at 30% 24%, #FFFFFF 0%, var(--j-orb-mid, #EFE9FB) 46%, var(--j-border, #BFAEE3) 100%);
+  transform: translateY(-4px) scale(1.13);
+  box-shadow:
+    0 20px 34px var(--j-shadow, rgba(191, 174, 227, 0.54)),
+    0 0 0 5px var(--j-fill),
+    inset 0 5px 9px rgba(255, 255, 255, 0.95),
+    inset 0 -6px 12px var(--j-orb-deep, rgba(126, 107, 181, 0.34));
+}
+
+.journey-step-num {
+  box-shadow:
+    0 4px 10px rgba(37, 32, 56, 0.2),
+    inset 0 2px 3px rgba(255, 255, 255, 0.8);
+}
+
+/* Chế độ Sổ tay ban đêm cho Khối 3D & Claymorphism */
+html[data-theme="night"] .interactive-3d-section {
+  background: linear-gradient(150deg, rgba(35, 31, 58, 0.92) 0%, rgba(44, 38, 72, 0.9) 100%);
+  border-color: rgba(203, 183, 250, 0.34);
+  box-shadow:
+    0 22px 46px rgba(6, 4, 18, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="night"] .interactive-3d-eyebrow {
+  color: #FEE686;
+  background: rgba(254, 230, 134, 0.14);
+  border-color: rgba(254, 230, 134, 0.32);
+}
+
+html[data-theme="night"] .interactive-3d-canvas {
+  background: radial-gradient(circle at 50% 48%, rgba(203, 183, 250, 0.22) 0%, rgba(254, 230, 134, 0.08) 52%, transparent 76%);
+}
+
+html[data-theme="night"] .project-card {
+  box-shadow:
+    0 18px 38px rgba(4, 2, 16, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="night"] .journey-node {
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+html[data-theme="night"] .polaroid-edge-3d {
+  background: linear-gradient(135deg, #322C54 0%, #443B70 50%, #2D274C 100%);
+  border-color: rgba(203, 183, 250, 0.35);
+}
+
+@media (max-width: 820px) {
+  .interactive-3d-section {
+    grid-template-columns: 1fr;
+    padding: 20px 18px;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .interactive-3d-pills {
+    justify-content: center;
+  }
+
+  .interactive-3d-canvas {
+    width: min(100%, 270px);
+    height: 230px;
+  }
+}
+
+/* =========================================================================
    14. CHẾ ĐỘ XUẤT / IN PDF CHUẨN A4 (@media print)
    - Tắt toàn bộ hiệu ứng động; ẩn bé mèo, Hero & các chi tiết trang trí thừa.
    - Dàn trải sạch Phần Giới thiệu, chi tiết 6 bài tập và Phần Tổng kết trên nền trắng.
@@ -8888,6 +9356,11 @@ html[data-theme="night"] .env-landing-shadow {
   }
 
   .page-backdrop,
+  .three-bg-canvas,
+  .interactive-3d-section,
+  .interactive-3d-canvas,
+  .env-3d-sheen,
+  .polaroid-edge-3d,
   .night-sky-decor,
   .shooting-stars-layer,
   .cat-mascot,

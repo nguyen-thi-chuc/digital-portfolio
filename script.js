@@ -49,6 +49,7 @@
   const envelopeTheater = document.getElementById('envelopeTheater');
   const envelopeVessel = document.getElementById('envelopeVessel');
   const env3dTiltStage = document.getElementById('env3dTiltStage');
+  const envLandingShadow = document.getElementById('envLandingShadow');
   const sealBurstLayer = document.getElementById('sealBurstLayer');
   const letterFan = document.getElementById('letterFan');
   const fanSheets = Array.from(document.querySelectorAll('.fan-sheet'));
@@ -700,6 +701,13 @@
     if (env3dTiltStage) {
       env3dTiltStage.style.setProperty('--env-rx', '0deg');
       env3dTiltStage.style.setProperty('--env-ry', '0deg');
+      env3dTiltStage.style.setProperty('--env-glare-x', '50%');
+      env3dTiltStage.style.setProperty('--env-glare-y', '50%');
+      env3dTiltStage.style.setProperty('--env-glare-opacity', '0');
+    }
+    if (envLandingShadow) {
+      envLandingShadow.style.setProperty('--env-shadow-x', '0px');
+      envLandingShadow.style.setProperty('--env-shadow-y', '0px');
     }
 
     if (sealBurstLayer) {
@@ -774,6 +782,13 @@
     if (env3dTiltStage) {
       env3dTiltStage.style.setProperty('--env-rx', '0deg');
       env3dTiltStage.style.setProperty('--env-ry', '0deg');
+      env3dTiltStage.style.setProperty('--env-glare-x', '50%');
+      env3dTiltStage.style.setProperty('--env-glare-y', '50%');
+      env3dTiltStage.style.setProperty('--env-glare-opacity', '0');
+    }
+    if (envLandingShadow) {
+      envLandingShadow.style.setProperty('--env-shadow-x', '0px');
+      envLandingShadow.style.setProperty('--env-shadow-y', '0px');
     }
     spawnWaxSealBurst();
     triggerCatHop(true);
@@ -847,6 +862,9 @@
 
     currentViewName = targetViewName;
     setActiveNav(targetViewName);
+    if (window.Portfolio3D && typeof window.Portfolio3D.setView === 'function') {
+      window.Portfolio3D.setView(targetViewName);
+    }
     if (catSpeechBubble && !catSpeechBubble.hidden) {
       catSpeechBubble.hidden = true;
     }
@@ -871,6 +889,9 @@
 
     // Cập nhật đèn active trên Navbar ngay lập tức lúc click (0ms độ trễ)
     setActiveNav(targetViewName);
+    if (window.Portfolio3D && typeof window.Portfolio3D.setView === 'function') {
+      window.Portfolio3D.setView(targetViewName);
+    }
 
     const fromIdx = VIEW_ORDER.indexOf(currentViewName);
     const toIdx = VIEW_ORDER.indexOf(targetViewName);
@@ -936,6 +957,9 @@
 
     // Sáng ngay tab tương ứng trên thanh Navbar
     setActiveNav(targetView);
+    if (window.Portfolio3D && typeof window.Portfolio3D.setView === 'function') {
+      window.Portfolio3D.setView(targetView);
+    }
 
     if (prefersReducedMotion || !sheetZoomOverlay || !sheetZoomCard) {
       showViewImmediate(targetView, false);
@@ -1033,8 +1057,15 @@
           if (!rect.width || !rect.height) return;
           const nx = (event.clientX - rect.left) / rect.width - 0.5;
           const ny = (event.clientY - rect.top) / rect.height - 0.5;
-          env3dTiltStage.style.setProperty('--env-rx', (-ny * 9).toFixed(2) + 'deg');
-          env3dTiltStage.style.setProperty('--env-ry', (nx * 11).toFixed(2) + 'deg');
+          env3dTiltStage.style.setProperty('--env-rx', (-ny * 11).toFixed(2) + 'deg');
+          env3dTiltStage.style.setProperty('--env-ry', (nx * 13).toFixed(2) + 'deg');
+          env3dTiltStage.style.setProperty('--env-glare-x', ((nx + 0.5) * 100).toFixed(1) + '%');
+          env3dTiltStage.style.setProperty('--env-glare-y', ((ny + 0.5) * 100).toFixed(1) + '%');
+          env3dTiltStage.style.setProperty('--env-glare-opacity', '1');
+          if (envLandingShadow) {
+            envLandingShadow.style.setProperty('--env-shadow-x', (-nx * 26).toFixed(1) + 'px');
+            envLandingShadow.style.setProperty('--env-shadow-y', (-ny * 14).toFixed(1) + 'px');
+          }
         },
         { passive: true }
       );
@@ -1042,6 +1073,11 @@
       envelopeVessel.addEventListener('mouseleave', function () {
         env3dTiltStage.style.setProperty('--env-rx', '0deg');
         env3dTiltStage.style.setProperty('--env-ry', '0deg');
+        env3dTiltStage.style.setProperty('--env-glare-opacity', '0');
+        if (envLandingShadow) {
+          envLandingShadow.style.setProperty('--env-shadow-x', '0px');
+          envLandingShadow.style.setProperty('--env-shadow-y', '0px');
+        }
       });
     }
   }
@@ -1113,7 +1149,11 @@
      ----------------------------------------------------------------------- */
   if (!prefersReducedMotion && !isTouchDevice && interactiveCards.length > 0) {
     interactiveCards.forEach(function (card) {
-      const maxTilt = card.classList.contains('skill-pill') ? 6 : 4.5;
+      const maxTilt = card.classList.contains('project-card')
+        ? 7.5
+        : card.classList.contains('skill-pill')
+        ? 6
+        : 4.5;
 
       card.addEventListener('mouseenter', function () {
         card.classList.add('is-tilting');
@@ -3134,6 +3174,9 @@
     }
 
     redrawBackdropOnScroll();
+    if (window.Portfolio3D && typeof window.Portfolio3D.setTheme === 'function') {
+      window.Portfolio3D.setTheme(isNight);
+    }
 
     if (isNight) {
       scheduleNextShootingStar(1800);
