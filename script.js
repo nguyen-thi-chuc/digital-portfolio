@@ -616,7 +616,7 @@
     },
     'du-an': {
       theme: 'lavender',
-      badge: '02 · 06 HỒ SƠ THỰC HÀNH',
+      badge: '02 · 06 BÀI TẬP DỰ ÁN',
       title: '06 BÀI TẬP & MINI-LAB',
       sub: 'MỤC TIÊU · CHI TIẾT · THỰC HÀNH · PDF TOÀN VĂN'
     },
@@ -3119,13 +3119,110 @@
   });
 
   /* -----------------------------------------------------------------------
-     8C. LẬT MẶT SAU ẢNH ĐẠI DIỆN POLAROID (3D FLIP 180°)
+     8C. THẺ ẢNH POLAROID 3D XOAY TỰ DO 360° (KÉO CHUỘT / VUỐT CẢM ỨNG + QUÁN TÍNH + LẬT NHANH 180°)
      ----------------------------------------------------------------------- */
   if (avatarPolaroid) {
+    const polaroidFlipper = document.getElementById('polaroidFlipper') || avatarPolaroid.querySelector('.polaroid-flipper');
+
+    const p3d = {
+      rotX: 0,
+      rotY: 0,
+      velX: 0,
+      velY: 0,
+      isDragging: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      movedDist: 0,
+      animatingFlip: false,
+      targetX: 0,
+      targetY: 0,
+      rafId: 0
+    };
+
+    function syncPolaroidFlippedState() {
+      const normY = ((p3d.rotY % 360) + 360) % 360;
+      const isBack = normY > 90 && normY < 270;
+      avatarPolaroid.classList.toggle('is-flipped', isBack);
+      avatarPolaroid.setAttribute('aria-pressed', String(isBack));
+    }
+
+    function applyPolaroidTransform() {
+      if (!polaroidFlipper) return;
+      polaroidFlipper.style.transform =
+        'rotateX(' + p3d.rotX.toFixed(2) + 'deg) rotateY(' + p3d.rotY.toFixed(2) + 'deg)';
+      syncPolaroidFlippedState();
+    }
+
+    function stepPolaroidMotion() {
+      if (p3d.isDragging) {
+        p3d.rafId = 0;
+        return;
+      }
+
+      if (p3d.animatingFlip) {
+        p3d.rotX += (p3d.targetX - p3d.rotX) * 0.14;
+        p3d.rotY += (p3d.targetY - p3d.rotY) * 0.14;
+        applyPolaroidTransform();
+
+        if (Math.abs(p3d.targetX - p3d.rotX) < 0.18 && Math.abs(p3d.targetY - p3d.rotY) < 0.18) {
+          p3d.rotX = p3d.targetX;
+          p3d.rotY = p3d.targetY;
+          p3d.animatingFlip = false;
+          applyPolaroidTransform();
+          p3d.rafId = 0;
+          return;
+        }
+        p3d.rafId = window.requestAnimationFrame(stepPolaroidMotion);
+        return;
+      }
+
+      // Quán tính mượt (damping) sau khi thả tay
+      p3d.rotX += p3d.velX;
+      p3d.rotY += p3d.velY;
+      p3d.velX *= 0.92;
+      p3d.velY *= 0.92;
+      applyPolaroidTransform();
+
+      if (Math.abs(p3d.velX) > 0.04 || Math.abs(p3d.velY) > 0.04) {
+        p3d.rafId = window.requestAnimationFrame(stepPolaroidMotion);
+      } else {
+        p3d.velX = 0;
+        p3d.velY = 0;
+        p3d.rafId = 0;
+      }
+    }
+
+    function startPolaroidRaf() {
+      if (!p3d.rafId) {
+        p3d.rafId = window.requestAnimationFrame(stepPolaroidMotion);
+      }
+    }
+
     function togglePolaroidFlip() {
       hideCatSpeech();
-      const flipped = avatarPolaroid.classList.toggle('is-flipped');
-      avatarPolaroid.setAttribute('aria-pressed', String(flipped));
+      const normY = ((p3d.rotY % 360) + 360) % 360;
+      const isBack = normY > 90 && normY < 270;
+      const nearestFull = Math.round(p3d.rotY / 360) * 360;
+      const targetY = isBack ? nearestFull : nearestFull + 180;
+
+      if (prefersReducedMotion) {
+        p3d.rotX = 0;
+        p3d.rotY = targetY;
+        p3d.velX = 0;
+        p3d.velY = 0;
+        p3d.animatingFlip = false;
+        applyPolaroidTransform();
+      } else {
+        p3d.velX = 0;
+        p3d.velY = 0;
+        p3d.targetX = 0;
+        p3d.targetY = targetY;
+        p3d.animatingFlip = true;
+        startPolaroidRaf();
+      }
       triggerCatHop(true);
     }
 
@@ -3133,8 +3230,71 @@
       hideCatSpeech();
     });
 
-    avatarPolaroid.addEventListener('click', function () {
-      togglePolaroidFlip();
+    avatarPolaroid.addEventListener('pointerdown', function (event) {
+      if (event.button !== undefined && event.button !== 0) return;
+      hideCatSpeech();
+      p3d.isDragging = true;
+      p3d.animatingFlip = false;
+      p3d.velX = 0;
+      p3d.velY = 0;
+      p3d.pointerId = event.pointerId;
+      p3d.startX = event.clientX;
+      p3d.startY = event.clientY;
+      p3d.lastX = event.clientX;
+      p3d.lastY = event.clientY;
+      p3d.movedDist = 0;
+      avatarPolaroid.classList.add('is-dragging');
+      if (avatarPolaroid.setPointerCapture) {
+        try {
+          avatarPolaroid.setPointerCapture(event.pointerId);
+        } catch (e) {}
+      }
+    });
+
+    avatarPolaroid.addEventListener('pointermove', function (event) {
+      if (!p3d.isDragging || event.pointerId !== p3d.pointerId) return;
+      const dx = event.clientX - p3d.lastX;
+      const dy = event.clientY - p3d.lastY;
+      p3d.lastX = event.clientX;
+      p3d.lastY = event.clientY;
+      p3d.movedDist += Math.hypot(dx, dy);
+
+      const dRotY = dx * 0.56;
+      const dRotX = -dy * 0.48;
+      p3d.rotY += dRotY;
+      p3d.rotX += dRotX;
+      p3d.velY = dRotY * 0.72;
+      p3d.velX = dRotX * 0.72;
+      applyPolaroidTransform();
+    });
+
+    function finishPolaroidPointer(event) {
+      if (!p3d.isDragging) return;
+      if (event && p3d.pointerId !== null && event.pointerId !== p3d.pointerId) return;
+      p3d.isDragging = false;
+      avatarPolaroid.classList.remove('is-dragging');
+      if (avatarPolaroid.releasePointerCapture && p3d.pointerId !== null) {
+        try {
+          avatarPolaroid.releasePointerCapture(p3d.pointerId);
+        } catch (e) {}
+      }
+      p3d.pointerId = null;
+
+      if (p3d.movedDist < 6) {
+        togglePolaroidFlip();
+      } else if (!prefersReducedMotion) {
+        startPolaroidRaf();
+      }
+    }
+
+    avatarPolaroid.addEventListener('pointerup', finishPolaroidPointer);
+    avatarPolaroid.addEventListener('pointercancel', finishPolaroidPointer);
+    avatarPolaroid.addEventListener('lostpointercapture', function () {
+      if (!p3d.isDragging) return;
+      p3d.isDragging = false;
+      p3d.pointerId = null;
+      avatarPolaroid.classList.remove('is-dragging');
+      if (!prefersReducedMotion) startPolaroidRaf();
     });
 
     avatarPolaroid.addEventListener('keydown', function (event) {
@@ -3143,6 +3303,27 @@
         togglePolaroidFlip();
       }
     });
+  }
+
+  /* -----------------------------------------------------------------------
+     8C-2. THANH BOOKMARK GOOGLE DRIVE DÍNH (STICKY) TRÊN TRANG 02 / DỰ ÁN
+     ----------------------------------------------------------------------- */
+  const driveStickyBookmark = document.getElementById('driveStickyBookmark');
+  const driveBookmarkSentinel = document.getElementById('driveBookmarkSentinel');
+  if (driveStickyBookmark && driveBookmarkSentinel && 'IntersectionObserver' in window) {
+    const driveStickyObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          const isStuck = !entry.isIntersecting && entry.boundingClientRect.top < 90;
+          driveStickyBookmark.classList.toggle('is-stuck', isStuck);
+        });
+      },
+      {
+        rootMargin: '-76px 0px 0px 0px',
+        threshold: 0
+      }
+    );
+    driveStickyObserver.observe(driveBookmarkSentinel);
   }
 
   /* -----------------------------------------------------------------------
@@ -3784,8 +3965,8 @@
   const CAT_DIALOGUES = {
     heroClosed: 'Bấm mở thư để xem các phần trong portfolio!',
     heroOpened: 'Bấm vào từng lá thư để chuyển sang các phần tương ứng!',
-    aboutFront: 'Bấm vào ảnh đại diện để lật mở mặt sau!',
-    aboutBack: 'Bấm vào ảnh đại diện để lật mở về mặt trước!',
+    aboutFront: 'Giữ chuột kéo ảnh đại diện để xoay 3D mọi góc, hoặc bấm để lật mặt sau!',
+    aboutBack: 'Giữ chuột kéo ảnh đại diện để xoay 3D mọi góc, hoặc bấm để lật mặt sau!',
     projects: 'Bấm MỞ BÀI để xem chi tiết các bài tập dự án!',
     reflection: 'Em cảm ơn thầy cô đã xem hết portfolio!'
   };

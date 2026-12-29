@@ -358,14 +358,14 @@
 
           <!-- 3 TỜ GIẤY NẰM TRONG LÒNG PHONG BÌ -> BUNG XÒE RA 3 HƯỚNG RÕ TIÊU ĐỀ & NỘI DUNG -->
           <div class="letter-fan" id="letterFan" aria-hidden="true">
-            <!-- TỜ BÊN TRÁI: 02 · 06 HỒ SƠ THỰC HÀNH -->
+            <!-- TỜ BÊN TRÁI: 02 · 06 BÀI TẬP DỰ ÁN -->
             <div
               class="fan-sheet fan-sheet-left"
               data-target-view="du-an"
-              data-sheet-title="02 · 06 HỒ SƠ THỰC HÀNH"
+              data-sheet-title="02 · 06 BÀI TẬP DỰ ÁN"
               role="button"
               tabindex="-1"
-              aria-label="Mở trang 02 — 06 Hồ sơ thực hành"
+              aria-label="Mở trang 02 — 06 Bài tập dự án"
             >
               <div class="sheet-float sheet-float-a">
                 <figure class="mini-polaroid fan-polaroid fan-polaroid-left">
@@ -374,7 +374,7 @@
                     <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#A7A3B8" stroke-width="4.4" stroke-linecap="round" />
                     <path d="M12 24 V52 C12 60.5 24 60.5 24 52 V15 C24 6.5 9 6.5 9 15 V49 C9 54.5 17 54.5 17 49 V23" stroke="#FAF9FD" stroke-width="2" stroke-linecap="round" />
                   </svg>
-                  <div class="sheet-part-badge badge-lavender">02 · 06 HỒ SƠ THỰC HÀNH</div>
+                  <div class="sheet-part-badge badge-lavender">02 · 06 BÀI TẬP DỰ ÁN</div>
                   <div class="mini-polaroid-photo">
                     <svg viewBox="0 0 200 200" fill="none" class="polaroid-art-svg" aria-hidden="true">
                       <defs>
@@ -438,7 +438,6 @@
                     </svg>
                   </div>
                   <figcaption class="fan-polaroid-foot">
-                    <span class="fan-polaroid-title">6 BÀI TẬP &amp; MINI-LAB</span>
                     <span class="sheet-cta-pill cta-pill-lavender">MỞ 06 HỒ SƠ &rarr;</span>
                   </figcaption>
                 </figure>
@@ -554,7 +553,6 @@
                     </svg>
                   </div>
                   <figcaption class="fan-polaroid-foot">
-                    <span class="fan-polaroid-title">NHẬT KÝ HỌC PHẦN</span>
                     <span class="sheet-cta-pill cta-pill-pink">XEM TỔNG KẾT &rarr;</span>
                   </figcaption>
                 </figure>
@@ -680,13 +678,13 @@
               </article>
             </div>
 
-            <!-- Khối công cụ số & AI đã sử dụng trong học phần -->
+            <!-- Khối công cụ công nghệ số & AI đã sử dụng trong học phần -->
             <div class="tools-stack-card reveal-item">
               <div class="tools-stack-head">
                 <span class="tools-stack-dot" aria-hidden="true"></span>
-                <h3>CÔNG CỤ SỐ &amp; AI ĐÃ SỬ DỤNG</h3>
+                <h3>CÔNG CỤ CÔNG NGHỆ SỐ &amp; TRÍ TUỆ NHÂN TẠO ĐÃ SỬ DỤNG</h3>
               </div>
-              <ul class="tools-pill-list" aria-label="Danh sách công cụ số và AI đã sử dụng">
+              <ul class="tools-pill-list" aria-label="Danh sách công cụ công nghệ số và trí tuệ nhân tạo đã sử dụng">
                 <li class="tool-pill tool-tone-lavender">Windows File Explorer</li>
                 <li class="tool-pill tool-tone-pink">Google Scholar</li>
                 <li class="tool-pill tool-tone-butter">ChatGPT</li>
@@ -695,6 +693,7 @@
                 <li class="tool-pill tool-tone-lavender">Google Workspace (Docs · Meet · Drive)</li>
                 <li class="tool-pill tool-tone-butter">Trello</li>
                 <li class="tool-pill tool-tone-mint">GitHub Pages</li>
+                <li class="tool-pill tool-tone-lavender">Anti Gravity</li>
               </ul>
             </div>
           </div>
@@ -714,20 +713,23 @@
                 role="button"
                 tabindex="0"
                 aria-pressed="false"
-                aria-label="Bấm để lật ảnh Polaroid xem thông tin mặt sau"
-                title="Bấm để lật ảnh xem mặt sau"
+                aria-label="Kéo giữ để xoay 3D 360 độ thẻ ảnh Polaroid hoặc bấm để lật mặt sau"
+                title="Kéo xoay 3D 360° hoặc bấm để lật mặt sau"
               >
-                <div class="polaroid-flipper">
-                  <!-- Lớp độ dày cạnh giấy 3D hiện rõ khi lật 180° -->
-                  <span class="polaroid-edge-3d" aria-hidden="true"></span>
+                <div class="polaroid-flipper" id="polaroidFlipper">
+                  <!-- 4 cạnh viền độ dày 3D thật của thẻ Polaroid khi xoay 360° -->
+                  <span class="polaroid-side polaroid-side-left" aria-hidden="true"></span>
+                  <span class="polaroid-side polaroid-side-right" aria-hidden="true"></span>
+                  <span class="polaroid-side polaroid-side-top" aria-hidden="true"></span>
+                  <span class="polaroid-side polaroid-side-bottom" aria-hidden="true"></span>
                   <!-- MẶT TRƯỚC: Ảnh đại diện Polaroid -->
                   <div class="polaroid-face polaroid-face-front">
                     <!-- Băng dính giấy (Washi Tape) bán trong suốt dán góc khung ảnh Polaroid -->
                     <span class="washi-tape washi-dots washi-avatar-tr" aria-hidden="true"></span>
                     <span class="washi-tape washi-stripes washi-avatar-bl" aria-hidden="true"></span>
 
-                    <!-- Nhãn gợi ý nhỏ gọn lật ảnh 3D -->
-                    <span class="polaroid-flip-hint print-hide" aria-hidden="true">Lật ảnh &#8635;</span>
+                    <!-- Nhãn gợi ý nhỏ gọn kéo xoay 3D / bấm lật nhanh -->
+                    <span class="polaroid-flip-hint print-hide" data-polaroid-quickflip="true" aria-hidden="true">Kéo xoay 3D &#8635;</span>
 
                     <div class="avatar-frame">
                       <!-- Ảnh đại diện lưu cục bộ tại assets/images/avatar.jpg (tải nhanh trên mọi thiết bị) -->
@@ -776,7 +778,7 @@
 
                   <!-- MẶT SAU: Mặt sau ảnh chụp lấy liền nền giấy kem tinh tế -->
                   <div class="polaroid-face polaroid-face-back">
-                    <span class="polaroid-flip-hint polaroid-flip-hint-back print-hide" aria-hidden="true">Xem ảnh &#8634;</span>
+                    <span class="polaroid-flip-hint polaroid-flip-hint-back print-hide" data-polaroid-quickflip="true" aria-hidden="true">Kéo xoay 3D &#8635;</span>
                     <div class="polaroid-back-paper">
                       <div class="polaroid-back-header">
                         <span class="polaroid-back-tag">INSTANT PHOTO · 2026</span>
@@ -841,10 +843,13 @@
           </p>
         </div>
 
-        <!-- Khối dẫn tới Kho Google Drive chứa toàn bộ 6 tệp PDF bài tập -->
-        <div class="drive-archive-banner reveal-item">
+        <!-- Điểm neo theo dõi trạng thái dính (sticky) cho thanh Bookmark Google Drive -->
+        <div class="drive-bookmark-sentinel" id="driveBookmarkSentinel" aria-hidden="true"></div>
+
+        <!-- Thanh Bookmark Google Drive dính theo khi cuộn Trang 02 (chỉ hiện trên Trang 02 · ẩn khi in PDF) -->
+        <div class="drive-archive-banner drive-sticky-bookmark reveal-item" id="driveStickyBookmark">
           <div class="drive-archive-copy">
-            <span class="drive-archive-kicker">KHO LƯU TRỮ TRỰC TUYẾN · GOOGLE DRIVE</span>
+            <span class="drive-archive-kicker">BOOKMARK · KHO LƯU TRỮ GOOGLE DRIVE</span>
             <p class="drive-archive-text">
               Toàn bộ 06 tệp báo cáo PDF hoàn chỉnh (<code>BAI1.pdf</code> &rarr; <code>BAI6.pdf</code>) được lưu trữ tập trung và đồng bộ để thầy cô thuận tiện tải hoặc kiểm tra nhanh.
             </p>
@@ -855,7 +860,7 @@
             rel="noopener"
             class="drive-archive-btn"
           >
-            <span>&#128193; XEM KHO PDF CẢ 6 BÀI TRÊN GOOGLE DRIVE &#8599;</span>
+            <span>&#128193; XEM ĐẦY ĐỦ FILE PDF 06 BÀI TẠI GOOGLE DRIVE</span>
           </a>
         </div>
 
@@ -1622,7 +1627,7 @@
             <span class="interactive-3d-eyebrow">INTERACTIVE 3D · 06 NĂNG LỰC SỐ &amp; AI</span>
             <h3 class="interactive-3d-title">KHỐI TRI THỨC SỐ 3D</h3>
             <p class="interactive-3d-desc">
-              Sáu mặt của khối lập phương pastel và sáu vệ tinh quỹ đạo tượng trưng cho 6 kỹ năng công nghệ số &amp; ứng dụng AI cốt lõi em đã tích lũy xuyên suốt học phần VNU1001.
+              Các kỹ năng công nghệ số &amp; ứng dụng AI cốt lõi em đã tích lũy xuyên suốt học phần VNU1001.
             </p>
             <div class="interactive-3d-pills" aria-hidden="true">
               <span class="i3d-pill i3d-lavender">01 Tệp tin</span>
