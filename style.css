@@ -2141,11 +2141,11 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   animation: floatSlow 7.2s ease-in-out infinite -2.8s;
 }
 
-/* Hover lên từng tờ giấy: nổi bật hẳn lên (-10px, scale 1.04, thẳng góc 0deg), viền phát sáng pastel */
+/* Hover lên từng tờ giấy: nổi bật hẳn lên (-16px, scale 1.055, thẳng góc 0deg), tăng bóng đổ & độ nổi khối 3D */
 .envelope-theater[data-state="opened"] .fan-sheet:hover,
 .envelope-theater[data-state="opened"] .fan-sheet:focus-visible {
   z-index: 25;
-  transform: translate3d(0, calc(var(--rest-y) - 10px), 0) scale(1.04) rotate(0deg);
+  transform: translate3d(0, calc(var(--rest-y) - 16px), 34px) scale(1.055) rotate(0deg);
   transition: transform 0.38s var(--ease-bounce), opacity 0.3s ease;
 }
 
@@ -2200,7 +2200,8 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
 .envelope-theater[data-state="opened"] .fan-sheet-center:focus-visible .fan-profile-sheet {
   border-color: var(--honey);
   box-shadow:
-    0 30px 60px rgba(37, 32, 56, 0.22),
+    0 38px 72px rgba(37, 32, 56, 0.26),
+    0 12px 26px rgba(212, 148, 45, 0.2),
     0 0 0 3.5px var(--sheet-glow);
 }
 
@@ -2332,7 +2333,8 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
 .envelope-theater[data-state="opened"] .fan-sheet:focus-visible .mini-polaroid {
   border-color: var(--lavender);
   box-shadow:
-    0 28px 54px rgba(37, 32, 56, 0.22),
+    0 36px 68px rgba(37, 32, 56, 0.25),
+    0 12px 24px rgba(126, 107, 181, 0.2),
     0 0 0 3.5px var(--sheet-glow);
 }
 
@@ -4453,16 +4455,16 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
 }
 
 .radar-tooltip {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  transform: translateX(-50%);
-  width: min(92%, 270px);
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 320px;
+  margin: 10px auto 0;
   padding: 9px 13px;
   border-radius: 12px;
   background: rgba(255, 253, 249, 0.96);
   border: 1.5px solid rgba(191, 174, 227, 0.78);
-  box-shadow: 0 12px 26px rgba(37, 32, 56, 0.16);
+  box-shadow: 0 10px 22px rgba(37, 32, 56, 0.12);
   backdrop-filter: blur(8px);
   display: flex;
   flex-direction: column;
@@ -5282,16 +5284,25 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
    ========================================================================= */
 .cat-mascot {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  width: 92px;
-  height: 106px;
+  right: 12px;
+  bottom: 12px;
+  width: 82px;
+  height: 96px;
   z-index: 95;
   pointer-events: none;
   user-select: none;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+/* Tự động ẩn chú mèo mascot mỗi khi bất kỳ cửa sổ / modal nào đang mở */
+body.modal-open .cat-mascot {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
 }
 
 .cat-trigger {
@@ -5335,23 +5346,23 @@ html[data-theme="night"] .theme-toggle-btn .theme-icon-sun {
   animation: catTailHop 0.72s ease-in-out infinite;
 }
 
-/* Bong bóng thoại pastel bật lên khi bấm mèo (tự đổi nội dung theo từng trang) */
+/* Bong bóng thoại pastel gọn gàng sát góc phải, không đè khung ảnh Polaroid */
 .cat-speech-bubble {
   position: absolute;
-  right: 8px;
-  bottom: calc(100% + 12px);
+  right: 4px;
+  bottom: calc(100% + 10px);
   width: max-content;
-  max-width: min(286px, calc(100vw - 40px));
-  padding: 10px 15px;
-  border-radius: 16px 16px 4px 16px;
+  max-width: min(218px, calc(100vw - 32px));
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
   background: linear-gradient(135deg, #FFFDF9 0%, #F7F1FE 62%, #FFF0F7 100%);
   border: 1.5px solid rgba(191, 174, 227, 0.78);
-  box-shadow: 0 12px 28px rgba(37, 32, 56, 0.16);
+  box-shadow: 0 10px 24px rgba(37, 32, 56, 0.15);
   color: #252038;
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: 0.77rem;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.4;
   text-align: left;
   pointer-events: auto;
   cursor: pointer;
@@ -7940,10 +7951,10 @@ html[data-theme="night"] .qr-copy-btn {
   margin: 8px 0 10px;
 }
 
-/* Mini-lab 4: Cây thư mục Google Drive 4 cấp + 4 mốc tiến độ */
+/* Mini-lab 4: Cây thư mục Google Drive 4 cấp (~55% trái / 45% phải) + 4 mốc tiến độ */
 .drive-lab-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 1.22fr 0.98fr;
   gap: 14px;
 }
 
@@ -7961,7 +7972,7 @@ html[data-theme="night"] .qr-copy-btn {
 .drive-node-toggle {
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   padding: 7px 10px;
   border-radius: 9px;
@@ -7969,8 +7980,11 @@ html[data-theme="night"] .qr-copy-btn {
   background: var(--white);
   color: var(--ink);
   font-family: var(--font-sub);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.38;
+  white-space: normal;
+  word-break: break-word;
   cursor: pointer;
   text-align: left;
   transition: background-color 0.2s ease;
@@ -8033,8 +8047,8 @@ html[data-theme="night"] .qr-copy-btn {
 }
 
 .contrib-ring-hole {
-  width: 112px;
-  height: 112px;
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
   background: var(--white);
   display: flex;
@@ -8043,21 +8057,27 @@ html[data-theme="night"] .qr-copy-btn {
   justify-content: center;
   text-align: center;
   padding: 8px;
+  box-shadow: inset 0 2px 6px rgba(37, 32, 56, 0.08);
 }
 
 .contrib-ring-hole strong {
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: 1.18rem;
+  font-weight: 800;
   color: var(--ink);
-  line-height: 1.1;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
 }
 
 .contrib-ring-hole span {
   font-family: var(--font-sub);
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-  margin-top: 3px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  opacity: 0.82;
+  margin-top: 5px;
+  line-height: 1.25;
 }
 
 .contrib-bar-track {
@@ -8166,7 +8186,8 @@ html[data-theme="night"] .qr-copy-btn {
 
 .ethics-flip-card {
   position: relative;
-  height: 186px;
+  min-height: 210px;
+  height: 210px;
   perspective: 1000px;
   background: transparent;
   border: none;
@@ -9309,6 +9330,140 @@ html[data-theme="night"] .polaroid-edge-3d {
     width: min(100%, 270px);
     height: 230px;
   }
+}
+
+/* Tinh chỉnh Mini-Lab 1, 2, 3 & ghi chú PDF Bài 5 */
+.minilab-guide-tip {
+  margin: 0 0 11px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(254, 230, 134, 0.34);
+  border: 1px dashed rgba(212, 148, 45, 0.5);
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.zettel-table th,
+.zettel-table td {
+  padding: 11px 12px;
+  vertical-align: top;
+}
+
+.zettel-row-active {
+  background: rgba(254, 230, 134, 0.16);
+}
+
+.zettel-cite-row td {
+  padding: 0 12px 13px !important;
+  border-top: none !important;
+  background: rgba(254, 230, 134, 0.12);
+}
+
+.zettel-cite-inline {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(254, 230, 134, 0.28);
+  border: 1.5px dashed rgba(212, 148, 45, 0.58);
+  animation: fadeIn 0.2s ease;
+}
+
+.zettel-cite-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.zettel-cite-inline-head strong {
+  font-family: var(--font-sub);
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.zettel-copy-btn {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(37, 32, 56, 0.18);
+  background: var(--white);
+  color: #252038;
+  font-family: var(--font-sub);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.zettel-copy-btn:hover {
+  background: var(--lavender);
+  transform: translateY(-1px);
+}
+
+.zettel-copy-btn.is-copied {
+  background: #A4ECDA;
+  border-color: rgba(30, 122, 97, 0.4);
+}
+
+.zettel-cite-inline-text {
+  font-size: 0.84rem;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+/* Mini-lab 3: thu gọn khoảng trống phần chọn tác vụ / tiêu đề phía trên */
+.minilab-shell-p3 .minilab-header {
+  margin-bottom: 10px;
+}
+
+.minilab-shell-p3 .minilab-title {
+  margin-bottom: 3px;
+}
+
+.minilab-shell-p3 .minilab-sub {
+  font-size: 0.81rem;
+  line-height: 1.42;
+}
+
+.minilab-shell-p3 .prompt-task-bar {
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.minilab-shell-p3 .prompt-level-bar {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.minilab-shell-p3 .prompt-switch-btn,
+.minilab-shell-p3 .prompt-level-btn {
+  padding: 6px 11px;
+}
+
+/* Ghi chú nhỏ dung lượng lớn cho BAI5.pdf */
+.pdf-size-hint {
+  margin: 8px 0 0;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: rgba(191, 174, 227, 0.2);
+  border: 1px solid rgba(191, 174, 227, 0.45);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+html[data-theme="night"] .minilab-guide-tip,
+html[data-theme="night"] .zettel-cite-inline {
+  background: rgba(254, 230, 134, 0.14);
+  border-color: rgba(254, 230, 134, 0.42);
+}
+
+html[data-theme="night"] .pdf-size-hint {
+  background: rgba(203, 183, 250, 0.14);
+  border-color: rgba(203, 183, 250, 0.34);
 }
 
 /* =========================================================================

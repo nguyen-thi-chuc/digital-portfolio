@@ -612,7 +612,7 @@
       theme: 'honey',
       badge: '01 · HỒ SƠ SINH VIÊN',
       title: 'NGUYỄN THỊ CHÚC',
-      sub: 'USSH-VNU · VNU1001 · K70 13 · MSV 25031436'
+      sub: 'VNU-USSH · VNU1001 · K70 13 · MSV 25031436'
     },
     'du-an': {
       theme: 'lavender',
@@ -1048,6 +1048,56 @@
     });
 
     if (!prefersReducedMotion && !isTouchDevice && env3dTiltStage) {
+      const envTilt = {
+        tgtRx: 0,
+        tgtRy: 0,
+        curRx: 0,
+        curRy: 0,
+        tgtSx: 0,
+        tgtSy: 0,
+        curSx: 0,
+        curSy: 0,
+        glareX: 50,
+        glareY: 50,
+        glareOp: 0,
+        rafId: 0
+      };
+
+      function stepEnvTilt() {
+        envTilt.curRx += (envTilt.tgtRx - envTilt.curRx) * 0.14;
+        envTilt.curRy += (envTilt.tgtRy - envTilt.curRy) * 0.14;
+        envTilt.curSx += (envTilt.tgtSx - envTilt.curSx) * 0.14;
+        envTilt.curSy += (envTilt.tgtSy - envTilt.curSy) * 0.14;
+
+        env3dTiltStage.style.setProperty('--env-rx', envTilt.curRx.toFixed(2) + 'deg');
+        env3dTiltStage.style.setProperty('--env-ry', envTilt.curRy.toFixed(2) + 'deg');
+        env3dTiltStage.style.setProperty('--env-glare-x', envTilt.glareX.toFixed(1) + '%');
+        env3dTiltStage.style.setProperty('--env-glare-y', envTilt.glareY.toFixed(1) + '%');
+        env3dTiltStage.style.setProperty('--env-glare-opacity', String(envTilt.glareOp));
+        if (envLandingShadow) {
+          envLandingShadow.style.setProperty('--env-shadow-x', envTilt.curSx.toFixed(1) + 'px');
+          envLandingShadow.style.setProperty('--env-shadow-y', envTilt.curSy.toFixed(1) + 'px');
+        }
+
+        const stillMoving =
+          Math.abs(envTilt.tgtRx - envTilt.curRx) > 0.03 ||
+          Math.abs(envTilt.tgtRy - envTilt.curRy) > 0.03 ||
+          Math.abs(envTilt.tgtSx - envTilt.curSx) > 0.08 ||
+          Math.abs(envTilt.tgtSy - envTilt.curSy) > 0.08;
+
+        if (stillMoving) {
+          envTilt.rafId = window.requestAnimationFrame(stepEnvTilt);
+        } else {
+          envTilt.rafId = 0;
+        }
+      }
+
+      function scheduleEnvTilt() {
+        if (!envTilt.rafId) {
+          envTilt.rafId = window.requestAnimationFrame(stepEnvTilt);
+        }
+      }
+
       envelopeVessel.addEventListener(
         'mousemove',
         function (event) {
@@ -1057,27 +1107,25 @@
           if (!rect.width || !rect.height) return;
           const nx = (event.clientX - rect.left) / rect.width - 0.5;
           const ny = (event.clientY - rect.top) / rect.height - 0.5;
-          env3dTiltStage.style.setProperty('--env-rx', (-ny * 11).toFixed(2) + 'deg');
-          env3dTiltStage.style.setProperty('--env-ry', (nx * 13).toFixed(2) + 'deg');
-          env3dTiltStage.style.setProperty('--env-glare-x', ((nx + 0.5) * 100).toFixed(1) + '%');
-          env3dTiltStage.style.setProperty('--env-glare-y', ((ny + 0.5) * 100).toFixed(1) + '%');
-          env3dTiltStage.style.setProperty('--env-glare-opacity', '1');
-          if (envLandingShadow) {
-            envLandingShadow.style.setProperty('--env-shadow-x', (-nx * 26).toFixed(1) + 'px');
-            envLandingShadow.style.setProperty('--env-shadow-y', (-ny * 14).toFixed(1) + 'px');
-          }
+          envTilt.tgtRx = -ny * 11;
+          envTilt.tgtRy = nx * 13;
+          envTilt.tgtSx = -nx * 26;
+          envTilt.tgtSy = -ny * 14;
+          envTilt.glareX = (nx + 0.5) * 100;
+          envTilt.glareY = (ny + 0.5) * 100;
+          envTilt.glareOp = 1;
+          scheduleEnvTilt();
         },
         { passive: true }
       );
 
       envelopeVessel.addEventListener('mouseleave', function () {
-        env3dTiltStage.style.setProperty('--env-rx', '0deg');
-        env3dTiltStage.style.setProperty('--env-ry', '0deg');
-        env3dTiltStage.style.setProperty('--env-glare-opacity', '0');
-        if (envLandingShadow) {
-          envLandingShadow.style.setProperty('--env-shadow-x', '0px');
-          envLandingShadow.style.setProperty('--env-shadow-y', '0px');
-        }
+        envTilt.tgtRx = 0;
+        envTilt.tgtRy = 0;
+        envTilt.tgtSx = 0;
+        envTilt.tgtSy = 0;
+        envTilt.glareOp = 0;
+        scheduleEnvTilt();
       });
     }
   }
@@ -1994,6 +2042,7 @@
             '</div>' +
             '<button type="button" class="win-act-btn" data-w1-act="reset">&#8635; Làm lại từ đầu</button>' +
           '</div>' +
+          '<p class="minilab-guide-tip"><strong>Gợi ý:</strong> Hãy bấm <strong>&ldquo;Copy vào TaiLieu&rdquo;</strong> hoặc <strong>&ldquo;Cut DiChuyen.txt&rdquo;</strong> trước để kích hoạt các nút Xóa / Khôi phục.</p>' +
           '<div class="win-window">' +
             '<div class="win-titlebar">' +
               '<span>&#128193; File Explorer &mdash; D:\\ThucHanh_NguyenThiChuc</span>' +
@@ -2166,14 +2215,10 @@
             '<button type="button" class="zettel-filter-btn" data-z-filter="fair">Khá 7.5 (1)</button>' +
           '</div>' +
           '<div class="m-table-wrap">' +
-            '<table class="m-table">' +
+            '<table class="m-table zettel-table">' +
               '<thead><tr><th>#</th><th>Tên tài liệu</th><th>Tác giả &amp; Nguồn / DOI</th><th>Năm</th><th>Điểm</th><th>Harvard</th></tr></thead>' +
               '<tbody data-z-tbody></tbody>' +
             '</table>' +
-          '</div>' +
-          '<div class="zettel-cite-box" data-z-cite-box hidden>' +
-            '<strong>TRÍCH DẪN CHUẨN HARVARD</strong>' +
-            '<div data-z-cite-text></div>' +
           '</div>' +
         '</div>',
       bindLab: function (container) {
@@ -2191,37 +2236,34 @@
             .map(function (s) {
               const scoreCls = s.tier === 'high' ? 'score-high' : s.tier === 'good' ? 'score-good' : 'score-fair';
               const isOpen = selectedCiteId === s.id;
-              return (
-                '<tr>' +
+              const mainRow =
+                '<tr class="' + (isOpen ? 'zettel-row-active' : '') + '">' +
                   '<td><strong>' + s.id + '</strong></td>' +
                   '<td><strong>' + escapeHtml(s.title) + '</strong><br><span style="font-size:0.75rem;color:var(--ink-muted);">' + escapeHtml(s.type) + '</span></td>' +
                   '<td>' + escapeHtml(s.author) + '<br><span style="font-size:0.76rem;color:var(--ink-muted);">' + escapeHtml(s.venue) + '</span></td>' +
                   '<td style="white-space:nowrap;">' + escapeHtml(s.year) + '</td>' +
                   '<td><span class="zettel-score-pill ' + scoreCls + '">' + s.score.toFixed(1) + '/10</span></td>' +
-                  '<td><button type="button" class="zettel-cite-btn' + (isOpen ? ' is-open' : '') + '" data-z-cite="' + s.id + '">' + (isOpen ? 'Đang xem' : 'Xem trích dẫn') + '</button></td>' +
-                '</tr>'
-              );
+                  '<td><button type="button" class="zettel-cite-btn' + (isOpen ? ' is-open' : '') + '" data-z-cite="' + s.id + '">' + (isOpen ? 'Ẩn trích dẫn' : 'Xem trích dẫn') + '</button></td>' +
+                '</tr>';
+
+              if (!isOpen) return mainRow;
+
+              const citeRow =
+                '<tr class="zettel-cite-row">' +
+                  '<td colspan="6">' +
+                    '<div class="zettel-cite-inline">' +
+                      '<div class="zettel-cite-inline-head">' +
+                        '<strong>TRÍCH DẪN CHUẨN HARVARD &middot; TÀI LIỆU #' + s.id + '</strong>' +
+                        '<button type="button" class="zettel-copy-btn" data-z-copy="' + s.id + '">Sao chép trích dẫn</button>' +
+                      '</div>' +
+                      '<div class="zettel-cite-inline-text">[' + s.id + '] ' + escapeHtml(s.harvard) + '</div>' +
+                    '</div>' +
+                  '</td>' +
+                '</tr>';
+
+              return mainRow + citeRow;
             })
             .join('');
-        }
-
-        function renderCitation() {
-          const box = container.querySelector('[data-z-cite-box]');
-          const txt = container.querySelector('[data-z-cite-text]');
-          if (!box || !txt) return;
-          if (!selectedCiteId) {
-            box.hidden = true;
-            return;
-          }
-          const found = ZETTEL_SOURCES.find(function (s) {
-            return s.id === selectedCiteId;
-          });
-          if (!found) {
-            box.hidden = true;
-            return;
-          }
-          txt.textContent = '[' + found.id + '] ' + found.harvard;
-          box.hidden = false;
         }
 
         container.addEventListener('click', function (ev) {
@@ -2235,12 +2277,46 @@
             return;
           }
 
+          const copyBtn = ev.target.closest('[data-z-copy]');
+          if (copyBtn) {
+            const copyId = parseInt(copyBtn.getAttribute('data-z-copy') || '0', 10);
+            const found = ZETTEL_SOURCES.find(function (s) {
+              return s.id === copyId;
+            });
+            if (found) {
+              const citeStr = found.harvard;
+              const onCopied = function () {
+                copyBtn.textContent = 'Đã sao chép ✓';
+                copyBtn.classList.add('is-copied');
+                window.setTimeout(function () {
+                  copyBtn.textContent = 'Sao chép trích dẫn';
+                  copyBtn.classList.remove('is-copied');
+                }, 1800);
+              };
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(citeStr).then(onCopied).catch(onCopied);
+              } else {
+                const ta = document.createElement('textarea');
+                ta.value = citeStr;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                  document.execCommand('copy');
+                } catch (e) {}
+                document.body.removeChild(ta);
+                onCopied();
+              }
+            }
+            return;
+          }
+
           const citeBtn = ev.target.closest('[data-z-cite]');
           if (citeBtn) {
             const id = parseInt(citeBtn.getAttribute('data-z-cite') || '0', 10);
             selectedCiteId = selectedCiteId === id ? null : id;
             renderRows();
-            renderCitation();
           }
         });
 
@@ -2293,7 +2369,7 @@
           '</ol>' +
         '</div>',
       labHtml:
-        '<div class="minilab-shell">' +
+        '<div class="minilab-shell minilab-shell-p3">' +
           '<div class="minilab-header">' +
             '<div>' +
               '<span class="minilab-badge">MINI-LAB TƯƠNG TÁC · BÀI 3</span>' +
@@ -2680,7 +2756,7 @@
         '<div class="m-section-block">' +
           '<h4><span class="step-num">1</span> CHÍNH SÁCH AI BẬC ĐẠI HỌC &amp; NHẬN ĐỊNH CÁ NHÂN</h4>' +
           '<div class="m-insight-grid">' +
-            '<div class="m-insight-card"><strong>ĐHQGHN &amp; USSH-VNU</strong><p>Bắt buộc môn VNU1001 từ năm học 2025–2026; tháng 5/2026 USSH phối hợp Meta công bố bộ ba ấn phẩm mở về AI, tập huấn 100% giảng viên theo định hướng <em>&ldquo;AI mở rộng năng lực người học&rdquo;</em>.</p></div>' +
+            '<div class="m-insight-card"><strong>ĐHQGHN &amp; VNU-USSH</strong><p>Bắt buộc môn VNU1001 từ năm học 2025–2026; tháng 5/2026 USSH phối hợp Meta công bố bộ ba ấn phẩm mở về AI, tập huấn 100% giảng viên theo định hướng <em>&ldquo;AI mở rộng năng lực người học&rdquo;</em>.</p></div>' +
             '<div class="m-insight-card"><strong>Thông tư 49/2026/TT-BGDĐT</strong><p>Hiệu lực từ 15/8/2026, xác lập khung pháp lý về liêm chính học thuật và ranh giới giữa hỗ trợ hợp lý với gian lận khi sử dụng AI trong đào tạo đại học.</p></div>' +
             '<div class="m-insight-card"><strong>Kiến nghị của em</strong><p>Đánh giá chính sách nhân văn và hiện đại; kiến nghị nhà trường ban hành thêm biểu mẫu khai báo sử dụng AI thống nhất cho từng dạng bài luận, tiểu luận và khóa luận.</p></div>' +
           '</div>' +
@@ -2892,6 +2968,7 @@
 
   function openModal(index, triggerEl) {
     if (!modal) return;
+    hideCatSpeech();
     lastTriggerEl = triggerEl || document.activeElement;
     modal.hidden = false;
     document.body.classList.add('modal-open');
@@ -3046,11 +3123,15 @@
      ----------------------------------------------------------------------- */
   if (avatarPolaroid) {
     function togglePolaroidFlip() {
+      hideCatSpeech();
       const flipped = avatarPolaroid.classList.toggle('is-flipped');
       avatarPolaroid.setAttribute('aria-pressed', String(flipped));
-      syncCatSpeechIfOpen();
       triggerCatHop(true);
     }
+
+    avatarPolaroid.addEventListener('mouseenter', function () {
+      hideCatSpeech();
+    });
 
     avatarPolaroid.addEventListener('click', function () {
       togglePolaroidFlip();
@@ -3474,7 +3555,7 @@
       triggerCatHop(true);
 
       if (theEndMessage) {
-        theEndMessage.textContent = 'Cảm ơn thầy cô và các bạn đã ghé thăm portfolio của em! ✨';
+        theEndMessage.textContent = 'Hành trình VNU1001 khép lại — Cảm ơn thầy cô đã đồng hành cùng em!';
         theEndMessage.classList.add('is-visible');
       }
     });

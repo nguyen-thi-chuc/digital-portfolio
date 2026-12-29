@@ -492,14 +492,14 @@
   const orbCanvas = document.getElementById('interactive3dCanvas');
   let orbController = null;
 
-  function createSkillFaceTexture(num, title, subtitle, bgTop, bgBottom, accentColor) {
+  function createSkillFaceTexture(num, title, subtitle, bgTop, bgBottom, accentColor, borderDark) {
     const size = 256;
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
 
-    // Nền pastel gradient
+    // Nền pastel đậm sắc độ hơn để rõ nét trên màn hình sáng và máy chiếu
     const grad = ctx.createLinearGradient(0, 0, size, size);
     grad.addColorStop(0, bgTop);
     grad.addColorStop(1, bgBottom);
@@ -507,7 +507,7 @@
     ctx.fillRect(0, 0, size, size);
 
     // Chấm lưới sổ tay tinh tế
-    ctx.fillStyle = 'rgba(37, 32, 56, 0.08)';
+    ctx.fillStyle = 'rgba(37, 32, 56, 0.11)';
     for (let y = 20; y < size; y += 22) {
       for (let x = 20; x < size; x += 22) {
         ctx.beginPath();
@@ -516,46 +516,49 @@
       }
     }
 
-    // Khung bo góc trong kiểu sticker đất sét
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(14, 14, size - 28, size - 28);
+    // Viền cạnh khối rõ nét 2 lớp (trắng nổi + viền màu đậm)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.lineWidth = 9;
+    ctx.strokeRect(11, 11, size - 22, size - 22);
 
-    ctx.strokeStyle = accentColor;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(22, 22, size - 44, size - 44);
+    ctx.strokeStyle = borderDark || accentColor;
+    ctx.lineWidth = 4.5;
+    ctx.strokeRect(19, 19, size - 38, size - 38);
 
-    // Huy hiệu số thứ tự
+    // Huy hiệu số thứ tự sắc nét
     ctx.fillStyle = accentColor;
     ctx.beginPath();
-    ctx.arc(size / 2, 76, 30, 0, Math.PI * 2);
+    ctx.arc(size / 2, 74, 32, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = borderDark || '#252038';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.beginPath();
-    ctx.arc(size / 2 - 9, 66, 6, 0, Math.PI * 2);
+    ctx.arc(size / 2 - 10, 63, 5.5, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#252038';
-    ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#19142B';
+    ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(num, size / 2, 78);
+    ctx.fillText(num, size / 2, 76);
 
-    // Tiêu đề kỹ năng
-    ctx.fillStyle = '#252038';
-    ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+    // Tiêu đề kỹ năng đậm nét, tương phản cao
+    ctx.fillStyle = '#19142B';
+    ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(title, size / 2, 144);
 
-    // Dòng phụ
-    ctx.fillStyle = '#5A5470';
-    ctx.font = '700 15px "Quicksand", sans-serif';
-    ctx.fillText(subtitle, size / 2, 178);
+    // Dòng phụ rõ chữ trên máy chiếu
+    ctx.fillStyle = '#383052';
+    ctx.font = '700 16.5px "Quicksand", sans-serif';
+    ctx.fillText(subtitle, size / 2, 179);
 
     // Ngôi sao nhỏ trang trí
-    ctx.fillStyle = accentColor;
-    ctx.font = '700 18px serif';
-    ctx.fillText('✦   ✦   ✦', size / 2, 212);
+    ctx.fillStyle = borderDark || accentColor;
+    ctx.font = '800 18px serif';
+    ctx.fillText('✦   ✦   ✦', size / 2, 214);
 
     const texture = new THREE.CanvasTexture(canvas);
     if (THREE.sRGBEncoding) {
@@ -623,30 +626,41 @@
     pivotGroup.rotation.set(0.32, -0.58, 0.08);
     scene.add(pivotGroup);
 
-    // 6 mặt Khối Tri Thức Số (tương ứng 6 bài thực hành)
+    // 6 mặt Khối Tri Thức Số (tăng sắc độ pastel & độ đậm chữ cho máy chiếu/màn hình sáng)
     const faceConfigs = [
-      ['01', 'TỔ CHỨC TỆP', 'Windows Explorer', '#F5F0FF', '#E6DCFA', '#BFAEE3'],
-      ['02', 'HỌC THUẬT', 'Google Scholar', '#FFF2F8', '#FDE0F0', '#FEC5E6'],
-      ['03', 'VIẾT PROMPT', 'ChatGPT & AI', '#FFFBEF', '#FEEFC2', '#FFD273'],
-      ['04', 'HỢP TÁC SỐ', 'Workspace · Trello', '#EEFCF8', '#D3F6EB', '#A4ECDA'],
-      ['05', 'AI SÁNG TẠO', 'Gemini · Canva AI', '#FDF2FA', '#F2DCF0', '#DEB5D7'],
-      ['06', 'ĐẠO ĐỨC AI', 'Liêm chính số', '#FFF8E8', '#FDE9B8', '#FEE686']
+      ['01', 'TỔ CHỨC TỆP', 'Windows Explorer', '#EAE0FF', '#CEBCF8', '#A990E2', '#5A4396'],
+      ['02', 'HỌC THUẬT', 'Google Scholar', '#FFE2F1', '#FBBAD9', '#F59BCA', '#A9417B'],
+      ['03', 'VIẾT PROMPT', 'ChatGPT & AI', '#FFF2C2', '#FCD678', '#F6BF4A', '#9A6510'],
+      ['04', 'HỢP TÁC SỐ', 'Workspace · Trello', '#D4F8EC', '#9FEAD2', '#74DBBA', '#1E7A61'],
+      ['05', 'AI SÁNG TẠO', 'Gemini · Canva AI', '#F7DDF1', '#E2B4D9', '#CF92C4', '#85427A'],
+      ['06', 'ĐẠO ĐỨC AI', 'Liêm chính số', '#FFEDBE', '#F9D376', '#F4C14F', '#94610F']
     ];
 
     const cubeMaterials = faceConfigs.map(function (cfg) {
-      const tex = createSkillFaceTexture(cfg[0], cfg[1], cfg[2], cfg[3], cfg[4], cfg[5]);
+      const tex = createSkillFaceTexture(cfg[0], cfg[1], cfg[2], cfg[3], cfg[4], cfg[5], cfg[6]);
       return new THREE.MeshPhysicalMaterial({
         map: tex,
-        roughness: 0.25,
+        roughness: 0.24,
         metalness: 0.03,
-        clearcoat: 0.65,
-        clearcoatRoughness: 0.2
+        clearcoat: 0.58,
+        clearcoatRoughness: 0.22
       });
     });
 
-    const cubeGeo = new THREE.BoxGeometry(1.92, 1.92, 1.92);
+    const cubeGeo = new THREE.BoxGeometry(1.94, 1.94, 1.94);
     const cubeMesh = new THREE.Mesh(cubeGeo, cubeMaterials);
     pivotGroup.add(cubeMesh);
+
+    // Đường viền cạnh khối sắc nét giúp dễ nhận diện hình khối 3D khi xoay
+    const edgesGeo = new THREE.EdgesGeometry(cubeGeo);
+    const edgesMat = new THREE.LineBasicMaterial({
+      color: 0x3b2e66,
+      transparent: true,
+      opacity: 0.48
+    });
+    const cubeEdges = new THREE.LineSegments(edgesGeo, edgesMat);
+    cubeEdges.scale.setScalar(1.004);
+    pivotGroup.add(cubeEdges);
 
     // 8 viên bi đất sét pastel bo góc khối lập phương tạo cảm giác Claymorphism mềm mại
     const cornerGeo = new THREE.SphereGeometry(0.14, 16, 16);
